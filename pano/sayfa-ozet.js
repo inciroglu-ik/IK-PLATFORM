@@ -4,11 +4,11 @@
    Kurula gidecek TEK EKRANLIK özet: 16:9 tuval (1600×900), kaydırma yok, kişi adı yok.
    • Sayılar haftalık paketten okunur; ozet metrikleri (turnover %, kıdem) YENİDEN HESAPLANMAZ (KABUK §1).
    • Global departman filtresi bu sayfayı ETKİLEMEZ: özet her zaman şirket geneli (B.D, filtresiz).
-   • Bölüm dağılımı ozet.bolum_mevcut'tan okunur (Excel Dashboard'da içinde bulunulan ayın Satış/Servis/
-     İdari satırı). Paket bu alanı taşımıyorsa "—" yazılır; çalışan listesinden SAYILMAZ (liste serbest
-     çalışanı içermediği için toplam personel mevcuduyla tutmaz).
-   • Stajyer sayısı: ozet.stajyer_elle varsa o (ofis sahibinin elle verdiği sayı, 16.11.2026), yoksa
-     ozet.stajyer_sayisi. Elle sayı varken "Toplam kayıt" aynı sayfada tutarlı olsun diye bileşenlerden kurulur.
+   • 30.11.2026: "Kadro bileşimi" paneli (bölüm dağılımı, toplam kayıt, kıdem) KALDIRILDI, yerine ARABULUCULUK
+     paneli: D.arabuluculuk — Arabuluculuk sayfasıyla AYNI kurallar (yapıldı/yapılmadı = arabulucu alanı, yüzde
+     yuvarlanmış tam sayı, yapılmama nedeni = yapılmayanların not_ alanı (boş → DİĞER), riskli = risk alanı).
+     Liste toplamı yıl çıkışıyla (ozet.ytd_cikis) karşılaştırılıp alt satırda yazılır.
+   • Stajyer sayısı: ozet.stajyer_elle varsa o (ofis sahibinin elle verdiği sayı, 16.11.2026), yoksa ozet.stajyer_sayisi.
    • 16.11.2026 yönetici geri bildirimi: istenen/istenmeyen ve simüle yıl sonu kartları ile "Öne çıkanlar"
      paneli KALDIRILDI; V.İ. ve stajyer ayrı kart; personel grafiği Genel Bakış'takinin aynısı (çizgi, çubuk değil).
    • 30.11.2026: yemekhane paneli KALDIRILDI (ofis sahibi), yerine aylık brüt MESAİ paneli: D.mesai_aylik
@@ -25,7 +25,8 @@ export const meta = { id: 'oz', baslik: 'Yönetici Özeti', ikon: O.ikon('perfor
 
 const W = 1600, H = 900, BASKI_GENISLIK = 1040; /* A4 yatay, 8 mm kenar ≈ 1060 px; küçük pay */
 const H2C = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
-const BOLUM_SIRA = ['Satış', 'Servis', 'İdari'];
+/* Arabuluculuk yapılmama nedenleri: etiket ve renk Arabuluculuk sayfasıyla aynı (sayfa-arabuluculuk.js NOT_ETIKET / NOT_RENK) */
+const ARB_NOT = { '6 AY ALTI KIDEM': ['6 ay altı kıdem', 'g2'], 'ASKERLİK SEBEBİYLE': ['Askerlik sebebiyle', 'g5'], 'HAKLI FESİH': ['Haklı fesih', 'g3'], 'İHTAR': ['İhtar', 'g6'], 'DİĞER': ['Diğer', 'diger'] };
 
 let gozlem = null, sahneEl = null, tuvalEl = null, h2cSoz = null;
 const dinleyiciler = [];
@@ -93,6 +94,21 @@ function mesaiHesapla(D) {
   return { aylar, top, ort: top / aylar.length, donem: aylar.length > 1 ? aylar[0].ay + '–' + aylar[aylar.length - 1].ay : aylar[0].ay };
 }
 
+/* Arabuluculuk (D.arabuluculuk): sayfa-arabuluculuk.js hesapla() ile aynı sayım */
+function arbHesapla(D) {
+  if (!Array.isArray(D.arabuluculuk)) return null;
+  const norm = (v) => O.trBuyuk(String(v ?? '').trim());
+  const arb = D.arabuluculuk.filter(Boolean);
+  const yap = arb.filter((x) => norm(x.arabulucu) === 'YAPILDI').length;
+  const yapmL = arb.filter((x) => norm(x.arabulucu) === 'YAPILMADI');
+  const say = {};
+  yapmL.forEach((x) => { const k = norm(x.not_) || 'DİĞER'; say[k] = (say[k] || 0) + 1; });
+  const nedenler = Object.keys(say).sort((a, b) => say[b] - say[a])
+    .map((k) => ({ k, ad: (ARB_NOT[k] || [O.trBaslik(k)])[0], sayi: say[k], renk: O.RENK[(ARB_NOT[k] || [0, 'g4'])[1]] || O.RENK.g4 }));
+  return { tot: arb.length, yap, yapm: yapmL.length, nedenler, riskVar: arb.some((x) => !O.bosMu(x.risk)),
+    riskli: arb.filter((x) => O.aramaAnahtari(x.risk) === 'riskli').length };
+}
+
 function hesapla(B) {
   const D = B.D || {}, oz = D.ozet || {}, pw = oz.prev_week || {};
   const aylar = O.aylar(D), sonAy = aylar[aylar.length - 1] || 0;
@@ -106,21 +122,16 @@ function hesapla(B) {
   if (aralik && sonAy === aralik.s.getMonth() + 1) { const ayinSonu = new Date(aralik.s.getFullYear(), aralik.s.getMonth() + 1, 0).getDate(); ayDevam = aralik.s.getDate() < ayinSonu; }
   /* çoktan aza; "Diğer" her zaman en sonda */
   const nedenler = O.grupSay(D.ayrilanlar || [], (a) => a.neden || 'Diğer').sort((x, y) => (x[0] === 'Diğer') - (y[0] === 'Diğer') || y[1] - x[1]);
-  const bm = oz.bolum_mevcut && typeof oz.bolum_mevcut === 'object' ? oz.bolum_mevcut : null;
-  const personel = n(oz.personel_mevcudu), vi = n(oz.vi_sayisi), analist = n(oz.analist_sayisi);
+  const personel = n(oz.personel_mevcudu), vi = n(oz.vi_sayisi);
   const stajyerElle = n(oz.stajyer_elle);
   const stajyer = stajyerElle ?? n(oz.stajyer_sayisi);
-  const toplam = stajyerElle !== null && personel !== null && vi !== null
-    ? personel + vi + stajyer + (analist || 0)
-    : n(oz.toplam_kayit);
   return {
     hafta: (B.etiket && B.etiket.hafta) || '', aralik, aralikMetni: aralikMetni(aralik) || (B.etiket && B.etiket.short) || '',
-    personel, pwPersonel: n(pw.personel_mevcudu), vi, stajyer, stajyerElle: stajyerElle !== null, analist, toplam,
+    personel, pwPersonel: n(pw.personel_mevcudu), vi, stajyer, stajyerElle: stajyerElle !== null,
     ytd: n(oz.ytd_turnover), pwYtd: n(pw.ytd_turnover), kapanis: n(oz.kapanis_2025_turnover),
     haftaGiris: n(oz.hafta_giris), haftaCikis: n(oz.hafta_cikis),
     giris: n(oz.ytd_giris), cikis: n(oz.ytd_cikis), pwGiris: n(pw.ytd_giris), pwCikis: n(pw.ytd_cikis),
-    kidem: n(oz.sirket_kidemi),
-    bolum: bm ? BOLUM_SIRA.map((b) => [b, n(bm[b])]) : null,
+    arb: arbHesapla(D),
     aylar, sonAy, ayDevam, cikisAy, girisAy,
     hc25: (hc.y2025 || []).slice(0, 12).map(n), hc26: (hc.y2026 || []).slice(0, 12).map(n),
     nedenler, nedenToplam: nedenler.reduce((t, x) => t + x[1], 0),
@@ -268,20 +279,8 @@ function yaziGelinceGuncelle(...grafikler) {
 function panellerCiz(t, M, dip) {
   const s = O.el('div', { class: 'oz-satir oz-paneller' + (M.mesai ? ' uc' : '') });
   t.insertBefore(s, dip || null);
-  /* A — Kadro bileşimi */
-  const a = O.el('div', { class: 'oz-kutu', data: { k: 'kadro' } });
-  a.append(O.el('div', { class: 'oz-kutu-baslik', text: 'Kadro bileşimi' }),
-    O.el('div', { class: 'oz-kutu-alt', html: 'Toplam kayıt <b>' + O.esc(O.sayi(M.toplam)) + '</b>' + (M.kidem !== null ? ' · ortalama şirket kıdemi <b>' + O.esc(O.sayi(M.kidem, 2)) + ' yıl</b>' : '') }));
-  const parca = [['personel', M.personel, 'var(--lac-800)'], ['V.İ.', M.vi, 'var(--g4)'], ['stajyer', M.stajyer, 'var(--g6)'], ['analist', M.analist, 'var(--g5)']];
-  const tp = parca.reduce((x, p) => x + (p[1] || 0), 0);
-  if (tp) a.append(O.el('div', { class: 'oz-bilesim' }, ...parca.filter((p) => p[1]).map((p) => O.el('i', { style: { width: (p[1] / tp * 100) + '%', background: p[2] } }))));
-  a.append(O.el('div', { class: 'oz-bilesim-lejant' }, ...parca.map((p) => O.el('span', { html: '<i style="background:' + p[2] + '"></i><b>' + O.esc(O.sayi(p[1])) + '</b> ' + O.esc(p[0]) }))));
-  a.append(O.el('div', { class: 'oz-bolum-baslik', text: 'Personel mevcudunun bölümlere dağılımı' }));
-  const bk = O.el('div', { class: 'oz-bolumler' });
-  (M.bolum || BOLUM_SIRA.map((b) => [b, null])).forEach(([ad, v]) => bk.append(O.el('div', { class: 'oz-bolum', data: { b: ad } }, O.el('div', { class: 'oz-bolum-ad', text: ad }), O.el('div', { class: 'oz-bolum-deger', text: O.sayi(v) }))));
-  a.append(bk);
-  if (!M.bolum) a.append(O.el('div', { class: 'oz-kucuk-not', text: 'Bölüm dağılımı bu haftanın veri paketinde yok.' }));
-  s.append(a);
+  /* A — Arabuluculuk (30.11.2026: "Kadro bileşimi" paneli kaldırıldı, yerine). Sayım Arabuluculuk sayfasıyla aynı. */
+  s.append(arbCiz(M));
 
   /* B — Çıkış nedenleri (V.İ. hariç; toplam = yıl çıkışı) */
   const b = O.el('div', { class: 'oz-kutu', data: { k: 'nedenler' } });
@@ -299,6 +298,42 @@ function panellerCiz(t, M, dip) {
   b.append(ul);
   s.append(b);
   if (M.mesai) mesaiCiz(s, M.mesai);
+}
+
+/* A — Arabuluculuk: yapıldı / yapılmadı / riskli kutucukları + oran çubuğu + yapılmama nedenleri (çoktan aza) */
+function arbCiz(M) {
+  const R = O.RENK, A = M.arb;
+  const k = O.el('div', { class: 'oz-kutu oz-arb', data: { k: 'arabuluculuk' } });
+  k.append(O.el('div', { class: 'oz-kutu-baslik', text: 'Arabuluculuk · 2026 çıkışları' }));
+  if (!A || !A.tot) {
+    k.append(O.el('div', { class: 'oz-kutu-alt', text: 'Bu haftanın veri paketinde arabuluculuk listesi yok.' }));
+    return k;
+  }
+  const esit = M.cikis !== null && A.tot === M.cikis;
+  const yuz = (x) => O.yuzde(Math.round(x / A.tot * 100), 0);
+  k.append(O.el('div', { class: 'oz-kutu-alt', text: 'V.İ. hariç · ' + O.sayi(A.tot) + ' çıkış' + (esit ? ' = yıl çıkışı' : (M.cikis !== null ? ' (yıl çıkışı ' + O.sayi(M.cikis) + ')' : '')) }));
+  const kutu = (anahtar, ad, deger, alt, renk) => O.el('div', { class: 'oz-arb-kutu', '--renk': renk, data: { a: anahtar } },
+    O.el('div', { class: 'oz-arb-ad', text: ad }),
+    O.el('div', { class: 'oz-arb-deger', html: O.esc(O.sayi(deger)) + (alt ? '<span>' + O.esc(alt) + '</span>' : '') }));
+  const kutular = O.el('div', { class: 'oz-arb-kutular' },
+    kutu('yapildi', 'Yapıldı', A.yap, yuz(A.yap), R.g7),
+    kutu('yapilmadi', 'Yapılmadı', A.yapm, yuz(A.yapm), R.g8));
+  if (A.riskVar) kutular.append(kutu('riskli', 'Riskli kayıt', A.riskli, '', R.ht));
+  k.append(kutular);
+  k.append(O.el('div', { class: 'oz-arb-cubuk', 'aria-hidden': 'true' },
+    O.el('i', { style: { width: (A.yap / A.tot * 100) + '%', background: R.g7 } }),
+    O.el('i', { style: { width: (A.yapm / A.tot * 100) + '%', background: R.g8 } })));
+  if (A.nedenler.length) {
+    k.append(O.el('div', { class: 'oz-arb-alt-baslik', text: 'Yapılmama nedenleri · ' + O.sayi(A.yapm) + ' kişi' }));
+    const mx = Math.max(1, ...A.nedenler.map((x) => x.sayi));
+    const ul = O.el('div', { class: 'oz-nedenler oz-arb-nedenler' });
+    A.nedenler.forEach((x) => ul.append(O.el('div', { class: 'oz-neden', data: { ad: x.k } },
+      O.el('span', { class: 'oz-neden-ad', text: x.ad }),
+      O.el('span', { class: 'oz-neden-ray' }, O.el('i', { style: { width: Math.max(2, x.sayi / mx * 100) + '%', background: x.renk } })),
+      O.el('b', { text: O.sayi(x.sayi) }))));
+    k.append(ul);
+  }
+  return k;
 }
 
 /* C — Fazla mesai: aylık brüt tutar sütunları (bin TL, değer etiketli) + ay altında kişi sayısı + kesikli aylık
@@ -485,17 +520,20 @@ const STIL = `
 .oz-kutu-baslik{font-size:17px;font-weight:700;color:var(--lac-800)}
 .oz-kutu-alt{font-size:13px;color:var(--n-500);margin-top:2px}
 .oz-lejant{display:flex;gap:14px;font-size:13px;color:var(--n-600);white-space:nowrap}
-.oz-lejant i,.oz-bilesim-lejant i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.oz-lejant i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .oz-lejant i.cizgi{width:16px;height:3px;border-radius:2px;vertical-align:4px}
 .oz-grafik{position:relative;flex:1;min-height:0;margin-top:6px}
-.oz-bilesim{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:14px;background:var(--n-100)}
-.oz-bilesim i{display:block;height:100%}
-.oz-bilesim-lejant{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--n-700);margin-top:8px}
-.oz-bolum-baslik{font-size:12px;font-weight:600;color:var(--n-500);margin-top:auto;margin-bottom:6px;letter-spacing:.02em}
-.oz-bolumler{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.oz-bolum{background:var(--lac-50);border-radius:10px;padding:8px 12px}
-.oz-bolum-ad{font-size:12px;font-weight:600;color:var(--n-600)}
-.oz-bolum-deger{font-size:26px;font-weight:700;color:var(--lac-800);font-variant-numeric:tabular-nums}
+/* arabuluculuk paneli (30.11.2026, Kadro bileşimi yerine) */
+.oz-arb-kutular{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.oz-arb-kutu{background:var(--lac-50);border-radius:10px;padding:7px 12px 6px;border-left:4px solid var(--renk,var(--lac-800));min-width:0}
+.oz-arb-ad{font-size:12px;font-weight:600;color:var(--n-600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oz-arb-deger{font-size:26px;font-weight:700;color:var(--lac-800);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.oz-arb-deger span{font-size:14px;font-weight:600;color:var(--n-500);margin-left:6px}
+.oz-arb-cubuk{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:10px;background:var(--n-100)}
+.oz-arb-cubuk i{display:block;height:100%}
+.oz-arb-alt-baslik{font-size:12px;font-weight:600;color:var(--n-500);margin-top:14px;letter-spacing:.02em}
+.oz-arb-nedenler{margin-top:8px}
+.oz-arb .oz-neden{grid-template-columns:150px 1fr 40px}
 .oz-kucuk-not{font-size:11px;color:var(--n-500);margin-top:4px}
 .oz-nedenler{display:flex;flex-direction:column;gap:7px;margin-top:12px}
 .oz-neden{display:grid;grid-template-columns:170px 1fr 44px;align-items:center;gap:12px;font-size:13.5px;color:var(--n-700)}
