@@ -11,9 +11,10 @@
      ozet.stajyer_sayisi. Elle sayı varken "Toplam kayıt" aynı sayfada tutarlı olsun diye bileşenlerden kurulur.
    • 16.11.2026 yönetici geri bildirimi: istenen/istenmeyen ve simüle yıl sonu kartları ile "Öne çıkanlar"
      paneli KALDIRILDI; V.İ. ve stajyer ayrı kart; personel grafiği Genel Bakış'takinin aynısı (çizgi, çubuk değil).
-   • Yemekhane paneli: D.yemek.gunler [{tarih:'YYYY-AA-GG', personel, taseron, misafir}] — YALNIZ bu sayfa okur.
-     Toplam/ortalama günlük satırlardan hesaplanır; GÜNLÜK ORTALAMA başlıkta büyük + tablonun son satırı şerit.
-     D.yemek yoksa panel çizilmez, yerleşim eski hâline (iki panel) döner.
+   • 30.11.2026: yemekhane paneli KALDIRILDI (ofis sahibi), yerine aylık brüt MESAİ paneli: D.mesai_aylik
+     [{ay, toplam, kisi}] — Mesai sayfasıyla aynı kaynak ve aynı ay sırası (veriden). Sütun = aylık tutar (bin TL),
+     ay altında mesai alan kişi sayısı, kesikli çizgi = aylık ortalama, sağ üstte dönem toplamı (Σ toplam).
+     D.mesai_aylik yoksa panel çizilmez, yerleşim iki panele döner. D.yemek pakette kalsa da OKUNMAZ.
    • Çıktı: Sunum görünümü (tam ekran) · Görseli indir (PNG 3200×1800, html2canvas cdnjs, yalnız tıklayınca
      yüklenir) · Yazdır (A4 yatay tek sayfa, ölçek CSS'te).
    Firebase import ETMEZ. Sözleşme: pano/KABUK.md
@@ -34,17 +35,20 @@ export function ciz(kok, B) {
   kok.append(O.el('style', { text: STIL }));
   aracCiz(kok, B, M);
   sahneEl = O.el('div', { class: 'oz-sahne' });
-  /* yemekli: grafik satırı kısalır — sınıf grafikler ÇİZİLMEDEN önce verilir (grafik boyutu çizimde sabitlenir) */
-  tuvalEl = O.el('div', { class: 'oz-tuval' + (M.yemek ? ' yemekli' : ''), 'aria-label': 'Yönetici özeti · ' + (M.hafta || '') });
+  /* uclu (alt satırda mesai paneli): grafik satırı kısalır — sınıf grafikler ÇİZİLMEDEN önce verilir (grafik boyutu çizimde sabitlenir) */
+  tuvalEl = O.el('div', { class: 'oz-tuval' + (M.mesai ? ' uclu' : ''), 'aria-label': 'Yönetici özeti · ' + (M.hafta || '') });
   sahneEl.append(tuvalEl);
   kok.append(sahneEl);
   bantCiz(tuvalEl, M);
   kpiCiz(tuvalEl, M);
   grafiklerCiz(tuvalEl, M);
-  panellerCiz(tuvalEl, M);
-  tuvalEl.append(O.el('div', { class: 'oz-dip' },
+  /* dip satırı panellerden ÖNCE eklenir (paneller onun önüne girer): mesai grafiği boyutunu çizimde ölçtüğü için
+     panel satırının son yüksekliği o anda belli olmalı (30.11: dip sonradan eklenince grafik alttan taşıyordu) */
+  const dip = O.el('div', { class: 'oz-dip' },
     O.el('span', { text: 'Kaynak: ' + (M.hafta ? M.hafta + ' ' : '') + 'İK raporu · şirket geneli · kişi bilgisi içermez' }),
-    O.el('span', { text: M.ayDevam ? '* ' + O.ayAdi(M.sonAy) + ' ayı devam ediyor' : '' })));
+    O.el('span', { text: M.ayDevam ? '* ' + O.ayAdi(M.sonAy) + ' ayı devam ediyor' : '' }));
+  tuvalEl.append(dip);
+  panellerCiz(tuvalEl, M, dip);
   olcekle();
   if (window.ResizeObserver) { gozlem = new ResizeObserver(() => requestAnimationFrame(olcekle)); gozlem.observe(kok); }
   dinle(window, 'resize', olcekle);
@@ -79,25 +83,14 @@ function aralikMetni(t) {
   return b.getDate() + ' ' + O.ayAdi(b.getMonth() + 1) + ' – ' + s.getDate() + ' ' + O.ayAdi(s.getMonth() + 1) + ' ' + s.getFullYear();
 }
 
-/* Yemekhane (D.yemek; yalnız bu sayfa okur): toplam ve ortalamalar GÜNLÜK SATIRLARDAN hesaplanır (kaynak tablodaki
-   elle yazılmış toplam/ortalamalar tutarsız olabildiği için). Yemek verilmeyen gün (hepsi 0) iş günü sayılmaz. */
-const GUN_KISA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
-const iki = (x) => (x < 10 ? '0' : '') + x;
-function yemekHesapla(Y) {
-  if (!Y || !Array.isArray(Y.gunler) || !Y.gunler.length) return null;
-  const gunler = Y.gunler.map((g) => {
-    const m = String((g && g.tarih) || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    const p = n(g && g.personel) || 0, ts = n(g && g.taseron) || 0, ms = n(g && g.misafir) || 0, cz = n(g && g.cenaze) || 0;
-    return { t: m ? new Date(+m[1], +m[2] - 1, +m[3]) : null, p, ts, ms, cz, top: p + ts + ms + cz };
-  }).filter((g) => g.t).sort((a, b) => a.t - b.t);
-  const is = gunler.filter((g) => g.top > 0);
-  if (!is.length) return null;
-  const top = is.reduce((a, g) => ({ p: a.p + g.p, ts: a.ts + g.ts, ms: a.ms + g.ms, cz: a.cz + g.cz, top: a.top + g.top }), { p: 0, ts: 0, ms: 0, cz: 0, top: 0 });
-  const k = is.length;
-  /* cenaze (16.11.2026): ayrı sütun, yalnız o hafta cenaze yemeği varsa görünür; günlük toplama dahil */
-  return { gunler: is, bos: gunler.filter((g) => g.top === 0), isGunu: k, top, cenazeVar: top.cz > 0,
-    ort: { p: top.p / k, ts: top.ts / k, ms: top.ms / k, cz: top.cz / k, top: top.top / k },
-    aralik: aralikMetni({ b: gunler[0].t, s: gunler[gunler.length - 1].t }) };
+/* Mesai (D.mesai_aylik): Mesai sayfasıyla aynı kaynak; ay sırası veriden. Dönem toplamı = Σ toplam (Mesai sayfası
+   "Toplam mesai (brüt)" ile birebir), ortalama = toplam / ay sayısı (Mesai sayfası "Aylık ortalama" ile birebir). */
+function mesaiHesapla(D) {
+  const ma = Array.isArray(D.mesai_aylik) ? D.mesai_aylik : [];
+  const aylar = ma.map((x) => ({ ay: String((x && x.ay) || ''), tl: n(x && x.toplam), kisi: n(x && x.kisi) })).filter((x) => x.ay && x.tl !== null);
+  if (!aylar.length) return null;
+  const top = aylar.reduce((t, x) => t + x.tl, 0);
+  return { aylar, top, ort: top / aylar.length, donem: aylar.length > 1 ? aylar[0].ay + '–' + aylar[aylar.length - 1].ay : aylar[0].ay };
 }
 
 function hesapla(B) {
@@ -131,7 +124,7 @@ function hesapla(B) {
     aylar, sonAy, ayDevam, cikisAy, girisAy,
     hc25: (hc.y2025 || []).slice(0, 12).map(n), hc26: (hc.y2026 || []).slice(0, 12).map(n),
     nedenler, nedenToplam: nedenler.reduce((t, x) => t + x[1], 0),
-    yemek: yemekHesapla(D.yemek)
+    mesai: mesaiHesapla(D)
   };
 }
 
@@ -261,18 +254,20 @@ function grafiklerCiz(t, M) {
     { label: 'Giriş', data: M.girisAy, backgroundColor: R.giris, maxBarThickness: 22, categoryPercentage: 0.8, barPercentage: 0.88, datalabels: O.etiket.ust({ secim: 'hepsi', boyut: 11, renk: R.giris }) },
     { label: 'Çıkış', data: M.cikisAy, backgroundColor: R.cikis, maxBarThickness: 22, categoryPercentage: 0.8, barPercentage: 0.88, datalabels: O.etiket.ust({ secim: 'hepsi', boyut: 11, renk: R.cikis }) }
   ] }, options: ortak() });
-  /* responsive:false + animasyonsuz grafik tek seferde çizilir; Inter henüz yüklenmediyse değer etiketleri yedek (serif)
-     yazıyla kalır. Yazı tipi yüklenince bir kez yeniden çiz (sayfa değiştiyse grafik yok edilmiştir: ctx null). */
-  if (document.fonts && document.fonts.load) {
-    Promise.all(['600 11px Inter', '700 11px Inter', '400 12px Inter'].map((f) => document.fonts.load(f)))
-      .then(() => [g1, g2].forEach((g) => { try { if (g && g.ctx) g.update('none'); } catch (e) { /* sayfa kapandı */ } }))
-      .catch(() => { /* yazı tipi yüklenemezse sistem yazısı kalır */ });
-  }
+  yaziGelinceGuncelle(g1, g2);
+}
+/* responsive:false + animasyonsuz grafik tek seferde çizilir; Inter henüz yüklenmediyse değer etiketleri yedek (serif)
+   yazıyla kalır. Yazı tipi yüklenince bir kez yeniden çiz (sayfa değiştiyse grafik yok edilmiştir: ctx null). */
+function yaziGelinceGuncelle(...grafikler) {
+  if (!document.fonts || !document.fonts.load) return;
+  Promise.all(['600 11px Inter', '700 11px Inter', '400 12px Inter'].map((f) => document.fonts.load(f)))
+    .then(() => grafikler.forEach((g) => { try { if (g && g.ctx) g.update('none'); } catch (e) { /* sayfa kapandı */ } }))
+    .catch(() => { /* yazı tipi yüklenemezse sistem yazısı kalır */ });
 }
 
-function panellerCiz(t, M) {
-  const s = O.el('div', { class: 'oz-satir oz-paneller' + (M.yemek ? ' uc' : '') });
-  t.append(s);
+function panellerCiz(t, M, dip) {
+  const s = O.el('div', { class: 'oz-satir oz-paneller' + (M.mesai ? ' uc' : '') });
+  t.insertBefore(s, dip || null);
   /* A — Kadro bileşimi */
   const a = O.el('div', { class: 'oz-kutu', data: { k: 'kadro' } });
   a.append(O.el('div', { class: 'oz-kutu-baslik', text: 'Kadro bileşimi' }),
@@ -303,32 +298,59 @@ function panellerCiz(t, M) {
     O.el('b', { text: O.sayi(v) }))));
   b.append(ul);
   s.append(b);
-  if (M.yemek) yemekCiz(s, M.yemek);
+  if (M.mesai) mesaiCiz(s, M.mesai);
 }
 
-/* C — Yemekhane: günlük tablo + vurgulu GÜNLÜK ORTALAMA (başlıkta büyük, tabloda son satır şerit) */
-function yemekCiz(s, Y) {
-  const k = O.el('div', { class: 'oz-kutu oz-yemek', data: { k: 'yemek' } });
-  const gunAdi = (g) => g.t.getDate() + ' ' + O.ayKisa(g.t.getMonth() + 1) + ' ' + GUN_KISA[g.t.getDay()];
-  const bos = !Y.bos.length ? '' : Y.bos.every((g) => g.t.getDay() === 0) ? ' · Pazar günleri hariç' : ' · hariç: ' + Y.bos.map(gunAdi).join(', ');
+/* C — Fazla mesai: aylık brüt tutar sütunları (bin TL, değer etiketli) + ay altında kişi sayısı + kesikli aylık
+   ortalama çizgisi; sağ üstte dönem toplamı. Kaynak D.mesai_aylik (Mesai sayfasıyla birebir). */
+function mesaiCiz(s, Me) {
+  const R = O.RENK;
+  const k = O.el('div', { class: 'oz-kutu oz-mesai', data: { k: 'mesai' } });
   k.append(O.el('div', { class: 'oz-kutu-ust' },
     O.el('div', {},
-      O.el('div', { class: 'oz-kutu-baslik', text: 'Yemekhane · günlük yemek sayısı' }),
-      O.el('div', { class: 'oz-kutu-alt', text: Y.aralik + ' · ' + Y.isGunu + ' iş günü' + bos })),
-    O.el('div', { class: 'oz-yemek-ort' },
-      O.el('div', { class: 'oz-yemek-ort-etiket', text: 'GÜNLÜK ORTALAMA' }),
-      O.el('div', { class: 'oz-yemek-ort-deger', html: O.esc(O.sayi(Y.ort.top, 1)) + '<span> kişi</span>' }))));
-  const hucre = (v, o) => '<td>' + O.esc(O.sayi(v, o)) + '</td>';
-  const cz = Y.cenazeVar;
-  const czH = (v, o) => (cz ? (v ? hucre(v, o) : '<td></td>') : '');
-  const tb = O.el('table', { class: 'oz-yemek-tablo' });
-  tb.innerHTML = '<thead><tr><th>Tarih</th><th>Personel*</th><th>Taşeron + Olgun</th><th>Misafir</th>' + (cz ? '<th>Cenaze</th>' : '') + '<th>Günlük toplam</th></tr></thead>'
-    + '<tbody>' + Y.gunler.map((g) => '<tr><td>' + O.esc(iki(g.t.getDate()) + '.' + iki(g.t.getMonth() + 1) + ' ' + GUN_KISA[g.t.getDay()]) + '</td>'
-      + hucre(g.p) + hucre(g.ts) + hucre(g.ms) + czH(g.cz) + '<td><b>' + O.esc(O.sayi(g.top)) + '</b></td></tr>').join('') + '</tbody>'
-    + '<tfoot><tr class="oz-yemek-top"><td>' + Y.isGunu + ' günlük toplam</td>' + hucre(Y.top.p) + hucre(Y.top.ts) + hucre(Y.top.ms) + czH(Y.top.cz) + hucre(Y.top.top) + '</tr>'
-    + '<tr class="oz-yemek-ortsatir"><td>Günlük ortalama</td>' + hucre(Y.ort.p, 1) + hucre(Y.ort.ts, 1) + hucre(Y.ort.ms, 1) + czH(Y.ort.cz, 1) + hucre(Y.ort.top, 1) + '</tr></tfoot>';
-  k.append(tb, O.el('div', { class: 'oz-kucuk-not', text: '* Sigortalı personel + stajyer + güvenlik. Toplam ve ortalamalar günlük satırlardan hesaplanır.' }));
+      O.el('div', { class: 'oz-kutu-baslik', text: 'Fazla mesai · aylık brüt tutar' }),
+      O.el('div', { class: 'oz-kutu-alt', text: Me.donem + ' 2026 · brüt tutar, bin TL' })),
+    O.el('div', { class: 'oz-mesai-top' },
+      O.el('div', { class: 'oz-mesai-top-etiket', text: (Me.donem + ' toplamı').toLocaleUpperCase('tr-TR') }),
+      O.el('div', { class: 'oz-mesai-top-deger', html: O.esc(O.sayi(Me.top)) + '<span> TL</span>' }))));
+  const ortBin = Math.round(Me.ort / 100) / 10;
+  k.append(O.el('div', { class: 'oz-lejant oz-mesai-lejant' },
+    O.el('span', {}, O.el('i', { style: { background: R.g1 } }), 'Aylık tutar'),
+    O.el('span', {}, O.el('i', { class: 'cizgi kesik' }), 'Ortalama ' + O.sayi(ortBin, 1) + ' bin TL / ay'),
+    O.el('span', { class: 'oz-mesai-kisi' }, 'Ay altında: mesai alan kişi')));
+  const gk = O.el('div', { class: 'oz-grafik' });
+  k.append(gk);
   s.append(k);
+  /* grafikKutu ile aynı: boyut düzenden, responsive:false (tuval transform ile ölçekli). Başlık ve lejant satırı
+     CSS'te sabit yükseklikte (yazı tipi geç yüklenince kayma olmasın); yine de yazı tipi gelince bir kez yeniden ölçülür. */
+  const w = Math.max(200, gk.clientWidth || 520), h = Math.max(120, gk.clientHeight || 220);
+  const c = O.el('canvas', { role: 'img', 'aria-label': 'Aylık brüt mesai tutarı', width: String(w), height: String(h), style: { width: w + 'px', height: h + 'px', display: 'block' } });
+  gk.append(c);
+  const bin = Me.aylar.map((x) => Math.round(x.tl / 100) / 10);
+  const g = O.grafik(c, { type: 'bar', data: {
+    labels: Me.aylar.map((x) => [x.ay.substring(0, 3), x.kisi !== null ? O.sayi(x.kisi) + ' kişi' : '']),
+    datasets: [
+      { type: 'bar', label: 'Aylık tutar', data: bin, backgroundColor: R.g1, maxBarThickness: 30, categoryPercentage: 0.8, barPercentage: 0.9, order: 2,
+        /* beyaz kontur: ortalama çizgisi etiketin içinden geçse de okunur */
+        datalabels: Object.assign(O.etiket.ust({ secim: 'hepsi', boyut: 11, ondalik: 1, renk: R.n800 }), { textStrokeColor: '#fff', textStrokeWidth: 3 }) },
+      { type: 'line', label: 'Aylık ortalama', data: bin.map(() => ortBin), borderColor: R.n500, borderWidth: 1.5, borderDash: [5, 4],
+        pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0, order: 1, datalabels: { display: false } }
+    ] }, options: {
+    animation: false, responsive: false, maintainAspectRatio: false, devicePixelRatio: Math.max(2, window.devicePixelRatio || 1),
+    layout: { padding: { top: 18, left: 2, right: 2 } },
+    scales: { x: O.eksenX({ ticks: { font: { size: 11 }, autoSkip: false } }), y: O.eksenY({ display: false, grace: '12%' }) },
+    plugins: { tooltip: { filter: (it) => it.datasetIndex === 0, callbacks: {
+      title: (it) => (it.length ? Me.aylar[it[0].dataIndex].ay + ' 2026' : ''),
+      label: (it) => ' ' + O.para(Me.aylar[it.dataIndex].tl, 2),
+      afterLabel: (it) => (Me.aylar[it.dataIndex].kisi !== null ? ' ' + O.sayi(Me.aylar[it.dataIndex].kisi) + ' kişi' : '') } } }
+  } });
+  yaziGelinceGuncelle(g);
+  const boyutla = () => {
+    if (!g || !g.ctx || !gk.isConnected) return;
+    const w2 = gk.clientWidth, h2 = gk.clientHeight;
+    if (w2 > 0 && h2 > 0 && (Math.abs(w2 - g.width) > 1 || Math.abs(h2 - g.height) > 1)) { try { g.resize(w2, h2); } catch (e) { /* sayfa kapandı */ } }
+  };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(boyutla)).catch(() => {});
 }
 
 /* ==========================================================================
@@ -443,23 +465,21 @@ const STIL = `
 .oz-satir{display:grid;gap:12px}
 .oz-grafikler{grid-template-columns:1fr 1fr;flex:none;height:326px}
 .oz-paneller{grid-template-columns:1fr 1fr;flex:1;min-height:0}
-/* yemekhane paneli varken: grafikler kısalır, alt satır üç panel */
-.oz-tuval.yemekli .oz-kpiler{height:124px}
-.oz-tuval.yemekli .oz-grafikler{height:252px}
-.oz-paneller.uc{grid-template-columns:1fr 1fr 1.25fr}
-.oz-yemek-ort{flex:none;text-align:right;background:var(--lac-800);color:#fff;border-radius:10px;padding:5px 12px}
-.oz-yemek-ort-etiket{font-size:10.5px;letter-spacing:.12em;font-weight:700;color:var(--lac-200)}
-.oz-yemek-ort-deger{font-size:24px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
-.oz-yemek-ort-deger span{font-size:13px;font-weight:500;color:var(--lac-200)}
-.oz-yemek-tablo{width:100%;border-collapse:separate;border-spacing:0;margin-top:6px;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--n-800)}
-.oz-yemek-tablo th{font-size:10.5px;font-weight:700;color:var(--n-600);text-align:right;padding:0 6px 3px;border-bottom:1px solid var(--cizgi-2);white-space:nowrap;line-height:15px}
-.oz-yemek-tablo th:first-child,.oz-yemek-tablo td:first-child{text-align:left}
-.oz-yemek-tablo td{text-align:right;padding:0 6px;height:13px;line-height:13px;font-size:11px;border-bottom:1px solid var(--n-100);white-space:nowrap}
-.oz-yemek-tablo tfoot td{font-weight:700;border-bottom:0}
-.oz-yemek-top td{background:var(--n-100);height:17px;line-height:17px}
-.oz-yemek-ortsatir td{background:var(--lac-800);color:#fff;height:23px;line-height:23px;font-size:13.5px}
-.oz-yemek-ortsatir td:first-child{border-radius:7px 0 0 7px}
-.oz-yemek-ortsatir td:last-child{border-radius:0 7px 7px 0}
+/* mesai paneli varken: grafikler kısalır, alt satır üç panel */
+.oz-tuval.uclu .oz-kpiler{height:124px}
+.oz-tuval.uclu .oz-grafikler{height:252px}
+.oz-paneller.uc{grid-template-columns:1fr 1fr 1.35fr}
+.oz-mesai-top{flex:none;text-align:right;background:var(--lac-800);color:#fff;border-radius:10px;padding:5px 12px}
+.oz-mesai-top-etiket{font-size:10.5px;letter-spacing:.12em;font-weight:700;color:var(--lac-200)}
+.oz-mesai-top-deger{font-size:24px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.oz-mesai-top-deger span{font-size:13px;font-weight:500;color:var(--lac-200)}
+.oz-mesai .oz-kutu-ust{flex:none;height:50px}
+.oz-mesai .oz-kutu-ust > div:first-child{min-width:0}
+.oz-mesai .oz-kutu-baslik,.oz-mesai .oz-kutu-alt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oz-mesai-lejant{flex:none;height:18px;line-height:18px;margin-top:6px;font-size:12.5px;gap:16px}
+.oz-mesai-lejant .oz-mesai-kisi{color:var(--n-500)}
+/* kesikli çizgi simgesi: kenarlıkla (html2canvas gradyanı çizmiyor) */
+.oz-lejant i.cizgi.kesik{background:none!important;height:0;border-top:2px dashed var(--n-500);border-radius:0;vertical-align:3px}
 .oz-kutu{background:var(--n-0);border:1px solid var(--cizgi-2);border-radius:14px;padding:14px 18px;box-sizing:border-box;min-width:0;min-height:0;display:flex;flex-direction:column}
 .oz-kutu-ust{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .oz-kutu-baslik{font-size:17px;font-weight:700;color:var(--lac-800)}
