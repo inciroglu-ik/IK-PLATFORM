@@ -89,6 +89,10 @@ body{font-family:var(--font);background:var(--page);color:var(--ink);overflow:hi
 .tile:hover .ico{background:var(--navy);border-color:var(--navy);color:#fff}
 .tile .tag{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--navy-2);
   background:rgba(28,61,95,.07);border-radius:20px;padding:5px 10px;white-space:nowrap;margin-top:3px}
+/* Erişim Gözden Geçirme kutucuğu: canlı durum rozeti (kırmızı = ayrılmış ama hesabı açık erişim var) */
+.tile .tag.kotu{color:#fff;background:var(--bad);box-shadow:0 4px 12px -6px rgba(192,57,43,.8)}
+.tile .tag.uyari{color:#7a5300;background:#fbefc9}
+.tile .tag.iyi{color:#145f36;background:#dcf2e4}
 .tile h3{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--navy);margin-bottom:6px}
 .tile p{font-size:12.8px;color:var(--ink-2);line-height:1.55;min-height:38px}
 .tile .foot{display:flex;align-items:center;gap:6px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);
@@ -193,6 +197,10 @@ var PANOLAR={
   /* Savunma Talepleri (25.11.2026): müdür kendi ekibi için talep açar; direktör ve İK ekibi tümünü görür. Veri kuralla kilitli. */
   savunma: {ad:'Savunma Talepleri', tag:'Disiplin Süreci', url:'https://inciroglu-ik.github.io/IK-PLATFORM/savunma.html', aciklama:'Çalışan savunma talebi; hukukçu taslakları, İK onayı, imzalı belge yükleme ve otomatik bilgilendirme.',
     svg:'<path d="M12 3l7 3v5c0 4.6-3 8.3-7 9.5C8 19.3 5 15.6 5 11V6z"/><path d="M9 12h6M9 15h4"/><path d="M10 8.5h4"/>'},
+  /* Erişim Gözden Geçirme (30.11.2026): YALNIZ kurulum İK hesabı (üç erişim listesini birden okuyabilen tek hesap). Kutucuktaki rozet
+     portal açılışında canlı hesaplanır (ortak/erisim-gozden.js): ayrılmış ama hesabı açık erişim varsa kırmızı. Ad / TC gösterilmez. */
+  erisim:  {ad:'Erişim Gözden Geçirme', tag:'Yalnız Size Özel', url:'https://inciroglu-ik.github.io/IK-PLATFORM/erisim.html', aciklama:'Prim, görüşme ve savunma erişim listelerinin aylık denetimi: ayrılmış ama hesabı açık kalanlar.',
+    svg:'<path d="M12 3l7 3v5c0 4.6-3 8.3-7 9.5C8 19.3 5 15.6 5 11V6z"/><polyline points="9 12 11 14 15 10"/>'},
   /* Ajan Ofisi: YALNIZ kurulum İK hesabı (ofis sahibi). Veriye erişim ayrıca Firestore kuralıyla sunucuda kilitli. */
   ajanofisi:{ad:'Ajan Ofisi',    tag:'Yalnız Size Özel', url:'https://inciroglu-ik.github.io/IK-PLATFORM/ajan-ofisi.html', aciklama:'13 kişilik yapay zekâ ekibiniz: içerik avı, mevzuat, hukuk, tasarım, video, kod ve raporlar.',
     svg:'<rect x="2.5" y="4" width="19" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><circle cx="7" cy="8.2" r="1.4"/><circle cx="17" cy="16.2" r="1.4"/>'}
@@ -246,10 +254,21 @@ window.portalBaslat=function(hesap){
 function kutularim(k){
   var set=[]; k.roller.forEach(function(r){ (ROL_KUTU[r]||[]).forEach(function(id){ if(set.indexOf(id)<0) set.push(id); }); });
   if(k.kurucu) set.push('ajanofisi');                                  /* yalnız ofis sahibi (kurulum İK hesabı) */
+  if(k.kurucu) set.push('erisim');                                     /* yalnız kurucu: erişim gözden geçirme */
   if(k.kurucu||k.prim) set.push('prim');                               /* yalnız erişim listesi (+ listeyi kuran kurucu) */
   if(k.kurucu||k.gorusme) set.push('gorusme');                         /* yalnız görüşme erişim listesi (+ kurucu) */
-  return ['ikdash','satis','servis','yetenek','isealim','gorusme','talep','pozisyon','savunma','ayrilis','oryantasyon','orgsema','mr','prim','ajanofisi'].filter(function(id){ return set.indexOf(id)>=0; });
+  return ['ikdash','satis','servis','yetenek','isealim','gorusme','talep','pozisyon','savunma','ayrilis','oryantasyon','orgsema','mr','prim','erisim','ajanofisi'].filter(function(id){ return set.indexOf(id)>=0; });
 }
+/* Erişim Gözden Geçirme rozeti (yalnız kurucu): { ton:'kotu'|'uyari'|'iyi', metin, aciklama } — modül hesaplayınca çağırır */
+window.portalErisimRozet=function(r){
+  if(!AKTIF_KULLANICI||!AKTIF_KULLANICI.kurucu||!r) return;
+  AKTIF_KULLANICI.erisimRozet=r;
+  var b=document.querySelector('#tiles .tile[data-p="erisim"]');
+  if(!b) return;
+  var t=b.querySelector('.tag'), p=b.querySelector('p');
+  if(t){ t.textContent=r.metin; t.className='tag '+r.ton; }
+  if(p&&r.aciklama) p.textContent=r.aciklama;
+};
 /* Modül, görüşme erişim listesinde olduğunu doğrularsa çağırır (Görüşme Detayları kutucuğu) */
 window.portalGorusmeAc=function(){
   if(!AKTIF_KULLANICI||AKTIF_KULLANICI.gorusme) return;
@@ -286,6 +305,7 @@ function anaEkran(){
     '</button>';
   }).join('');
   Array.prototype.forEach.call($('tiles').querySelectorAll('.tile'),function(b){ b.onclick=function(){ panoAc(b.getAttribute('data-p')); }; });
+  if(k.erisimRozet) window.portalErisimRozet(k.erisimRozet);   /* yeniden çizimde rozet korunur */
   $('homeNote').innerHTML='<b>Tek oturum.</b> Tüm panolar bu girişle açılır; her pano yetkinizi ayrıca doğrular. Çıkış yaptığınızda tüm panolarda oturum kapanır.';
 }
 
@@ -331,8 +351,8 @@ $('logout').addEventListener('click',function(){
 $('sifreBtn').addEventListener('click',function(){ if(window.portalSifre) window.portalSifre(); });
 </script>
 <script type="module">
-import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
-import { db, kimlikBaslat, cikisYap, sifreDegistir } from "./ortak/kimlik.js";
+import { doc, getDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { db, kimlikBaslat, cikisYap, sifreDegistir, hesapId } from "./ortak/kimlik.js";
 window.portalCikis=()=>cikisYap('cikis');
 window.portalSifre=()=>sifreDegistir();
 const o=await kimlikBaslat({uygulama:'İK Portalı',roller:['ik','direktor','satis_mudur','servis_mudur','idari_mudur','mudur']});
@@ -348,6 +368,21 @@ const listeAc=async(belge,ac)=>{
   } catch(e) { /* yetkisiz: kutucuk gösterilmez */ }
 };
 await Promise.all([listeAc('primAyar',()=>window.portalPrimAc()),listeAc('gorusmeAyar',()=>window.portalGorusmeAc())]);
+/* Erişim Gözden Geçirme rozeti: YALNIZ kurucu hesap. Kutucuklar çizildikten sonra arka planda hesaplanır (açılışı bekletmez). */
+if(o.hesap.olusturan==='kurulum'&&(o.hesap.roller||[]).indexOf('ik')>=0){
+  try{
+    const E=await import('./ortak/erisim-gozden.js?v=20261130a');
+    const R=await E.durumOku({db,doc,getDoc,getDocs,collection},hesapId);
+    const son=E.sonTarih(R.kayitlar);
+    const sonMetin=son?('Son gözden geçirme: '+son.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})+'.'):'Henüz gözden geçirme kaydı yok.';
+    if(R.hata) window.portalErisimRozet({ton:'uyari',metin:'Denetlenemedi',aciklama:R.hata});
+    else{
+      const r=E.rozet(R.top,son);
+      const ek=R.top.riskli?(' Ayrılmış ama hesabı açık '+R.top.riskli+' erişim var.'):'';
+      window.portalErisimRozet({ton:r.ton,metin:r.metin,aciklama:sonMetin+ek});
+    }
+  }catch(e){ /* rozet hesaplanamazsa kutucuk varsayılan hâliyle kalır */ }
+}
 </script>
 
 </body>

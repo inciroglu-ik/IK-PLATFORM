@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Erişim Gözden Geçirme · İnciroğlu Otomotiv</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1b2d">
+<link rel="icon" href="pano/amblem.svg" type="image/svg+xml">
+<link rel="icon" href="pano/amblem-192.png" sizes="192x192">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pano/kokpit.css">
+<link rel="stylesheet" href="pano/pano.css">
+<style>
+/* Erişim Gözden Geçirme — İK Portalı kutucuğu (YALNIZ kurulum İK hesabı). Kişi bazlı erişim listelerini Çalışan Listesi ve hesap
+   durumuyla karşılaştırır; yalnız sayı ve kısa kod gösterir (ad / TC yok). Otomatik silme yok. */
+body.erisim { --icerik-max: 1280px; }
+body.erisim .ust-marka { display: flex; }
+body.erisim #kaputYuva:empty { display: none; }
+.eg-serit { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 14px; background: var(--yuzey-kart); box-shadow: inset 0 0 0 1px var(--cizgi-1); border-left: 4px solid var(--n-300); }
+.eg-serit .eg-serit-ikon { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--n-100); color: var(--n-600); }
+.eg-serit .eg-serit-ikon svg { width: 21px; height: 21px; }
+.eg-serit b { display: block; font-size: var(--fs-lg); color: var(--metin-1); font-weight: var(--fw-yari); }
+.eg-serit span { font-size: var(--fs-sm); color: var(--metin-2); line-height: 1.5; }
+.eg-serit.kotu { border-left-color: var(--ht-600); } .eg-serit.kotu .eg-serit-ikon { background: var(--ht-100); color: var(--ht-700); }
+.eg-serit.uyari { border-left-color: var(--uy-500); } .eg-serit.uyari .eg-serit-ikon { background: var(--uy-100); color: var(--uy-700); }
+.eg-serit.iyi { border-left-color: var(--ok-600); } .eg-serit.iyi .eg-serit-ikon { background: var(--ok-100); color: var(--ok-700); }
+.eg-serit .eg-serit-sag { margin-left: auto; flex: none; }
+.eg-tablo td, .eg-tablo th { white-space: nowrap; }
+.eg-tablo .sayi { text-align: right; width: 1%; }
+.eg-tablo a.btn { text-decoration: none; }
+.eg-tablo td.modul b { display: block; color: var(--metin-1); font-weight: var(--fw-yari); }
+.eg-tablo td.modul small { color: var(--metin-3); font-size: var(--fs-xs); }
+.eg-hucre { min-width: 44px; height: 30px; padding: 0 10px; border-radius: 8px; border: 0; background: transparent; font: inherit; font-weight: var(--fw-yari); font-variant-numeric: tabular-nums; color: var(--metin-3); cursor: default; }
+.eg-hucre.dolu { cursor: pointer; }
+.eg-hucre.dolu:focus-visible { outline: 2px solid var(--lac-500); outline-offset: 2px; }
+.eg-hucre.riskli.dolu { background: var(--ht-100); color: var(--ht-700); box-shadow: inset 0 0 0 1px var(--ht-200); }
+.eg-hucre.kapali.dolu { background: var(--uy-100); color: var(--uy-700); box-shadow: inset 0 0 0 1px var(--uy-200); }
+.eg-hucre.bulunamadi.dolu { background: var(--n-100); color: var(--n-700); box-shadow: inset 0 0 0 1px var(--n-200); }
+.eg-hucre.normal { color: var(--metin-1); }
+.eg-hucre.secili { outline: 2px solid var(--lac-600); outline-offset: 1px; }
+.eg-yok { color: var(--metin-3); font-size: var(--fs-xs); }
+.eg-hata { color: var(--ht-700); font-size: var(--fs-xs); font-weight: var(--fw-yari); }
+.eg-detay { margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--n-25); box-shadow: inset 0 0 0 1px var(--cizgi-1); display: grid; gap: 8px; font-size: var(--fs-sm); color: var(--metin-2); line-height: 1.55; }
+.eg-detay b { color: var(--metin-1); }
+.eg-kodlar { display: flex; flex-wrap: wrap; gap: 6px; }
+.eg-kod { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; padding: 3px 8px; border-radius: 6px; background: var(--yuzey-kart); box-shadow: inset 0 0 0 1px var(--cizgi-2); color: var(--metin-1); }
+.eg-adimlar { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: eg; }
+.eg-adimlar li { position: relative; padding: 2px 0 2px 38px; font-size: var(--fs-sm); color: var(--metin-2); line-height: 1.55; counter-increment: eg; }
+.eg-adimlar li::before { content: counter(eg); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--lac-50); color: var(--lac-700); box-shadow: inset 0 0 0 1px var(--lac-100); }
+.eg-adimlar li b { color: var(--metin-1); }
+.eg-kayit-ust { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.eg-kayit-ust p { margin: 0; font-size: var(--fs-sm); color: var(--metin-2); line-height: 1.5; flex: 1 1 280px; }
+.eg-kayit-ust .btn { flex: none; }
+.eg-uyari-satir { font-size: var(--fs-xs); color: var(--ht-700); font-weight: var(--fw-yari); }
+.eg-not { font-size: var(--fs-xs); color: var(--metin-3); line-height: 1.55; }
+@media (max-width: 760px) {
+  .eg-serit { flex-wrap: wrap; }
+  .eg-serit .eg-serit-sag { margin-left: 54px; }
+}
+</style>
+</head>
+<!--
+  ERİŞİM GÖZDEN GEÇİRME (30.11.2026) — Ajan Ofisi fikir masasından, ofis sahibinin onayıyla.
+  Kişi bazlı erişim listeleri (Müdür Prim Sistemleri → primAyar/erisim, Görüşme Detayları → gorusmeAyar/erisim, Savunma Talepleri
+  İK ekibi → savunmaAyar/erisim) İK Sistemi Çalışan Listesi (satisVeri/mrPersonel) ve hesap durumuyla (hesaplar/{hid}.aktif)
+  karşılaştırılır. Hesaplama: ortak/erisim-gozden.js. Üç listeyi birden okuyabilen tek hesap kurulum İK hesabı olduğu için sayfa
+  YALNIZ ona açıktır (prim ve görüşme listeleri bilinçli olarak İK rolüne kapalı). Ekranda ad / TC yok; kısa kod = hesap kimliğinin
+  ilk 6 hanesi (modül erişim pencerelerinde kişinin adının yanında da yazar). Otomatik silme YOK.
+  "Gözden geçirdim" → erisimGozden/{YYYY-AA} (yalnız sayılar + sunucu saati). Kural: guvenlik/firestore.rules → ERİŞİM GÖZDEN GEÇİRME.
+-->
+<body class="erisim">
+<div class="acilis" id="acilis" role="status" aria-live="polite">
+  <div class="acilis-ic">
+    <span class="amblem buyuk" role="img" aria-label="İnciroğlu Otomotiv İK amblemi"></span>
+    <div class="acilis-baslik">Erişim Gözden Geçirme</div>
+    <div class="acilis-metin" id="acilisMetin">Oturum denetleniyor…</div>
+    <div class="acilis-cubuk"><i></i></div>
+  </div>
+</div>
+<div class="ana">
+  <div class="ust-alan kokpit">
+    <header class="ust-bant">
+      <div class="ic ust-ic">
+        <div class="ust-marka"><span class="amblem" role="img" aria-label="İnciroğlu Otomotiv İK amblemi"></span></div>
+        <div class="uyg-ad"><span>Erişim Gözden Geçirme</span><small>İnsan Kaynakları · Yalnız size özel</small></div>
+        <div class="ust-sag" id="ustSag"></div>
+      </div>
+    </header>
+    <div id="kaputYuva"></div>
+  </div>
+  <main class="ic icerik" id="icerik"></main>
+</div>
+
+<script type="module">
+import { doc, getDoc, getDocs, setDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { db, kimlikBaslat, cikisYap, adBasliklari, hesapId } from "./ortak/kimlik.js";
+import * as O from "./pano/ortak.js";
+import * as E from "./ortak/erisim-gozden.js?v=20261130a";
+
+const $ = (id) => document.getElementById(id);
+const el = O.el;
+const acilisMetni = (t) => { const m = $('acilisMetin'); if (m) m.textContent = t; };
+const acilisGizle = () => { const a = $('acilis'); if (a) { a.classList.add('gizle'); setTimeout(() => a.remove(), 600); } };
+const hataMetni = (e) => (e && e.code === 'permission-denied' ? 'yetki yok' : ((e && e.message) || String(e || 'bilinmeyen hata')));
+const tarihMetni = (d) => (d ? d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—');
+const saatliMetin = (d) => (d ? d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '—');
+const ayMetni = (k) => { const [y, a] = String(k).split('-'); return (O.ayAdi(+a) || k) + ' ' + (y || ''); };
+const gunOnce = (d) => { if (!d) return ''; const g = E.gunFarki(d); return g <= 0 ? 'bugün' : g === 1 ? 'dün' : g + ' gün önce'; };
+
+/* ============================================================== OTURUM */
+const OTURUM = await kimlikBaslat({ uygulama: 'Erişim Gözden Geçirme', roller: ['ik'] });
+const HESAP = OTURUM.hesap;
+const AD = adBasliklari(HESAP.ad || '');
+/* Kurucu = kurulum koduyla açılmış İK hesabı (kural: kurucuHesap). Üç erişim listesini birden okuyabilen tek hesap odur. */
+const KURUCU = HESAP.olusturan === 'kurulum' && HESAP.roller.indexOf('ik') >= 0;
+
+/* ============================================================== DURUM */
+const D = {
+  yuklendi: false,
+  hata: '',                 /* hesaplar / Çalışan Listesi okunamadıysa: sınıflandırma YAPILMAZ (yanlış "bulunamadı" üretmesin) */
+  moduller: {},             /* k → { var, hata, guncelleme } */
+  sonuc: null,              /* k → siniflandir() sonucu */
+  top: null,
+  personelTarih: null,
+  aktifSayi: 0,
+  kayitlar: [],             /* [{ ay, tarih: Date, ozet }] — yeniden eskiye */
+  kayitHata: null,
+  secim: null,              /* { m, s } açık detay hücresi */
+  kaydediliyor: false
+};
+
+const FS = { db, doc, getDoc, getDocs, collection };
+async function kayitlariOku() {
+  const k = await E.kayitlariOku(FS);
+  D.kayitlar = k.kayitlar; D.kayitHata = k.kayitHata;
+}
+
+async function yukle() {
+  acilisMetni('Erişim listeleri Çalışan Listesi ile karşılaştırılıyor…');
+  D.secim = null;
+  try {
+    const R = await E.durumOku(FS, hesapId);
+    Object.assign(D, R);
+  } catch (e) {
+    /* beklenmeyen hata: sayfa açılış ekranında takılı kalmasın, karşılaştırma yapılamadı denir */
+    Object.assign(D, { hata: 'Karşılaştırma sırasında beklenmeyen bir hata oluştu (' + hataMetni(e) + ').', sonuc: null, top: null });
+  }
+  D.yuklendi = true;
+}
+
+/* ============================================================== ÇİZİM */
+const modulHatasi = () => E.MODULLER.some((m) => D.moduller[m.k] && D.moduller[m.k].hata);
+const sonTarih = () => E.sonTarih(D.kayitlar);
+
+function ustBantKur() {
+  const sag = $('ustSag'); sag.textContent = '';
+  sag.append(el('button', { class: 'btn btn-koyu', type: 'button', id: 'egYenile', title: 'Listeleri yeniden oku ve karşılaştır', html: O.ikon('sifirla') + '<span class="etk">Yeniden denetle</span>', on: { click: yenile } }));
+  const bas = AD.split(/\s+/).filter(Boolean);
+  sag.append(el('div', { class: 'kisi' }, el('span', { class: 'avatar', text: ((bas[0] || '?')[0] + ((bas[bas.length - 1] || ' ')[0] || '')).toLocaleUpperCase('tr') }),
+    el('div', { class: 'kisi-ad' }, el('div', { text: AD }), el('span', { class: 'rozet', text: 'Kurucu hesap' }))));
+  if (window.top === window.self) sag.append(el('button', { class: 'btn btn-koyu', type: 'button', html: O.ikon('cikis') + '<span class="etk">Çıkış</span>', on: { click: () => cikisYap('cikis') } }));
+}
+
+function seritCiz(kok) {
+  const r = E.rozet(D.top, sonTarih());
+  const ikon = r.ton === 'kotu' ? 'uyari' : r.ton === 'iyi' ? 'onay' : 'saat';
+  let aciklama;
+  if (r.ton === 'kotu') aciklama = 'İşten ayrılmış ' + D.top.riskli + ' erişim kaydının hesabı hâlâ açık. Aynı gün İK Sistemi’nden hesabı kapatın, sonra ilgili modülün erişim listesinden çıkarın.';
+  else if (!sonTarih()) aciklama = 'Bu sayfada henüz kayıtlı bir gözden geçirme yok. Aşağıdaki tabloyu inceleyip “Gözden geçirdim” ile ilk kaydı oluşturun.';
+  else if (E.gunFarki(sonTarih()) > E.GECIKME_GUN) aciklama = 'Son gözden geçirme ' + tarihMetni(sonTarih()) + ' (' + gunOnce(sonTarih()) + '). Aylık ritimde ' + E.GECIKME_GUN + ' günü geçmemeli.';
+  else if (D.top.kapali + D.top.bulunamadi > 0) aciklama = 'Riskli erişim yok. Listelerde erişimi zaten olmayan ya da Çalışan Listesi’nde bulunamayan ' + (D.top.kapali + D.top.bulunamadi) + ' kayıt var; bir sonraki gözden geçirmeye kadar temizleyin.';
+  else aciklama = 'Üç listedeki tüm erişimler aktif çalışanlara ait ve hesapları açık. Son gözden geçirme: ' + tarihMetni(sonTarih()) + '.';
+  const s = el('section', { class: 'eg-serit ' + r.ton, id: 'egSerit', 'data-ton': r.ton },
+    el('span', { class: 'eg-serit-ikon', html: O.ikon(ikon) }),
+    el('div', null, el('b', { text: r.metin }), el('span', { text: aciklama })));
+  kok.append(s);
+}
+
+function kpiCiz(kok) {
+  const t = D.top;
+  O.kpiSatiri(kok, [
+    { anahtar: 'riskli', etiket: 'Ayrılmış · hesap açık', deger: t.riskli, ton: t.riskli ? 'kotu' : '', renk: 'var(--ht-600)', ikon: 'uyari', alt: t.riskli ? 'Erişimi sürüyor: aynı gün kapatın' : 'Riskli erişim yok' },
+    { anahtar: 'kapali', etiket: 'Hesap kapalı · listede', deger: t.kapali, renk: 'var(--uy-500)', ikon: 'kilit', alt: 'Erişim yok; liste temizliği' },
+    { anahtar: 'bulunamadi', etiket: 'Bulunamadı', deger: t.bulunamadi, renk: 'var(--n-400)', ikon: 'ara', alt: 'Çalışan Listesi’nde yok; İK teyidi' },
+    { anahtar: 'normal', etiket: 'Normal', deger: t.normal, ton: '', renk: 'var(--ok-600)', ikon: 'onay', alt: t.liste + ' erişimden (3 modül toplamı)' }
+  ], { kolon: 4 });
+}
+
+function hucre(m, s, x) {
+  const n = x[s];
+  const dolu = s !== 'normal' && n > 0;
+  const secili = D.secim && D.secim.m === m.k && D.secim.s === s;
+  return el('button', { class: 'eg-hucre ' + s + (dolu ? ' dolu' : '') + (secili ? ' secili' : ''), type: 'button', 'data-m': m.k, 'data-s': s, disabled: dolu ? null : true,
+    'aria-label': m.ad + ' · ' + (E.SINIFLAR.find((c) => c.k === s) || {}).ad + ': ' + n + (dolu ? ' (kodları göster)' : ''), 'aria-expanded': dolu ? String(!!secili) : null,
+    text: String(n), on: dolu ? { click: () => { D.secim = secili ? null : { m: m.k, s }; ciz(); } } : null });
+}
+
+const NE_YAPMALI = {
+  riskli: 'Aynı gün <b>İK Sistemi’nden hesabı kapatın</b>: erişim anında biter. Ardından kişiyi modülün erişim listesinden çıkarın. Kişinin ayrılıştan sonra modüle girip girmediği bu sistemde kayıtlı değildir; şüphe varsa KVKK değerlendirmesi yapın.',
+  kapali: 'Hesap kapalı olduğu için erişim <b>zaten yok</b>. Bir sonraki gözden geçirmeye kadar kişiyi listeden çıkarmanız yeterli.',
+  bulunamadi: 'Personel kaydında <b>TC’yi kontrol edin</b>. Kişi kadro dışıysa (danışman, grup şirketi) gerekçeyi İK Direktörüne bildirin; gerekçe yoksa listeden çıkarın.'
+};
+
+function tabloCiz(kok) {
+  const k = O.kart(kok, { baslik: 'Modül bazında durum', aciklama: 'Sayıya tıklayınca o gruptaki kısa kodlar açılır' });
+  const kap = el('div', { class: 'tablo-kap' });
+  const t = el('table', { class: 'tablo eg-tablo', id: 'egTablo' });
+  const bas = el('tr', null, el('th', { text: 'Modül' }), el('th', { class: 'sayi', text: 'Listede' }));
+  E.SINIFLAR.forEach((c) => bas.append(el('th', { class: 'sayi', text: c.ad, title: c.uzun })));
+  bas.append(el('th', { text: '' }));
+  t.append(el('thead', null, bas));
+  const tb = el('tbody');
+  E.MODULLER.forEach((m) => {
+    const md = D.moduller[m.k] || {};
+    const x = D.sonuc[m.k];
+    const tr = el('tr', { 'data-m': m.k });
+    const alt = md.hata ? el('span', { class: 'eg-hata', text: 'Liste okunamadı (' + hataMetni(md.hata) + ')' })
+      : !md.var ? el('span', { class: 'eg-yok', text: 'Erişim listesi henüz kurulmamış' })
+      : el('small', { text: 'Son değişiklik: ' + (md.guncelleme ? tarihMetni(md.guncelleme) : '—') });
+    tr.append(el('td', { class: 'modul' }, el('b', { text: m.ad }), alt));
+    tr.append(el('td', { class: 'sayi' }, el('span', { class: 'eg-hucre normal', text: String(x.liste) })));
+    E.SINIFLAR.forEach((c) => tr.append(el('td', { class: 'sayi' }, hucre(m, c.k, x))));
+    tr.append(el('td', null, el('a', { class: 'btn btn-hayalet', href: m.sayfa, title: 'Erişim listesi: ' + m.yol, text: 'Modülü aç' })));
+    tb.append(tr);
+  });
+  t.append(tb); kap.append(t); k.govde.append(kap);
+  if (D.secim) {
+    const m = E.MODULLER.find((y) => y.k === D.secim.m), c = E.SINIFLAR.find((y) => y.k === D.secim.s);
+    const kodlar = (D.sonuc[m.k].kodlar[c.k] || []);
+    k.govde.append(el('div', { class: 'eg-detay', id: 'egDetay', 'data-m': m.k, 'data-s': c.k },
+      el('div', { html: '<b>' + O.esc(m.ad) + ' · ' + O.esc(c.ad) + '</b> (' + kodlar.length + ') — ' + O.esc(c.uzun) }),
+      el('div', { class: 'eg-kodlar' }, ...kodlar.map((kd) => el('span', { class: 'eg-kod', text: kd }))),
+      el('div', { html: NE_YAPMALI[c.k] }),
+      el('div', { class: 'eg-not', text: 'Kodu modülün erişim listesinde bulun (' + m.yol + '): her kişinin adının yanında aynı kod yazar.' })));
+  }
+  O.kartNot(k.govde, 'Sayılar kişi değil erişim sayısıdır: aynı kişi birden çok modülün listesinde olabilir. Ekranda ad ve TC gösterilmez; kısa kod, hesap kimliğinin ilk 6 hanesidir.');
+}
+
+function adimlarCiz(kap) {
+  const k = O.kart(kap, { baslik: 'Ne yapmalı?', aciklama: 'Otomatik silme yok; karar sizde', sinif: 's6' });
+  k.govde.append(el('ol', { class: 'eg-adimlar' },
+    el('li', { html: '<b>Ayrılmış · hesap açık:</b> ' + NE_YAPMALI.riskli }),
+    el('li', { html: '<b>Hesap kapalı:</b> ' + NE_YAPMALI.kapali }),
+    el('li', { html: '<b>Bulunamadı:</b> ' + NE_YAPMALI.bulunamadi }),
+    el('li', { html: '<b>Kaydedin:</b> İnceleme bitince “Gözden geçirdim”e basın. Riskli kayıt varken de kaydedilir; o ayın kaydında sayı görünür, gizlenmez.' })));
+  O.kartNot(k.govde, 'Asıl önlem ayrılış gününde hesabın kapatılmasıdır; bu sayfa ayda bir yapılan ikinci denetimdir.');
+}
+
+function kayitCiz(kap) {
+  const k = O.kart(kap, { baslik: 'Gözden geçirme kaydı', aciklama: 'Her ay Çalışan Listesi güncellemesinin ardından', sinif: 's6', id: 'egKayitKart' });
+  const ay = E.ayAnahtari();
+  const buAy = D.kayitlar.find((x) => x.ay === ay);
+  const kapali = !!D.kayitHata || modulHatasi() || D.kaydediliyor;
+  let metin;
+  if (D.kayitHata) metin = D.kayitHata.code === 'permission-denied' ? 'Kayıt kuralı henüz yayınlanmamış: gözden geçirme kaydedilemez ve geçmiş okunamaz (Firebase Konsolu › Firestore › Kurallar).' : 'Kayıtlar okunamadı: ' + hataMetni(D.kayitHata);
+  else if (modulHatasi()) metin = 'Bir erişim listesi okunamadığı için bu ay kaydedilemez; “Yeniden denetle” ile tekrar deneyin.';
+  else if (buAy) metin = ayMetni(ay) + ' kaydı ' + saatliMetin(buAy.tarih) + ' tarihinde yapıldı. Değişiklikten sonra yeniden kaydederseniz bu ayın kaydı güncellenir.';
+  else metin = ayMetni(ay) + ' için henüz kayıt yok. Tablodaki sayılar (yalnız sayılar; kod ve ad kaydedilmez) bu ayın kaydı olarak saklanır.';
+  const dugmeMetni = D.kaydediliyor ? 'Kaydediliyor…' : D.top.riskli ? 'Yine de kaydet (' + D.top.riskli + ' riskli)' : buAy ? 'Bu ayın kaydını güncelle' : 'Gözden geçirdim';
+  k.govde.append(el('div', { class: 'eg-kayit-ust' }, el('p', { id: 'egKayitMetin', text: metin }),
+    el('button', { class: 'btn ' + (D.top.riskli ? 'btn-lacivert' : 'btn-pirinc'), type: 'button', id: 'egKaydet', disabled: kapali ? true : null, html: O.ikon('onay') + O.esc(dugmeMetni), on: { click: kaydet } })));
+  if (D.top.riskli && !kapali) k.govde.append(el('div', { class: 'eg-uyari-satir', text: 'Riskli erişim varken kaydederseniz bu ayın kaydında ' + D.top.riskli + ' riskli erişim görünür.' }));
+  const son = D.kayitlar.slice(0, 6);
+  if (son.length) {
+    const kp = el('div', { class: 'tablo-kap' });
+    const t = el('table', { class: 'tablo eg-tablo', id: 'egGecmis' });
+    t.append(el('thead', null, el('tr', null, el('th', { text: 'Ay' }), el('th', { text: 'Kaydedildi' }), el('th', { class: 'sayi', text: 'Listede' }), el('th', { class: 'sayi', text: 'Riskli' }), el('th', { class: 'sayi', text: 'Kapalı' }), el('th', { class: 'sayi', text: 'Bulunamadı' }))));
+    const tb = el('tbody');
+    son.forEach((r) => {
+      const tp = E.toplam(r.ozet);
+      tb.append(el('tr', null, el('td', { text: ayMetni(r.ay) }), el('td', { text: saatliMetin(r.tarih) }), el('td', { class: 'sayi', text: String(tp.liste) }),
+        el('td', { class: 'sayi' }, el('span', { class: tp.riskli ? 'cip cip-ht' : 'soluk', text: String(tp.riskli) })), el('td', { class: 'sayi', text: String(tp.kapali) }), el('td', { class: 'sayi', text: String(tp.bulunamadi) })));
+    });
+    t.append(tb); kp.append(t); k.govde.append(kp);
+  } else if (!D.kayitHata) k.govde.append(el('p', { class: 'eg-not', text: 'Henüz geçmiş kayıt yok.' }));
+}
+
+function hazir() { acilisGizle(); window.__TEST_HAZIR = true; }
+function ciz() {
+  const kok = $('icerik'); kok.textContent = '';
+  ustBantKur();
+  const pg = el('div', { class: 'pg giris' }); kok.append(pg);
+  const meta = [{ ikon: 'saat', metin: 'Son gözden geçirme: ' + (sonTarih() ? tarihMetni(sonTarih()) + ' (' + gunOnce(sonTarih()) + ')' : 'yok') }];
+  if (D.personelTarih) meta.push({ ikon: 'kisiler', metin: 'Çalışan Listesi: ' + tarihMetni(D.personelTarih) + ' · ' + D.aktifSayi + ' aktif çalışan' });
+  O.kaput(pg, { ustEtiket: 'İnsan Kaynakları · Yalnız size özel', baslik: 'Erişim Gözden Geçirme',
+    ozet: 'Kişi bazlı erişim listelerini Çalışan Listesi ve hesap durumuyla karşılaştırır. Otomatik silme yapılmaz; kararı siz verirsiniz.', meta });
+  if (D.hata) {
+    O.bosDurum(pg, { ikon: 'uyari', baslik: 'Karşılaştırma yapılamadı', metin: D.hata + ' Sayfayı yenileyip tekrar deneyin.' });
+    hazir(); return;
+  }
+  seritCiz(pg);
+  kpiCiz(pg);
+  tabloCiz(pg);
+  const g = O.izgara(pg);
+  adimlarCiz(g);
+  kayitCiz(g);
+  hazir();
+}
+
+async function kaydet() {
+  if (D.kaydediliyor || D.hata || modulHatasi() || D.kayitHata) return;
+  D.kaydediliyor = true; ciz();
+  const ay = E.ayAnahtari();
+  try {
+    await setDoc(doc(db, 'erisimGozden', ay), { tarih: serverTimestamp(), ozet: E.kayitOzeti(D.sonuc) });
+    await kayitlariOku();
+    D.kaydediliyor = false; ciz();
+    O.bildirim(ayMetni(ay) + ' gözden geçirmesi kaydedildi.');
+  } catch (e) {
+    D.kaydediliyor = false; ciz();
+    O.bildirim(e && e.code === 'permission-denied' ? 'Kaydedilemedi: kayıt kuralı henüz yayınlanmamış olabilir.' : 'Kaydedilemedi: ' + hataMetni(e));
+  }
+}
+
+async function yenile() {
+  const d = $('egYenile'); if (d) d.disabled = true;
+  await yukle(); ciz();
+  O.bildirim('Listeler yeniden okundu ve karşılaştırıldı.');
+}
+
+/* ============================================================== BAŞLAT */
+function durumEkrani(baslik, metin) {
+  acilisGizle();
+  const kart = el('div', { class: 'durum-kart', role: 'alert' },
+    el('span', { class: 'amblem', role: 'img', 'aria-label': 'İnciroğlu Otomotiv İK amblemi' }),
+    el('div', { class: 'ust-etiket', text: 'İnciroğlu Otomotiv · Erişim Gözden Geçirme' }),
+    el('div', { class: 'durum-ikon hata', html: O.ikon('kilit') }), el('h2', { text: baslik }), el('p', { text: metin }));
+  kart.append(el('div', { class: 'durum-alt', text: AD }));
+  document.body.append(el('div', { class: 'durum-ekran' }, kart));
+  window.__TEST_HAZIR = true;
+}
+window.__erisim = { D, yenile, kaydet };
+
+if (!KURUCU) durumEkrani('Bu sayfa yalnız kurucu hesaba açıktır', 'Erişim Gözden Geçirme, kişi bazlı erişim listelerinin üçünü birden görebilen tek hesaba (kurulum İK hesabı) açıktır.');
+else { await yukle(); ciz(); }
+</script>
+</body>
+</html>

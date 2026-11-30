@@ -1313,5 +1313,31 @@ service cloud.firestore {
         allow delete: if svIk();
       }
     }
+
+    // ====================================================== ERİŞİM GÖZDEN GEÇİRME (30.11.2026) — YALNIZ KURUCU, YALNIZ SAYI
+    // Sayfa: erisim.html (+ portal kutucuğu rozeti) · hesaplama: ortak/erisim-gozden.js. Kişi bazlı erişim listeleri
+    // (primAyar / gorusmeAyar / savunmaAyar → erisim) Çalışan Listesi ve hesap durumuyla her ay karşılaştırılır; "Gözden geçirdim"
+    // o ayın kaydını yazar: erisimGozden/{YYYY-AA} = { tarih (sunucu saati), ozet: { prim, gorusme, savunma } }. Her modül için
+    // YALNIZ beş sayı (liste, normal, riskli, kapali, bulunamadi; 0–10, toplam tutarlı) — hesap kimliği, ad, TC, kod YOKTUR.
+    // Okuyan ve yazan YALNIZ kurulum İK hesabı (üç listeyi birden okuyabilen tek hesap). Aynı ay yeniden kaydedilebilir
+    // (güncelleme); kayıt silinemez (denetim izi).
+    function egSayilar(m) {
+      return m is map && m.keys().hasOnly(['liste', 'normal', 'riskli', 'kapali', 'bulunamadi'])
+        && m.keys().hasAll(['liste', 'normal', 'riskli', 'kapali', 'bulunamadi'])
+        && m.liste is int && m.normal is int && m.riskli is int && m.kapali is int && m.bulunamadi is int
+        && m.liste >= 0 && m.liste <= 10 && m.normal >= 0 && m.riskli >= 0 && m.kapali >= 0 && m.bulunamadi >= 0
+        && m.normal + m.riskli + m.kapali + m.bulunamadi == m.liste;
+    }
+    function egGecerli(y) {
+      return y.keys().hasOnly(['tarih', 'ozet']) && y.keys().hasAll(['tarih', 'ozet'])
+        && y.tarih == request.time
+        && y.ozet is map && y.ozet.keys().hasOnly(['prim', 'gorusme', 'savunma']) && y.ozet.keys().hasAll(['prim', 'gorusme', 'savunma'])
+        && egSayilar(y.ozet.prim) && egSayilar(y.ozet.gorusme) && egSayilar(y.ozet.savunma);
+    }
+    match /erisimGozden/{ay} {
+      allow get, list: if kurucuHesap();
+      allow create, update: if kurucuHesap() && ay.matches('20[0-9]{2}-(0[1-9]|1[0-2])') && egGecerli(request.resource.data);
+      allow delete: if false;
+    }
   }
 }

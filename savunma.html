@@ -1226,7 +1226,8 @@ async function ayarSayfasi(kok) {
   const ekip = new Set((ERISIM && ERISIM.hidler) || [HID]);
   const ekipKart = el('section', { class: 'sv-kart' }, el('h3', { text: 'İK ekibi' }), el('div', { class: 'sv-kart-alt', text: 'Tüm talepleri, Hukukçu taslaklarını görür ve onaylar. Listeyi yalnız kurulum İK hesabı değiştirir (en çok 10 kişi).' }));
   const ekipListe = el('div'); ekipKart.append(ekipListe);
-  const ekipCiz = () => { ekipListe.textContent = ''; ekip.forEach((h) => ekipListe.append(el('span', { class: 'sv-etiket' }, kisiAd(hAd.get(h) || h), KURUCU && h !== HID ? el('button', { type: 'button', 'aria-label': 'Çıkar', text: '×', on: { click: () => { ekip.delete(h); ekipCiz(); } } }) : null))); };
+  /* "Kod": hesap kimliğinin ilk 6 hanesi — Erişim Gözden Geçirme sayfasındaki kısa kodla aynı (ortak/erisim-gozden.js kisaKod) */
+  const ekipCiz = () => { ekipListe.textContent = ''; ekip.forEach((h) => ekipListe.append(el('span', { class: 'sv-etiket', title: 'Kod ' + String(h).slice(0, 6).toUpperCase() }, (hAd.has(h) ? kisiAd(hAd.get(h)) : 'Hesap bulunamadı') + ' · ' + String(h).slice(0, 6).toUpperCase(), KURUCU && h !== HID ? el('button', { type: 'button', 'aria-label': 'Çıkar', text: '×', on: { click: () => { ekip.delete(h); ekipCiz(); } } }) : null))); };
   ekipCiz();
   if (KURUCU) {
     const sec = el('select', { class: 'secim' }, el('option', { value: '', text: 'Kişi ekle…' }), ...hesaplar.filter((h) => h.aktif !== false).sort((a, b) => String(a.ad).localeCompare(String(b.ad), 'tr')).map((h) => el('option', { value: h.hid, text: kisiAd(h.ad) })));

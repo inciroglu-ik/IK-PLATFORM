@@ -1144,7 +1144,8 @@ async function erisimPenceresi() {
     const liste = [...secili].map((h) => l.find((x) => x.hid === h) || { hid: h, ad: '(hesap bulunamadı / kapalı)', roller: [] })
       .sort((a, b) => (a.hid === HID ? -1 : b.hid === HID ? 1 : O.trKarsilastir(a.ad, b.ad)));
     liste.forEach((h) => {
-      const r = el('div', { class: 'gd-kisi', 'data-hid': h.hid }, el('div', null, el('b', { text: adBasliklari(h.ad) }), el('br'), el('small', { text: (h.hid === HID ? 'Düzenleyici · ' : 'Görüntüleyici · ') + (rolMetni(h.roller) || '—') }),
+      /* "Kod": hesap kimliğinin ilk 6 hanesi — Erişim Gözden Geçirme sayfasındaki kısa kodla aynı (ortak/erisim-gozden.js kisaKod) */
+      const r = el('div', { class: 'gd-kisi', 'data-hid': h.hid }, el('div', null, el('b', { text: adBasliklari(h.ad) }), el('br'), el('small', { text: (h.hid === HID ? 'Düzenleyici · ' : 'Görüntüleyici · ') + (rolMetni(h.roller) || '—') + ' · Kod ' + String(h.hid).slice(0, 6).toUpperCase() }),
         h.bekliyor && h.hid !== HID ? el('div', { class: 'gd-kisi-uyari', text: BEKLIYOR_UYARI }) : null));
       if (h.hid === HID) r.append(el('span', { class: 'kilitli', text: 'Siz · çıkarılamaz' }));
       else r.append(el('button', { class: 'btn', type: 'button', text: 'Çıkar', on: { click: () => { secili.delete(h.hid); seciliCiz(); araCiz(); } } }));
