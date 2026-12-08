@@ -1128,8 +1128,17 @@ service cloud.firestore {
     function svTanik(l, i) { return l.size() <= i || metin(l[i], 80); }
     // (27.11.2026) karsiTaraf / karsilikli (iş arkadaşı olayında ZORUNLU: olayın diğer tarafı + tek taraflı mı karşılıklı mı) ve
     // onceki (müdürün "daha önce benzer durum" bilgi notu) isteğe bağlı alanlardır; her biri okunmadan önce "in" ile denetlenir.
+    // (08.12.2026 hukuk talimatı, 2. metin) ogrenme (olayın öğrenildiği gün; olay tarihinden önce olamaz), ek (eksik bilgi listesindeki
+    // kural / sonuç / kayıt yanıtları) ve yok (müdürün "bu bilgi yok / bilinmiyor" beyanı, sabit anahtarlar) isteğe bağlıdır.
+    function svEk(e) {
+      return e is map && e.keys().hasOnly(['kural', 'sonuc', 'kayit'])
+        && (!('kural' in e) || metin(e.kural, 500)) && (!('sonuc' in e) || metin(e.sonuc, 500)) && (!('kayit' in e) || metin(e.kayit, 500));
+    }
     function svOlay(o) {
-      return o is map && o.keys().hasOnly(['konu', 'tarih', 'saat', 'yer', 'aciklama', 'taniklar', 'karsiTaraf', 'karsilikli', 'onceki']) && o.keys().hasAll(['konu', 'tarih', 'saat', 'yer', 'aciklama', 'taniklar'])
+      return o is map && o.keys().hasOnly(['konu', 'tarih', 'saat', 'yer', 'aciklama', 'taniklar', 'karsiTaraf', 'karsilikli', 'onceki', 'ogrenme', 'ek', 'yok']) && o.keys().hasAll(['konu', 'tarih', 'saat', 'yer', 'aciklama', 'taniklar'])
+        && (!('ogrenme' in o) || (svTarih(o.ogrenme) && o.ogrenme >= o.tarih))
+        && (!('ek' in o) || svEk(o.ek))
+        && (!('yok' in o) || (o.yok is list && o.yok.size() <= 7 && o.yok.hasOnly(['saat', 'yer', 'ogrenme', 'kural', 'sonuc', 'kayit', 'tanik'])))
         && o.konu in svKonular() && svTarih(o.tarih)
         && o.saat is string && (o.saat == '' || o.saat.matches('([01][0-9]|2[0-3]):[0-5][0-9]'))
         && metin(o.yer, 120) && metin(o.aciklama, 3000) && o.aciklama.size() >= 20

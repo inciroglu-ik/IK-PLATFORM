@@ -102,6 +102,10 @@ body.savunma #kaputYuva:empty { display: none; }
 .sv-bolum-bas { display: flex; align-items: center; gap: 9px; margin: 6px 0 -4px; font: 700 13px var(--font-sans); letter-spacing: .02em; color: var(--metin-marka); }
 .sv-bolum-no { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--lac-800); color: #fff; font-size: 12px; }
 .sv-kisi-kart { border: 1px solid var(--cizgi-1); background: var(--n-25); border-radius: 12px; padding: 10px 14px; }
+.sv-tamamla { border: 1px solid var(--cizgi-1); background: var(--n-25); border-radius: 12px; padding: 10px 12px; margin: 8px 0; display: grid; gap: 6px; }   /* eksik bilgi tamamlama listesi (08.12.2026) */
+.sv-tamamla.hatali { border-color: var(--ht-500, #d03b3b); background: var(--ht-50, #fdf2f2); }
+.sv-tamamla-bas { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--metin-marka); }
+.sv-tamamla input:disabled { opacity: .55; }
 .sv-hatirlatma { border: 1px solid var(--pir-200); background: var(--bilgi-100); color: var(--pir-800); border-radius: 12px; padding: 12px 16px; font-size: 13px; line-height: 1.6; }
 .sv-hatirlatma ul { margin: 6px 0 6px; padding-left: 18px; display: grid; gap: 3px; }
 .sv-sayac.eksik { color: var(--uy-700); }
@@ -167,7 +171,7 @@ body.savunma #kaputYuva:empty { display: none; }
 import { doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp, writeBatch, arrayUnion } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { db, kimlikBaslat, cikisYap, adBasliklari } from "./ortak/kimlik.js";
 import * as O from "./pano/ortak.js";
-import * as S from "./ortak/savunma.js?v=20261208c";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
+import * as S from "./ortak/savunma.js?v=20261208e";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
 
 const $ = (id) => document.getElementById(id);
 const el = O.el;
@@ -385,6 +389,13 @@ function yeniSayfa(kok, duz) {
   const tarihUyari = el('div', { class: 'sv-uyari-not', hidden: true });
   const saat = el('input', { class: 'girdi', id: 'svSaat', type: 'time' });
   const yer = el('input', { class: 'girdi', id: 'svYer', type: 'text', maxlength: String(S.SINIR.yer), placeholder: 'Ör. servis atölyesi, showroom' });
+  /* 08.12.2026 hukuk talimatı (2. metin): öğrenme tarihi (m.26 süresi) + kritik ek bilgiler (olay.ek; açıklamaya eklenmez) + "yok" beyanları */
+  const ogrenme = el('input', { class: 'girdi', id: 'svOgrenme', type: 'date', max: S.bugunIso(), value: '' });
+  const EK_SINIR = 500;
+  const ekKural = el('input', { class: 'girdi', id: 'svEkKural', type: 'text', maxlength: String(EK_SINIR), placeholder: 'Ör. Tahsilat prosedürü: ödeme alınmadan araç teslim edilmez' });
+  const ekSonuc = el('input', { class: 'girdi', id: 'svEkSonuc', type: 'text', maxlength: String(EK_SINIR), placeholder: 'Ör. Sağ ön çamurlukta çizik; onarım bedeli 4.250 TL' });
+  const ekKayit = el('input', { class: 'girdi', id: 'svEkKayit', type: 'text', maxlength: String(EK_SINIR), placeholder: 'Ör. İş emri no 2026-00412; PDKS kaydı; kamera kaydı' });
+  const YOK = new Set();
   const aciklama = el('textarea', { id: 'svAciklama', maxlength: String(S.SINIR.aciklama), required: true, placeholder: 'Ör. Çalışan 20.11.2026 günü 08:30’da başlaması gereken mesaiye 09:40’ta geldi; gecikeceğini haber vermedi. Showroom’da müşteri karşılama görevini bu sürede yapmadı. Durumu vardiya sorumlusu da gördü; PDKS giriş kaydı 09:41. Aynı konuda 05.11.2026’da sözlü uyarı yapılmıştı.' });
   const sayac = el('div', { class: 'sv-sayac' });
   const sayacYaz = () => { const n = aciklama.value.trim().length; sayac.textContent = n + ' / ' + S.SINIR.aciklama + (n < ENAZ ? ' · en az ' + ENAZ + ' karakter (' + (ENAZ - n) + ' kaldı)' : ' · yeterli uzunlukta'); sayac.classList.toggle('eksik', n < ENAZ); };
@@ -468,9 +479,11 @@ function yeniSayfa(kok, duz) {
   const tarihGoster = () => {
     const v = tarih.value, ig = /^\d{4}-\d{2}-\d{2}$/.test(v) && v <= S.bugunIso() ? S.isGunuFarki(v, S.bugunIso()) : null;
     tarihUyari.hidden = ig == null || ig < 4;
-    if (!tarihUyari.hidden) tarihUyari.textContent = 'Olay tarihinden bu yana yaklaşık ' + ig + ' iş günü geçti. Haklı nedenle fesih düşünülüyorsa işveren bu hakkı olayı öğrendiği günden itibaren 6 iş günü içinde kullanmalıdır (4857 s. İş K. m.26). Talebi yine de gönderin; olayı ne zaman öğrendiğinizi anlatımda belirtin, İnsan Kaynakları değerlendirir.';
+    if (!tarihUyari.hidden) tarihUyari.textContent = 'Olay tarihinden bu yana yaklaşık ' + ig + ' iş günü geçti. Haklı nedenle fesih düşünülüyorsa işveren bu hakkı olayı öğrendiği günden itibaren 6 iş günü içinde kullanmalıdır (4857 s. İş K. m.26). Talebi yine de gönderin; olayı sonradan öğrendiyseniz “Olayı öğrendiğiniz tarih” alanını doldurun, İnsan Kaynakları değerlendirir.';
+    ogrenme.min = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
   };
   tarih.addEventListener('change', () => { tarihGoster(); alanHata('svTarih', ''); });
+  ogrenme.addEventListener('change', () => alanHata('svOgrenme', ''));
   konu.addEventListener('change', () => { alanHata('svKonu', ''); isArkadasiGoster(); });
   aciklama.addEventListener('input', () => { if (aciklama.value.trim().length >= ENAZ) alanHata('svAciklama', ''); });
   const hatirlatma = el('div', { class: 'sv-hatirlatma' },
@@ -489,12 +502,17 @@ function yeniSayfa(kok, duz) {
     bolum(1, 'Çalışan'),
     alan('Çalışanın adı soyadı', kisi, duz ? 'Düzeltmede çalışan değiştirilemez.' : 'Listede yalnız ekibinizdeki çalışanlar var; her ad unvanıyla birlikte gösterilir.', true), kisiKart,
     bolum(2, 'Olay tarihi'),
-    el('div', { class: 'sv-iki' }, alan('Olay tarihi', tarih, null, true), alan('Saat', saat), alan('Yer', yer)), tarihUyari,
+    el('div', { class: 'sv-iki' }, alan('Olay tarihi', tarih, null, true), alan('Saat', saat), alan('Yer', yer)),
+    el('div', { class: 'sv-iki' }, alan('Olayı öğrendiğiniz tarih', ogrenme, 'Olay gününden farklıysa doldurun (haklı fesih süresi bu tarihten başlar).')), tarihUyari,
     bolum(3, 'Uygunsuz durum'),
     alan('Uygunsuz durumun türü', konu, null, true),
     isArkadasiKutu,
     hatirlatma,
     el('div', { class: 'sv-alan', 'data-alan': 'svAciklama' }, el('label', { for: 'svAciklama', html: 'Uygunsuz durumun ayrıntılı anlatımı <span class="sv-zorunlu" title="Zorunlu">*</span>' }), aciklama, sayac, el('div', { class: 'sv-alan-hata' })),
+    alan('İhlal edilen kural / talimat', ekKural, 'Hangi kural, prosedür ya da görev tanımı maddesine aykırı? Çalışana nasıl duyurulmuştu?'),
+    alan('Sonuç: hasar, tutar ya da etki', ekSonuc, 'Hasar / tahribat (parça, bölge), tutar, gecikme, müşteri etkisi — yalnız biliniyorsa.'),
+    alan('Kayıt / belge referansı', ekKayit, 'İş emri no, PDKS, kamera, sistem kaydı, e-posta, fotoğraf — yalnız gerçekten varsa.'),
+    el('div', { class: 'sv-alt', text: 'Bu üç alan isteğe bağlıdır; ancak olayın türüne göre gerekli olan bilgi eksikse talebi gönderirken “Eksik bilgiler ve müdür için tamamlama listesi” açılır ve tamamlanmadan talep gönderilemez.' }),
     bolum(4, 'Daha önce benzer bir durum'),
     alan('Bu çalışanla daha önce benzer bir durum yaşandı mı?', onc, 'Sözlü olarak uyardıysanız da belirtin; İnsan Kaynakları kademeli disiplin için bu bilgiyi kullanır.', true), oncNotAlan,
     bolum(5, 'Tanıklar'),
@@ -504,6 +522,8 @@ function yeniSayfa(kok, duz) {
   if (duz) {
     const o = duz.olay || {};
     kisi.value = '0'; konu.value = o.konu || ''; tarih.value = o.tarih || ''; saat.value = o.saat || ''; yer.value = o.yer || ''; aciklama.value = o.aciklama || '';
+    ogrenme.value = o.ogrenme || ''; ekKural.value = (o.ek || {}).kural || ''; ekSonuc.value = (o.ek || {}).sonuc || ''; ekKayit.value = (o.ek || {}).kayit || '';
+    (o.yok || []).forEach((x) => YOK.add(x));
     t1.value = (o.taniklar || [])[0] || ''; t2.value = (o.taniklar || [])[1] || '';
     kars.value = o.karsilikli || '';
     onc.value = (o.onceki || {}).durum || ''; oncNot.value = (o.onceki || {}).not || ''; oncNotAlan.hidden = !onc.value || onc.value === 'yok';
@@ -532,7 +552,9 @@ function yeniSayfa(kok, duz) {
       ['svKarsilikli', isA && !kars.value ? 'Olayın karşılıklı olup olmadığı seçilmeli.' : isA && kars.value === 'emin' ? 'Olayın karşılıklı olup olmadığı netleşmeden talep gönderilemez.' : ''],
       ['svAciklama', ac.length < ENAZ ? 'Uygunsuz durum ayrıntılı yazılmalı (en az ' + ENAZ + ' karakter; şu an ' + ac.length + '). Yukarıdaki maddeleri kullanın.' : ''],
       ['svOnceki', !onc.value ? 'Daha önce benzer bir durum yaşanıp yaşanmadığı seçilmeli.' : ''],
-      ['svOncekiNot', onc.value && onc.value !== 'yok' && oncNot.value.replace(/[<>]/g, '').trim().length < 10 ? 'Önceki durum için kısa bilgi notu yazılmalı (ne zaman, ne oldu).' : '']
+      ['svOncekiNot', onc.value && onc.value !== 'yok' && oncNot.value.replace(/[<>]/g, '').trim().length < 10 ? 'Önceki durum için kısa bilgi notu yazılmalı (ne zaman, ne oldu).' : ''],
+      ['svOgrenme', ogrenme.value && !/^\d{4}-\d{2}-\d{2}$/.test(ogrenme.value) ? 'Öğrenme tarihi geçersiz.' : ogrenme.value && ogrenme.value < tarih.value ? 'Olayı öğrendiğiniz tarih olay tarihinden önce olamaz.' : ogrenme.value > S.bugunIso() ? 'Öğrenme tarihi bugünden sonra olamaz.' : ''],
+      ['svYer', yer.value.trim() && S.testDegeriMi(yer.value) ? 'Olay yerine gerçek bir yer adı yazın (ör. servis atölyesi); “deneme”, “test” gibi değerler belgelere yazılmaz.' : '']
     ];
     hatalar.forEach(([id, m]) => alanHata(id, m));
     const eksik = hatalar.filter((h) => h[1]);
@@ -542,6 +564,10 @@ function yeniSayfa(kok, duz) {
       ozet.scrollIntoView({ block: 'center' }); const ilk = document.getElementById(eksik[0][0]); if (ilk) ilk.focus();
       return;
     }
+    /* EKSİK BİLGİ KALKANI (08.12.2026 hukuk talimatı, 2. metin): kritik bilgi eksikse talep tamamlanmaz; her madde yanıtlanır ya da
+       "yok / bilinmiyor" diye açıkça işaretlenir */
+    const kalkan = S.eksikBilgiKalkani(taslakOlay(ac), { calisan: p });
+    if (kalkan.length) { tamamlamaPenceresi(kalkan); return; }
     /* özet: müdür seçtiği kişiyi (unvanıyla) ve tarihi bir kez daha görür */
     const satir = (b, d) => [el('dt', { text: b }), el('dd', { text: d || '—' })];
     modal({ baslik: duz ? 'Düzeltilmiş form gönderilsin mi?' : 'Talep bu bilgilerle gönderilsin mi?', govde: el('div', null,
@@ -549,19 +575,118 @@ function yeniSayfa(kok, duz) {
         ...satir('Olay tarihi', [S.tarihTr(tarih.value), saat.value, yer.value.trim()].filter(Boolean).join(' · ')), ...satir('Uygunsuz durum', konu.value),
         ...(isA ? satir('Olayın 2. şahsı', karsiDegeri()).concat(satir('Karşılıklı mı', S.karsilikliAdi(kars.value))) : []),
         ...satir('Anlatım', ac.length > 280 ? ac.slice(0, 280) + '…' : ac), ...satir('Önceki benzer durum', S.oncekiDurumAdi(onc.value) + (onc.value !== 'yok' && oncNot.value.trim() ? ' — ' + oncNot.value.trim() : '')),
-        ...satir('Tanıklar', [t1.value, t2.value].map((x) => x.trim()).filter(Boolean).join(', '))),
+        ...(ogrenme.value && ogrenme.value !== tarih.value ? satir('Öğrenme tarihi', S.tarihTr(ogrenme.value)) : []),
+        ...(ekKural.value.trim() ? satir('Kural / talimat', ekKural.value.trim()) : []), ...(ekSonuc.value.trim() ? satir('Sonuç / etki', ekSonuc.value.trim()) : []),
+        ...(ekKayit.value.trim() ? satir('Kayıt / belge', ekKayit.value.trim()) : []),
+        ...satir('Tanıklar', [t1.value, t2.value].map((x) => x.trim()).filter(Boolean).join(', ')),
+        ...(yokListesi().length ? satir('Yok / bilinmiyor', yokListesi().map((k) => (S.KALKAN.find((x) => x.k === k) || {}).baslik).filter(Boolean).join(', ')) : [])),
       el('div', { class: 'sv-alt', style: { marginTop: '8px' }, text: 'Gönderdikten sonra metni değiştiremezsiniz; İnsan Kaynakları eksik görürse size e-postayla düzeltme için geri gönderir.' })),
       dugmeler: [{ metin: 'Düzelt', sinif: 'btn-hayalet' }, { metin: duz ? 'Düzeltilmiş formu gönder' : 'Talebi gönder', sinif: 'btn-lacivert', tikla: (k) => { k(); kaydet(p, ac, isA); } }] });
   });
+  /* kalkan için formdaki taslak olay (kaydedilecek olayla aynı alanlar) */
+  function ekDegerleri() {
+    /* yalnız gerçek bilgi kaydedilir: "Kayıt yok", "deneme" gibi değerler belgeye girmez (yokluk beyanı yokListesi'ne düşer) */
+    const e = {}, t = (s) => Array.from(String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim()).slice(0, EK_SINIR).join('');
+    if (S.bilgiDolu(t(ekKural.value))) e.kural = t(ekKural.value);
+    if (S.bilgiDolu(t(ekSonuc.value))) e.sonuc = t(ekSonuc.value);
+    if (S.bilgiDolu(t(ekKayit.value))) e.kayit = t(ekKayit.value);
+    return e;
+  }
+  /* "yok / bilinmiyor" beyanı: alanı sonradan doldurulan madde listeden düşer. "Dolu" ölçütü kalkanla AYNI (aksi halde liste
+     her gönderimde yeniden açılır); alana yazılan yokluk beyanı ("Kayıt yok") da "yok" sayılır. */
+  function yokListesi() {
+    const tanikVar = [t1.value, t2.value].some((x) => x.trim().length >= 2);
+    const dolu = { saat: !!saat.value, yer: !!S.yerTemiz(yer.value) && !S.yokIfadesiMi(yer.value), ogrenme: !!ogrenme.value, kural: S.bilgiDolu(ekKural.value), sonuc: S.bilgiDolu(ekSonuc.value), kayit: S.bilgiDolu(ekKayit.value), tanik: tanikVar };
+    const beyan = { yer: S.yokIfadesiMi(yer.value), kural: S.yokIfadesiMi(ekKural.value), sonuc: S.yokIfadesiMi(ekSonuc.value), kayit: S.yokIfadesiMi(ekKayit.value) };
+    return S.KALKAN_ANAHTAR.filter((k) => (YOK.has(k) || beyan[k]) && !dolu[k]);
+  }
+  function taslakOlay(ac) {
+    return { konu: konu.value, tarih: tarih.value, saat: saat.value || '', yer: yer.value, aciklama: ac, taniklar: [t1.value, t2.value].map((x) => x.trim()).filter(Boolean),
+      ogrenme: ogrenme.value || '', ek: ekDegerleri(), yok: yokListesi() };
+  }
+  /* EKSİK BİLGİLER VE MÜDÜR İÇİN TAMAMLAMA LİSTESİ: her madde doldurulur ya da "yok / bilinmiyor" işaretlenir; yanıtlar formdaki
+     alanlara yazılır ve gönderim yeniden denenir (özet penceresi ancak liste boşalınca açılır) */
+  function tamamlamaPenceresi(liste) {
+    const ALAN = { saat, yer, ogrenme, kural: ekKural, sonuc: ekSonuc, kayit: ekKayit };
+    const satirlar = liste.map((m, i) => {
+      const hata = el('div', { class: 'sv-alan-hata' }), yokK = el('input', { type: 'checkbox', 'data-yok': m.k });
+      let girdiler;
+      if (m.k === 'tanik') girdiler = [el('input', { class: 'girdi', type: 'text', maxlength: String(S.SINIR.tanik), placeholder: '1. tanık ad soyad', value: t1.value, 'data-k': 'tanik1' }),
+        el('input', { class: 'girdi', type: 'text', maxlength: String(S.SINIR.tanik), placeholder: '2. tanık ad soyad (varsa)', value: t2.value, 'data-k': 'tanik2' })];
+      else if (m.k === 'saat') girdiler = [el('input', { class: 'girdi', type: 'time', value: saat.value, 'data-k': m.k })];
+      else if (m.k === 'ogrenme') girdiler = [el('input', { class: 'girdi', type: 'date', min: tarih.value || null, max: S.bugunIso(), value: ogrenme.value, 'data-k': m.k })];
+      else girdiler = [el('input', { class: 'girdi', type: 'text', maxlength: String(m.k === 'yer' ? S.SINIR.yer : EK_SINIR), placeholder: m.ornek || '', value: ALAN[m.k].value, 'data-k': m.k })];
+      const kutu = el('div', { class: 'sv-tamamla', 'data-madde': m.k },
+        el('div', { class: 'sv-tamamla-bas' }, el('span', { class: 'sv-bolum-no', text: String(i + 1) }), el('b', { text: m.baslik })),
+        el('div', { class: 'sv-alt', text: m.soru }),
+        m.k === 'tanik' ? el('div', { class: 'sv-iki' }, ...girdiler) : girdiler[0],
+        el('label', { class: 'sv-onay-kutu', style: { marginTop: '6px' } }, yokK, el('span', { text: m.yok })), hata);
+      yokK.addEventListener('change', () => { girdiler.forEach((g) => { g.disabled = yokK.checked; }); if (yokK.checked) { hata.textContent = ''; kutu.classList.remove('hatali'); } });
+      girdiler.forEach((g) => g.addEventListener('input', () => { hata.textContent = ''; kutu.classList.remove('hatali'); }));
+      return { m, kutu, girdiler, yokK, hata };
+    });
+    const govde = el('div', null,
+      el('div', { class: 'sv-bilgi uyari', style: { marginBottom: '10px' } }, el('b', { text: 'Talep henüz gönderilmedi. ' }),
+        el('span', { text: 'Savunma talebinin hukuken geçerli olması için aşağıdaki bilgiler gerekli. Her maddeyi doldurun; bilgi gerçekten yoksa altındaki kutuyu işaretleyin. Tamamlanmadan talep gönderilemez.' })),
+      ...satirlar.map((s) => s.kutu));
+    modal({ baslik: 'EKSİK BİLGİLER VE MÜDÜR İÇİN TAMAMLAMA LİSTESİ', govde, dugmeler: [{ metin: 'Forma dön', sinif: 'btn-hayalet' }, { metin: 'Tamamla ve devam et', sinif: 'btn-lacivert', tikla: (k) => {
+      let tamam = true;
+      satirlar.forEach((s) => {
+        if (s.yokK.checked) { s.hata.textContent = ''; s.kutu.classList.remove('hatali'); return; }
+        const v = s.girdiler.map((g) => g.value.replace(/[<>]/g, '').trim());
+        let h = '';
+        if (s.m.k === 'saat') h = /^([01]\d|2[0-3]):[0-5]\d$/.test(v[0]) ? '' : 'Saati girin ya da “' + s.m.yok + '” kutusunu işaretleyin.';
+        else if (s.m.k === 'ogrenme') h = !/^\d{4}-\d{2}-\d{2}$/.test(v[0]) ? 'Tarihi seçin ya da “' + s.m.yok + '” kutusunu işaretleyin.' : v[0] < tarih.value ? 'Öğrenme tarihi olay tarihinden önce olamaz.' : v[0] > S.bugunIso() ? 'Öğrenme tarihi bugünden sonra olamaz.' : '';
+        else if (s.m.k === 'tanik') h = v.some((x) => x.length >= 3) ? '' : 'Tanığın adını soyadını yazın ya da “' + s.m.yok + '” kutusunu işaretleyin.';
+        else h = S.yokIfadesiMi(v[0]) ? '' : v[0].length < 3 || S.testDegeriMi(v[0]) ? 'Bu bilgiyi yazın ya da “' + s.m.yok + '” kutusunu işaretleyin.' : '';
+        s.hata.textContent = h; s.kutu.classList.toggle('hatali', !!h);
+        if (h) tamam = false;
+      });
+      if (!tamam) { const ilk = govde.querySelector('.sv-tamamla.hatali'); if (ilk) ilk.scrollIntoView({ block: 'center' }); return; }
+      satirlar.forEach((s) => {
+        const k0 = s.m.k;
+        /* metin kutusuna yazılan yokluk beyanı ("Yazılı kural yok") kutu işaretlenmiş gibi işlenir */
+        const beyan = k0 !== 'saat' && k0 !== 'ogrenme' && k0 !== 'tanik' && S.yokIfadesiMi(s.girdiler[0].value);
+        if (s.yokK.checked || beyan) {
+          if (k0 === 'ogrenme') { ogrenme.value = tarih.value; YOK.delete(k0); }   /* "Olay günü öğrendim" → öğrenme = olay tarihi */
+          else {
+            YOK.add(k0);
+            /* alanda kalan kısa / anlamsız değer "dolu" sayılıp yok beyanını düşürmesin (liste yeniden açılmasın) */
+            if (k0 === 'tanik') { t1.value = ''; t2.value = ''; } else ALAN[k0].value = '';
+          }
+          return;
+        }
+        YOK.delete(k0);
+        if (k0 === 'tanik') { t1.value = s.girdiler[0].value.trim(); t2.value = s.girdiler[1].value.trim(); if (!t1.value && t2.value) { t1.value = t2.value; t2.value = ''; } }
+        else ALAN[k0].value = s.girdiler[0].value.trim();
+      });
+      k();
+      if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true }));
+    } }] });
+  }
   async function kaydet(p, ac, isA) {
     if (MESGUL) return; MESGUL = true; gonder.disabled = true; gonder.textContent = 'Gönderiliyor…';
     const temiz = (s, n) => Array.from(String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim()).slice(0, n).join('');
     const olay = { konu: konu.value, tarih: tarih.value, saat: saat.value || '', yer: temiz(yer.value, S.SINIR.yer), aciklama: ac.slice(0, S.SINIR.aciklama), taniklar: [t1.value, t2.value].map((x) => temiz(x, S.SINIR.tanik)).filter(Boolean),
       onceki: { durum: onc.value, not: onc.value === 'yok' ? '' : String(oncNot.value || '').replace(/[<>]/g, '').trim().slice(0, 1000) } };
+    if (ogrenme.value) olay.ogrenme = ogrenme.value;
+    const ek = ekDegerleri(); if (Object.keys(ek).length) olay.ek = ek;
+    const yokL = yokListesi(); if (yokL.length) olay.yok = yokL;
     if (isA) { olay.karsiTaraf = temiz(karsiDegeri(), 120); olay.karsilikli = kars.value; }
+    /* Güvenlik kuralları henüz yayınlanmadıysa (eski kural ogrenme / ek / yok alanlarını tanımaz) talep yine gider: yetki hatasında bu
+       alanlar çıkarılıp bir kez daha denenir (kural yayınlanınca yedek yol hiç çalışmaz) */
+    const yeniAlanVar = 'ogrenme' in olay || 'ek' in olay || 'yok' in olay;
+    const eskiKuralOlay = () => { const o2 = Object.assign({}, olay); delete o2.ogrenme; delete o2.ek; delete o2.yok; return o2; };
+    const yedekli = async (yaz) => {
+      try { await yaz(olay); } catch (e) {
+        if (!yeniAlanVar || !/permission/i.test(String((e && (e.code || e.message)) || ''))) throw e;
+        console.warn('savunma: güvenlik kuralı yeni alanları kabul etmedi; ek bilgiler olmadan gönderiliyor');
+        await yaz(eskiKuralOlay());
+      }
+    };
     try {
       if (duz) {
-        await updateDoc(doc(db, 'savunmalar', duz.id), { durum: 'ik_onayinda', olay, gecmis: arrayUnion(gecmisOge('Müdür formu düzeltti ve İnsan Kaynakları’na yeniden gönderdi')), guncelleme: serverTimestamp() });
+        await yedekli((ol) => updateDoc(doc(db, 'savunmalar', duz.id), { durum: 'ik_onayinda', olay: ol, gecmis: arrayUnion(gecmisOge('Müdür formu düzeltti ve İnsan Kaynakları’na yeniden gönderdi')), guncelleme: serverTimestamp() }));
         MESGUL = false; O.bildirim('Düzeltilmiş form İnsan Kaynakları’na gönderildi.'); git('#/t/' + duz.id); return;
       }
       const ref = doc(collection(db, 'savunmalar'));
@@ -573,7 +698,7 @@ function yeniSayfa(kok, duz) {
         gecmis: [gecmisOge('Talep oluşturuldu ve İnsan Kaynakları onayına gönderildi')],
         olusturma: serverTimestamp(), guncelleme: serverTimestamp(), sonBildirim: ''
       };
-      await setDoc(ref, t);
+      await yedekli((ol) => setDoc(ref, Object.assign({}, t, { olay: ol })));
       MESGUL = false;
       O.bildirim('Savunma talebi İnsan Kaynakları’na gönderildi.');
       git('#/t/' + ref.id);
@@ -617,11 +742,17 @@ function kontrolKarti(yuva, t, secenek, hukukcu) {
   const k = el('section', { class: 'sv-kart' }, el('h3', { text: 'Yönetici ve İK Hukuki Değerlendirme Notu' }),
     el('div', { class: 'sv-kart-alt', text: 'Yalnız İK ekibi görür; gönderim öncesi kontrol içindir. “Hukuki dayanak ve Yargıtay yaklaşımı” ile ön yaptırım değerlendirmesi onay ve eksik bilgi e-postalarına İK görüşü olarak eklenir (göndermeden önce düzeltebilirsiniz).' }),
     n.sure ? el('div', { class: 'sv-bilgi uyari sv-sure', style: { margin: '8px 0' }, text: n.sure }) : null,
+    /* 08.12.2026 hukuk talimatı (2. metin): müdürden alınmamış kritik bilgiler — süre uyarısının hemen altında */
+    (n.tamamlama || []).length && ['ik_onayinda', 'revizyon'].indexOf(t.durum) >= 0 ? el('div', { class: 'sv-bilgi hata sv-tamamlama-ik', style: { margin: '8px 0' } }, el('b', { text: 'EKSİK BİLGİLER VE MÜDÜR İÇİN TAMAMLAMA LİSTESİ' }),
+      el('ul', { class: 'sv-not-liste', style: { marginTop: '6px' } }, ...n.tamamlama.map((m) => el('li', null, el('b', { text: m.baslik + ': ' }), el('span', { text: m.soru })))),
+      el('div', { class: 'sv-alt', text: 'Bu bilgiler tamamlanmadan nihai belge üretilmemelidir: “Müdürden eksik bilgi iste” ile müdüre gönderin (maddeler pencereye hazır gelir).' })) : null,
     el('div', { class: 'sv-not-bolum' }, el('h4', { text: 'Seçilen form türü ve gerekçesi' }), el('div', { class: 'sv-metin', html: '<b>' + O.esc(n.form.ad) + '.</b> ' + O.esc(n.form.gerekce) })),
     liste('Hukuki dayanak ve Yargıtay yaklaşımı', n.dayanak),
     y.seviye ? el('div', { class: 'sv-not-bolum sv-yaptirim' }, el('h4', { text: 'Yaptırım analizi (ölçülülük) — ön değerlendirme' }),
       el('div', { class: 'sv-metin', html: '<b>' + O.esc(y.seviye) + '.</b> ' + O.esc(y.gerekce) }),
+      y.kidem ? el('div', { class: 'sv-metin sv-kidem', style: { marginTop: '6px' } }, el('b', { text: 'Kıdem ve ölçülülük: ' }), el('span', { text: y.kidem })) : null,
       ...(y.itiraz || []).map((x) => el('div', { class: 'sv-bilgi hata', style: { marginTop: '6px' } }, el('b', { text: 'Yöneticinin talebine itiraz: ' }), el('span', { text: x })))) : null,
+    liste('Kronoloji ve veri tutarlılığı', n.kronoloji),
     el('div', { class: 'sv-not-bolum sv-delil' }, el('h4', { text: 'Delil denetimi' }),
       el('div', { class: 'sv-metin' }, el('b', { text: 'Bildirimde geçen: ' }), el('span', { text: dl.gecen.length ? dl.gecen.join(', ') : 'somut delil belirtilmemiş' })),
       el('div', { class: 'sv-metin', style: { marginTop: '4px' } }, el('b', { text: 'Dosyada bulunduğu teyit edilecek: ' }), el('span', { text: dl.teyit.join('; ') }))),
@@ -680,7 +811,10 @@ function talepSayfasi(kok, id) {
   const dl = el('dl', { class: 'sv-dl' });
   [['Çalışan', kisiAd(c.ad)], ['Unvan', S.depGoster(c.unvan)], ['Departman', [S.depGoster(c.departman), c.bolum].filter(Boolean).join(' / ')]].concat(c.giris ? [['İşe giriş', S.girisTr(c.giris) || c.giris]] : [], [['Direktör', kisiAd(c.direktor)], ['Konu', o.konu],
     ['Olay', [S.tarihTr(o.tarih), o.saat, o.yer].filter(Boolean).join(' · ')]],
+    o.ogrenme && o.ogrenme !== o.tarih ? [['Öğrenme tarihi', S.tarihTr(o.ogrenme)]] : [],
     o.konu === S.KONU_IS_ARKADASI ? [['Olayın 2. şahsı', kisiAd(o.karsiTaraf) || '— (yazılmamış)'], ['Karşılıklı mı', S.karsilikliAdi(o.karsilikli) || '— (netleşmemiş)']] : [],
+    (o.ek || {}).kural ? [['Kural / talimat', o.ek.kural]] : [], (o.ek || {}).sonuc ? [['Sonuç / etki', o.ek.sonuc]] : [], (o.ek || {}).kayit ? [['Kayıt / belge', o.ek.kayit]] : [],
+    (o.yok || []).length ? [['Yok / bilinmiyor', o.yok.map((k) => (S.KALKAN.find((x) => x.k === k) || {}).baslik).filter(Boolean).join(', ')]] : [],
     [['Önceki benzer durum', o.onceki ? S.oncekiDurumAdi(o.onceki.durum) + (o.onceki.not ? ' — ' + o.onceki.not : '') : '— (bilgi yok)'],
     ['Tanıklar', (o.taniklar || []).map(kisiAd).join(', ') || '—'], ['Talep eden', kisiAd((t.mudur || {}).ad)], ['Talep tarihi', zamanMetni(t.olusturma)]])
     .forEach((r) => dl.append(el('dt', { text: r[0] }), el('dd', { text: r[1] || '—' })));
@@ -1038,6 +1172,7 @@ function taslakPaneli(sag, t, sol) {
     const notCiz = (n) => { if (sol) kontrol = kontrolKarti(notYuva, set.talep || t, { asama: 'savunma', sure: n || t.sure || S.SURE_VARSAYILAN, onceki: set.onceki }, set.hukukcu); };
     notCiz();
     set.kontrol = () => (kontrol ? kontrol.isaretsiz() : 0);
+    set.kontrolNesne = () => kontrol;   /* onay durdurulunca "Müdürden eksik bilgi iste" normal düğmeyle aynı listeyi kursun */
     /* müdür formu düzelttiyse ve kayıtlı taslak düzeltmeden eskiyse: yeniden oluşturma uyarısı */
     const sonG = (t.gecmis || [])[(t.gecmis || []).length - 1] || {};
     set.eski = set.kaynak !== 'sablon' && /Müdür formu düzeltti/.test(sonG.metin || '') && (!set.kayitZamani || set.kayitZamani < new Date(sonG.z));
@@ -1110,7 +1245,7 @@ function taslakPaneli(sag, t, sol) {
     govde.append(el('div', { class: 'sv-iki', style: { marginTop: '10px' } },
       el('div', { class: 'sv-alan' }, el('label', { text: 'Müdür e-postası (onay + PDF’ler)' }), mEp),
       el('div', { class: 'sv-alan' }, el('label', { text: 'Direktör e-postası (bilgi: onay, eksik bilgi, kapanış; ekler gitmez)' }), dEp)));
-    const pdfBtn = el('button', { class: 'btn', type: 'button', text: 'PDF önizle', on: { click: async () => { try { await pdfIndir(set[secili], set.talep || t, secili === 'tutanak', true); } catch (e) { O.bildirim(hataMetni(e)); } } } });
+    const pdfBtn = el('button', { class: 'btn', type: 'button', text: 'PDF önizle', on: { click: async () => { try { await pdfIndir(set[secili], set.talep || t, secili === 'tutanak', true); const u = S.metinDenetimi(set[secili]); if (u.length) O.bildirim('Son kontrol: ' + u[0] + (u.length > 1 ? ' (+' + (u.length - 1) + ' uyarı daha)' : '')); } catch (e) { O.bildirim(hataMetni(e)); } } } });
     const kayBtn = el('button', { class: 'btn', type: 'button', text: 'Taslağı kaydet', on: { click: () => taslakKaydet(t, set) } });
     const onBtn = el('button', { class: 'btn btn-lacivert', type: 'button', text: 'Onayla ve müdüre gönder', on: { click: () => onayVer(t, set, +sure.value, mEp.value, dEp.value, onBtn) } });
     const revBtn = el('button', { class: 'btn', type: 'button', text: 'Müdürden eksik bilgi iste', on: { click: () => revizeIste(t, set, kontrol) } });
@@ -1142,14 +1277,25 @@ async function onayVer(t, set, sure, mEp, dEp, btn) {
   /* iş arkadaşı olayında taraflar ve karşılıklılık netleşmeden onay yok (kullanıcı kuralı) */
   const eng = S.isArkadasiEksik(t);
   if (eng.length) { modal({ baslik: 'Onaylanamaz: olayın tarafları netleşmedi', govde: el('div', null, el('div', { text: 'İş arkadaşına karşı uygunsuz davranışta şu bilgiler müdürden alınmadan talep onaylanamaz:' }), el('ul', { class: 'sv-not-liste' }, ...eng.map((x) => el('li', { text: x })))),
-    dugmeler: [{ metin: 'Kapat', sinif: 'btn-hayalet' }, { metin: 'Müdürden eksik bilgi iste', sinif: 'btn-lacivert', tikla: (kp) => { kp(); revizeIste(t, set, null); } }] }); return; }
+    dugmeler: [{ metin: 'Kapat', sinif: 'btn-hayalet' }, { metin: 'Müdürden eksik bilgi iste', sinif: 'btn-lacivert', tikla: (kp) => { kp(); revizeIste(t, set, set.kontrolNesne ? set.kontrolNesne() : null); } }] }); return; }
   /* müdür formu düzelttikten sonra kayıtlı taslak eski bilgileri taşıyorsa onay yok (eski metinli PDF gitmesin) */
   if (set.eski) { modal({ baslik: 'Onaylanamaz: taslak eski', govde: el('div', { text: 'Müdür formu düzeltti; kayıtlı taslak düzeltmeden önceki bilgilere göre. Şablondan yeniden oluşturun ya da taslağı güncel bilgilere göre düzeltip “Taslağı kaydet”e basın.' }),
     dugmeler: [{ metin: 'Kapat', sinif: 'btn-hayalet' }, { metin: 'Şablondan yeniden oluştur', sinif: 'btn-lacivert', tikla: (kp) => { kp(); sablonYenile(t, set, sure); } }] }); return; }
   if (teyitEngeli([S.belgeTemizle(set.istem), S.belgeTemizle(set.tutanak)], 'Onay')) return;
+  /* 08.12.2026 hukuk talimatı (2. metin): müdürden alınmamış kritik bilgi varsa önce durdurulur; İK bilgiyi kendisi teyit ettiyse açıkça
+     onaylayarak devam edebilir (sezgisel tanımanın yanlış uyarısı onayı kilitlemesin) */
+  const tam = S.kontrolNotu(set.talep || t, { asama: 'savunma', sure, onceki: set.onceki }).tamamlama || [];
+  if (tam.length && !set.tamamlamaTeyit) {
+    modal({ baslik: 'Eksik kritik bilgi var', govde: el('div', null, el('div', { text: 'Müdürden şu bilgiler alınmadı. Hukuk talimatı gereği bu bilgiler tamamlanmadan nihai belge üretilmemelidir:' }), el('ul', { class: 'sv-not-liste' }, ...tam.map((m) => el('li', { text: m.baslik }))),
+      el('div', { class: 'sv-alt', text: 'Bilgiyi kendiniz teyit ettiyseniz (ör. kayıt dosyada, belgede yazılı) devam edebilirsiniz.' })),
+      dugmeler: [{ metin: 'Kapat', sinif: 'btn-hayalet' }, { metin: 'İK teyit etti, devam et', sinif: '', tikla: (kp) => { kp(); set.tamamlamaTeyit = true; onayVer(t, set, sure, mEp, dEp, btn); } },
+        { metin: 'Müdürden eksik bilgi iste', sinif: 'btn-lacivert', tikla: (kp) => { kp(); revizeIste(t, set, set.kontrolNesne ? set.kontrolNesne() : null); } }] });
+    return;
+  }
   const isaretsiz = typeof set.kontrol === 'function' ? set.kontrol() : 0;
+  const sonKontrol = [set.istem, set.tutanak].flatMap((d) => S.metinDenetimi(S.belgeTemizle(d)));   /* başdenetçi son kontrolü */
   const uyari = [!mEp ? 'Müdür e-postası boş: onay e-postası GİTMEZ (belgeleri müdür portalda indirebilir).' : '', !dEp ? 'Direktör e-postası boş: kapanışta direktöre e-posta gitmez.' : '',
-    isaretsiz ? 'İK kontrol listesinde işaretlenmemiş ' + isaretsiz + ' madde var.' : ''].filter(Boolean).join(' ');
+    isaretsiz ? 'İK kontrol listesinde işaretlenmemiş ' + isaretsiz + ' madde var.' : '', sonKontrol.length ? 'Son kontrol: ' + sonKontrol.join(' ') : ''].filter(Boolean).join(' ');
   /* İK GÖRÜŞÜ ONAYA İSTİNADEN (27.11.2026 kullanıcı kararı): "Hukuki dayanak ve Yargıtay yaklaşımı" (+ Hukukçu emsal kararları) İK görüş ve
      değerlendirmesi olarak onay e-postasına (müdür; direktöre giden bilgi e-postasına da) eklenir ve talepte görünür. İK metni düzeltebilir;
      boş bırakılırsa görüş gönderilmez. */
@@ -1176,7 +1322,7 @@ async function onayVer(t, set, sure, mEp, dEp, btn) {
       adim = '4/4 onay kaydı' + (mEp ? ' + müdür e-postası' : '');
       const qref = mEp ? doc(collection(db, 'epostaKuyrugu')) : null;
       const b = writeBatch(db);
-      b.update(doc(db, 'savunmalar', t.id), { durum: 'onaylandi', ik: Object.assign({ ad: HAM_AD, zaman: serverTimestamp() }, gorusMetni ? { gorus: gorusMetni } : {}), mudurEposta: mEp, direktorEposta: dEp, sure, gecmis: arrayUnion(gecmisOge('Belgeler İnsan Kaynakları tarafından onaylandı' + (mEp ? '; müdüre e-postayla gönderildi' : ''))), guncelleme: serverTimestamp(), sonBildirim: qref ? qref.id : (t.sonBildirim || '') });
+      b.update(doc(db, 'savunmalar', t.id), { durum: 'onaylandi', ik: Object.assign({ ad: HAM_AD, zaman: serverTimestamp() }, gorusMetni ? { gorus: gorusMetni } : {}), mudurEposta: mEp, direktorEposta: dEp, sure, gecmis: arrayUnion(gecmisOge('Belgeler İnsan Kaynakları tarafından onaylandı' + (mEp ? '; müdüre e-postayla gönderildi' : '') + (set.tamamlamaTeyit && tam.length ? '; müdürden alınmamış ' + tam.length + ' kritik bilgi İK teyidiyle geçildi' : ''))), guncelleme: serverTimestamp(), sonBildirim: qref ? qref.id : (t.sonBildirim || '') });
       if (qref) b.set(qref, { kime: mEp, kimeAd: String(kisiAd((t.mudur || {}).ad)).replace(/[@,;"<>]/g, ' ').slice(0, 120), konu: '', html: '', sablon: 'onay', kaynak: 'savunma', ilgili: t.id, durum: 'bekliyor', olusturma: serverTimestamp(), olusturan: HAM_AD });
       await b.commit();
       TASLAK.clear();

@@ -329,7 +329,7 @@ import { akisKur } from './ortak/ajan-ofisi/akis.js';
 import { md, esc, guvenliUrl } from './ortak/ajan-ofisi/md.js';
 import { videoUret, planSuresi, desteklenenBicim, seslendir } from './ortak/ajan-ofisi/video.js';
 import { kopruKur } from './ortak/ajan-ofisi/kopru.js';
-import * as SV from './ortak/savunma.js?v=20261208c';
+import * as SV from './ortak/savunma.js?v=20261208e';
 
 const $ = (id) => document.getElementById(id);
 const para = (n) => '$' + (Number(n) || 0).toFixed((Number(n) || 0) < 1 ? 3 : 2);
@@ -567,14 +567,22 @@ function svTalepBilgi(id, t) {
   const o = t.olay || {}, c = t.calisan || {};
   return { id, no: t.no || '', konu: o.konu || '', tarih: o.tarih || '', saat: o.saat || '', yer: o.yer || '', aciklama: svAdGizle(o.aciklama || '', t), tanikSayisi: (o.taniklar || []).length,
     calisanUnvan: c.unvan || '', calisanGiris: c.giris || '', departman: c.departman || '', bolum: c.bolum || '', mudurUnvan: (t.mudur || {}).unvan || '', sure: t.sure || SV.SURE_VARSAYILAN,
-    karsiTaraf: o.karsiTaraf ? '{karsitaraf}' : '', karsilikli: o.karsilikli || '', oncekiBilgi: o.onceki ? { durum: o.onceki.durum || '', not: svAdGizle(o.onceki.not || '', t) } : null };
+    karsiTaraf: o.karsiTaraf ? '{karsitaraf}' : '', karsilikli: o.karsilikli || '', oncekiBilgi: o.onceki ? { durum: o.onceki.durum || '', not: svAdGizle(o.onceki.not || '', t) } : null,
+    ogrenme: o.ogrenme || '', ek: svEkGizle(o.ek, t), yok: Array.isArray(o.yok) ? o.yok.slice() : [] };
+}
+/* Eksik bilgi kalkanı cevapları (kural / sonuç / kayıt): adlar yer tutucuya çevrilir */
+function svEkGizle(ek, t) {
+  if (!ek || typeof ek !== 'object') return null;
+  const r = {}; ['kural', 'sonuc', 'kayit'].forEach((k) => { if (ek[k]) r[k] = svAdGizle(String(ek[k]), t); });
+  return Object.keys(r).length ? r : null;
 }
 /* Talebin yer tutuculu kopyası: adlar {calisan}/{mudur}/{tanikN}; müdürün açıklamasında geçen bu adlar da çevrilir (şablon paragraflarına girer) */
 function svYerTutucu(t) {
   const o = t.olay || {};
   return Object.assign({}, t, { calisan: Object.assign({}, t.calisan, { ad: '{calisan}' }), mudur: Object.assign({}, t.mudur, { ad: '{mudur}' }),
     olay: Object.assign({}, o, { aciklama: svAdGizle(o.aciklama || '', t), taniklar: (o.taniklar || []).map((x, i) => '{tanik' + (i + 1) + '}') },
-      o.karsiTaraf ? { karsiTaraf: '{karsitaraf}' } : {}, o.onceki ? { onceki: { durum: o.onceki.durum || '', not: svAdGizle(o.onceki.not || '', t) } } : {}) });
+      o.karsiTaraf ? { karsiTaraf: '{karsitaraf}' } : {}, o.onceki ? { onceki: { durum: o.onceki.durum || '', not: svAdGizle(o.onceki.not || '', t) } } : {},
+      o.ek ? { ek: svEkGizle(o.ek, t) || {} } : {}) });
 }
 /* Metindeki (ya da belge nesnesindeki) çalışan / müdür / tanık adlarını yer tutucuya çevirir (büyük-küçük harf ve Türkçe yazım duyarsız) */
 function svAdGizle(v, t) {
