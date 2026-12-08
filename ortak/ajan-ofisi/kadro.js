@@ -7,7 +7,7 @@
    Kişisel veri YOK: çalışan adları kurgusaldır.
    ============================================================================ */
 
-export const SURUM = '2026-12-08.1';   /* 08.12: Savunma Talepleri video ekranları (sv-*); 27.11: Hukukçu = hukuk birimi talimatı; uyarı bildirimi işleri (alt:'uyari') + İK Kontrol Notu; .2: karşı taraf, arşiv, emsal */
+export const SURUM = '2026-12-08.2';   /* 08.12 .2: ElevenLabs 401 gerçek nedeni (kota/izin/anahtar); 08.12: Savunma Talepleri video ekranları (sv-*); 27.11: Hukukçu = hukuk birimi talimatı; uyarı bildirimi işleri (alt:'uyari') + İK Kontrol Notu; .2: karşı taraf, arşiv, emsal */
 /* Ofis yeniden yapılanması (25.11.2026): iş kayıtlarına göre ekip işinde görev almayan 4 rol emekliye ayrıldı,
    yerlerine işin gerçek ihtiyacına göre 4 yeni uzman geldi. Kadroda bu işaret yoksa ofis açılışta yapılanmayı bir kez oynatır. */
 export const YAPILANMA = '2026-11-25b';   /* 25.11 öğleden sonra: + Hukukçu (savunma talepleri) */

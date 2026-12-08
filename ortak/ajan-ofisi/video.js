@@ -33,6 +33,24 @@ const SES_HIZI = 1.07;
 export function okunus(metin) {
   return String(metin == null ? '' : metin).replace(/(^|[^\p{L}\p{N}])İK(?![\p{L}\p{N}])/gu, '$1İ-Ka');
 }
+/* ElevenLabs 401'i yalnız geçersiz anahtar için değil, kota bitince, izin kapalıyken ve ücretsiz hesap kısıtlanınca da döner
+   (08.12.2026: ofis sahibi "anahtar geçersiz" gördü). Gövdedeki detail.status'a göre gerçek nedeni söyle. */
+export function elevenHata(kod, ham) {
+  let durum = '', mesaj = '';
+  try { const d = (JSON.parse(ham) || {}).detail; if (d && typeof d === 'object') { durum = String(d.status || ''); mesaj = String(d.message || ''); } else if (typeof d === 'string') mesaj = d; } catch (e) { mesaj = String(ham || ''); }
+  mesaj = mesaj.replace(/[<>]/g, '').slice(0, 160);
+  const NEDEN = {
+    quota_exceeded: 'ElevenLabs karakter hakkı doldu: hesabınızdaki aylık seslendirme kotası bitti (elevenlabs.io › Subscription).',
+    invalid_api_key: 'ElevenLabs anahtarı geçersiz: anahtar silinmiş ya da eksik kopyalanmış. Ayarlar’a yeni anahtar girin.',
+    missing_permissions: 'ElevenLabs anahtarının “Text to Speech” izni kapalı (elevenlabs.io › API Keys › anahtarın izinleri).',
+    detected_unusual_activity: 'ElevenLabs ücretsiz kullanımı hesap için durdurdu (olağandışı etkinlik). Ücretli plan gerekiyor.',
+    voice_not_found: 'ElevenLabs ses kimliği (Voice ID) bulunamadı.'
+  };
+  if (NEDEN[durum]) return NEDEN[durum];
+  if (kod === 401) return 'ElevenLabs isteği reddetti (401)' + (mesaj ? ': ' + mesaj : '. Anahtarı ve hesabın kotasını kontrol edin.');
+  if (kod === 404) return 'ElevenLabs ses kimliği (Voice ID) bulunamadı.';
+  return 'ElevenLabs hatası ' + kod + (mesaj ? ': ' + mesaj : '');
+}
 export async function seslendir(metin, { anahtar, sesId }) {
   metin = okunus(metin);
   const k = await ozet(sesId + '|' + SES_HIZI + '|' + metin);
@@ -48,8 +66,8 @@ export async function seslendir(metin, { anahtar, sesId }) {
   /* hesap/ses hız ayarını kabul etmezse ayarsız (normal hız) dene; video yine sesli çıksın */
   if (r.status === 400 || r.status === 422) r = await iste(false);
   if (!r.ok) {
-    let ayr = ''; try { ayr = (await r.text()).slice(0, 160); } catch (e) { /* yok */ }
-    throw new Error(r.status === 401 ? 'ElevenLabs anahtarı geçersiz.' : r.status === 404 ? 'ElevenLabs ses kimliği (Voice ID) bulunamadı.' : 'ElevenLabs hatası ' + r.status + (ayr ? ': ' + ayr : ''));
+    let ham = ''; try { ham = await r.text(); } catch (e) { /* yok */ }
+    throw new Error(elevenHata(r.status, ham));
   }
   const ab = await r.arrayBuffer();
   await onbellekKoy(k, ab);
