@@ -167,7 +167,7 @@ body.savunma #kaputYuva:empty { display: none; }
 import { doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp, writeBatch, arrayUnion } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { db, kimlikBaslat, cikisYap, adBasliklari } from "./ortak/kimlik.js";
 import * as O from "./pano/ortak.js";
-import * as S from "./ortak/savunma.js?v=20261127d";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
+import * as S from "./ortak/savunma.js?v=20261208c";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
 
 const $ = (id) => document.getElementById(id);
 const el = O.el;
@@ -185,8 +185,14 @@ const ROL_AD = ROL_ADI[ROLLER.find((r) => (HESAP.roller || []).indexOf(r) >= 0)]
 const UNVAN = ROL_ADI[['satis_mudur', 'servis_mudur', 'idari_mudur', 'mudur', 'direktor'].find((r) => (HESAP.roller || []).indexOf(r) >= 0)] || 'Yönetici';
 acilisMetni('Yetki denetleniyor…');
 
-let IKEKIP = KURUCU, ERISIM = null;
-try { const s = await getDoc(doc(db, 'savunmaAyar', 'erisim')); ERISIM = s.exists() ? s.data() : null; IKEKIP = KURUCU || !!(ERISIM && Array.isArray(ERISIM.hidler) && ERISIM.hidler.indexOf(HID) >= 0); }
+/* (08.12.2026) TAM YETKİLİ (savunmaAyar/erisim.tam, listeyi yalnız kurucu değiştirir): İK ekibinin tüm yetkileri + ekip listesi
+   TÜM aktif çalışanlar (her çalışan için talep açar). Kural: svIk() tam listesini de sayar. Kişi adı kodda yok. */
+let IKEKIP = KURUCU, ERISIM = null, TAM = false;
+try {
+  const s = await getDoc(doc(db, 'savunmaAyar', 'erisim')); ERISIM = s.exists() ? s.data() : null;
+  TAM = !!(ERISIM && Array.isArray(ERISIM.tam) && ERISIM.tam.indexOf(HID) >= 0);
+  IKEKIP = KURUCU || TAM || !!(ERISIM && Array.isArray(ERISIM.hidler) && ERISIM.hidler.indexOf(HID) >= 0);
+}
 catch (e) { /* erişim listesi yalnız İK ekibine okunur: okunamıyorsa İK ekibi değil */ }
 let KADRO = null;
 try { const s = await getDoc(doc(db, 'savunmaKadro', HID)); KADRO = s.exists() ? s.data() : null; } catch (e) { KADRO = null; }
@@ -286,7 +292,7 @@ function ustBantKur() {
   const sag = $('ustSag'); sag.textContent = '';
   const bas = AD.split(/\s+/).filter(Boolean);
   sag.append(el('div', { class: 'kisi' }, el('span', { class: 'avatar', text: ((bas[0] || '?')[0] + ((bas[bas.length - 1] || ' ')[0] || '')).toLocaleUpperCase('tr') }),
-    el('div', { class: 'kisi-ad' }, el('div', { text: AD }), el('span', { class: 'rozet', text: IKEKIP ? 'İK Ekibi' : ROL_AD }))));
+    el('div', { class: 'kisi-ad' }, el('div', { text: AD }), el('span', { class: 'rozet', text: IKEKIP ? (TAM && !KURUCU ? 'İK Ekibi · Tam yetki' : 'İK Ekibi') : ROL_AD }))));
   if (window.top === window.self) sag.append(el('button', { class: 'btn btn-koyu', type: 'button', html: O.ikon('cikis') + '<span class="etk">Çıkış</span>', on: { click: () => cikisYap('cikis') } }));
 }
 function ciz() {
@@ -591,7 +597,8 @@ const pdfSecenek = (t, tanikli) => ({ no: t.no, tarih: S.tarihTr(S.bugunIso()), 
   konu: (t.olay || {}).konu || '', olayTarihi: S.tarihTr((t.olay || {}).tarih), karsiTaraf: kisiAd((t.olay || {}).karsiTaraf || ''),
   tanikBeyani: tanikli ? ((t.olay || {}).taniklar || []).filter(Boolean).map(kisiAd) : [] });
 async function pdfBase64(belge, t, tanikli) { const pm = await pdfHazir(); return new Promise((ok, ret) => { try { pm.createPdf(S.pdfTanimi(belge, pdfSecenek(t, tanikli))).getBase64(ok); } catch (e) { ret(e); } }); }
-async function pdfIndir(belge, t, tanikli) { const pm = await pdfHazir(); pm.createPdf(S.pdfTanimi(belge, pdfSecenek(t, tanikli))).download(S.dosyaAdi(t.no, belge.baslik)); }
+/* taslak: onay öncesi önizleme — "TASLAK" filigranı + hukuk talimatı şerhi (08.12.2026); onaylanmış / tebliğ PDF'inde yok */
+async function pdfIndir(belge, t, tanikli, taslak) { const pm = await pdfHazir(); pm.createPdf(S.pdfTanimi(belge, Object.assign(pdfSecenek(t, tanikli), { taslak: !!taslak }))).download((taslak ? 'TASLAK_' : '') + S.dosyaAdi(t.no, belge.baslik)); }
 /* Belgede "[… TEYİDİ GEREKLİ …]" işareti kaldıysa gönderme / indirme yok: eksik bilgi uydurulmaz, İK doldurur */
 function teyitEngeli(belgeler, islem) {
   const eksik = [];
@@ -606,12 +613,20 @@ function teyitEngeli(belgeler, islem) {
 function kontrolKarti(yuva, t, secenek, hukukcu) {
   const n = S.kontrolNotu(t, secenek);
   const liste = (baslik, maddeler) => (maddeler && maddeler.length ? el('div', { class: 'sv-not-bolum' }, el('h4', { text: baslik }), el('ul', { class: 'sv-not-liste' }, ...maddeler.map((m) => el('li', { text: m })))) : null);
-  const k = el('section', { class: 'sv-kart' }, el('h3', { text: 'İK Kontrol ve Hukuki Değerlendirme Notu' }),
-    el('div', { class: 'sv-kart-alt', text: 'Yalnız İK ekibi görür; gönderim öncesi kontrol içindir. “Hukuki dayanak ve Yargıtay yaklaşımı” onay ve eksik bilgi e-postalarına İK görüşü olarak eklenir (göndermeden önce düzeltebilirsiniz).' }),
+  const y = n.yaptirim || {}, dl = n.delil || { gecen: [], teyit: [] };
+  const k = el('section', { class: 'sv-kart' }, el('h3', { text: 'Yönetici ve İK Hukuki Değerlendirme Notu' }),
+    el('div', { class: 'sv-kart-alt', text: 'Yalnız İK ekibi görür; gönderim öncesi kontrol içindir. “Hukuki dayanak ve Yargıtay yaklaşımı” ile ön yaptırım değerlendirmesi onay ve eksik bilgi e-postalarına İK görüşü olarak eklenir (göndermeden önce düzeltebilirsiniz).' }),
+    n.sure ? el('div', { class: 'sv-bilgi uyari sv-sure', style: { margin: '8px 0' }, text: n.sure }) : null,
     el('div', { class: 'sv-not-bolum' }, el('h4', { text: 'Seçilen form türü ve gerekçesi' }), el('div', { class: 'sv-metin', html: '<b>' + O.esc(n.form.ad) + '.</b> ' + O.esc(n.form.gerekce) })),
     liste('Hukuki dayanak ve Yargıtay yaklaşımı', n.dayanak),
+    y.seviye ? el('div', { class: 'sv-not-bolum sv-yaptirim' }, el('h4', { text: 'Yaptırım analizi (ölçülülük) — ön değerlendirme' }),
+      el('div', { class: 'sv-metin', html: '<b>' + O.esc(y.seviye) + '.</b> ' + O.esc(y.gerekce) }),
+      ...(y.itiraz || []).map((x) => el('div', { class: 'sv-bilgi hata', style: { marginTop: '6px' } }, el('b', { text: 'Yöneticinin talebine itiraz: ' }), el('span', { text: x })))) : null,
+    el('div', { class: 'sv-not-bolum sv-delil' }, el('h4', { text: 'Delil denetimi' }),
+      el('div', { class: 'sv-metin' }, el('b', { text: 'Bildirimde geçen: ' }), el('span', { text: dl.gecen.length ? dl.gecen.join(', ') : 'somut delil belirtilmemiş' })),
+      el('div', { class: 'sv-metin', style: { marginTop: '4px' } }, el('b', { text: 'Dosyada bulunduğu teyit edilecek: ' }), el('span', { text: dl.teyit.join('; ') }))),
     liste('Süre ve ispat riskleri', n.riskler),
-    liste('Teyit gereken bilgiler', n.eksikler));
+    liste('Netleştirilmesi gereken hususlar', n.eksikler));
   if (n.engeller && n.engeller.length) k.insertBefore(el('div', { class: 'sv-bilgi hata', style: { margin: '8px 0' } }, el('b', { text: 'Onaya gönderilemez: ' }), el('span', { text: n.engeller.join('; ') + ' yazılmamış. “Müdürden eksik bilgi iste” ile müdüre geri gönderin.' })), k.children[2] || null);
   const d = hukukcu && hukukcu.degerlendirme;
   if (d && typeof d === 'object') {
@@ -1050,6 +1065,7 @@ function taslakPaneli(sag, t, sol) {
       if (d.ozel === 'savunma') alan.append(el('div', { class: 'sv-alt', text: '+ “Tebliğ Alan” bloğu, m.109 tebliğ tutanağı (Tebliğ Alan / Tebliğ Eden / Şahit) ve “Çalışanın yazılı savunması” sayfası PDF’e otomatik eklenir.' }));
       d.imzalar.forEach((im, i) => { const g = el('input', { class: 'girdi', value: im.ad, placeholder: im.baslik + ' ad soyad', 'aria-label': im.baslik }); g.addEventListener('input', () => { d.imzalar[i].ad = g.value; set.degisti = true; }); alan.append(el('div', { class: 'sv-alan', style: { marginTop: '6px' } }, el('label', { text: im.baslik }), g)); });
       if (set.hukukcu && set.hukukcu.not) alan.append(el('div', { class: 'sv-uyari-not', text: 'Hukukçu notu: ' + set.hukukcu.not }));
+      alan.append(el('div', { class: 'sv-bilgi hata sv-taslak-serh', style: { marginTop: '10px', fontWeight: '700', textAlign: 'center' }, text: S.TASLAK_SERH }));
     };
     /* HUKUKİ YORUM SEÇENEKLERİ (27.11.2026 kullanıcı kararı): müdürün açıklaması savunma talebine aynen yazılmaz; ortak/savunma.js olayYorumu
        açıklamayı İş Kanunu ve Yargıtay uygulaması çerçevesinde yorumlar. B (fesih yönelimli) varsayılan; İK A / B / C arasından seçer,
@@ -1058,8 +1074,8 @@ function taslakPaneli(sag, t, sol) {
       const tz = set.talep || t, y = S.olayYorumu(tz), p = set.istem.paragraflar;
       const kutu = el('details', { class: 'sv-yorum', open: set.kaynak !== 'hukukcu' ? true : null },
         el('summary', { text: 'Olay anlatımı · hukuki yorum seçenekleri (' + y.secenekler.length + ')' }),
-        el('div', { class: 'sv-alt', style: { marginTop: '6px' }, text: 'Müdürün açıklaması savunma talebine aynen yazılmaz: olay, ana fikri korunarak 4857 sayılı İş Kanunu ve yerleşik Yargıtay uygulaması çerçevesinde hukuki dille yorumlanır. Seçtiğiniz seçenek belgedeki olay paragrafının yerine geçer; sonra metni düzenleyebilirsiniz. Müdürün anlatımı olgu olarak olay tespit tutanağında kalır.' }));
-      if (!y.tanindi) kutu.append(el('div', { class: 'sv-uyari-not', text: 'Açıklamada belirgin bir eylem tanınamadı: seçenekler genel kaldı (ayrıntı tutanağa gönderildi). Olay paragrafını düzenleyin ya da “Müdürden eksik bilgi iste” ile somut anlatım isteyin.' }));
+        el('div', { class: 'sv-alt', style: { marginTop: '6px' }, text: 'Müdürün açıklaması savunma talebine aynen yazılmaz: olay, ana fikri korunarak 4857 sayılı İş Kanunu ve yerleşik Yargıtay uygulaması çerçevesinde hukuki dille yorumlanır. Her seçenekte tespit edilen uygunsuz durum, doğurduğu sonuçlar (açıklamada geçen tutar, hukuki süreç, masraf, müşteri ilişkisi), riskleri ve işyeri düzenine etkisi ile mevzuat ve İş Kanunu kapsamındaki sonuçları yer alır. Seçtiğiniz seçenek belgedeki olay paragraflarının yerine geçer; sonra metni düzenleyebilirsiniz. Müdürün anlatımı olgu olarak olay tespit tutanağında kalır.' }));
+      if (!y.tanindi) kutu.append(el('div', { class: 'sv-uyari-not', text: 'Açıklamada belirgin bir eylem tanınamadı: tespit edilen uygunsuz durum belgede somut yazılmadıkça onaylanamaz (olay paragrafındaki teyit işareti). Olay paragrafını düzenleyin ya da “Müdürden eksik bilgi iste” ile somut anlatım isteyin.' }));
       y.secenekler.forEach((s) => {
         const kul = s.paragraflar.every((x) => p.indexOf(x) >= 0);
         kutu.append(el('div', { class: 'sv-yorum-sec' + (kul ? ' secili' : '') },
@@ -1088,13 +1104,13 @@ function taslakPaneli(sag, t, sol) {
     });
     govde.append(el('div', { class: 'sv-belge-ust' }, kaynak, el('label', { class: 'sv-alt' }, 'Savunma süresi ', sure)), sekme, alan);
     belgeCiz();
-    govde.append(el('div', { class: 'sv-uyari-not', text: 'Hatırlatma (hukuki görüş değildir): davranış veya verim nedeniyle fesihten önce savunma alınması zorunludur (4857 s. İş K. m.19). Haklı nedenle fesihte hak, olayın öğrenilmesinden itibaren 6 iş günü içinde kullanılmalıdır (m.26). Ayrıntı ve kontrol listesi sol sütundaki “İK Kontrol Notu”ndadır.' }));
+    govde.append(el('div', { class: 'sv-uyari-not', text: 'Hatırlatma (hukuki görüş değildir): davranış veya verim nedeniyle fesihten önce savunma alınması zorunludur (4857 s. İş K. m.19). Haklı nedenle fesihte hak, olayın öğrenilmesinden itibaren 6 iş günü içinde kullanılmalıdır (m.26). Ayrıntı, süre uyarısı ve kontrol listesi sol sütundaki “Yönetici ve İK Hukuki Değerlendirme Notu”ndadır. “PDF önizle” taslak filigranlı iner; tebliğ edilecek PDF onaydan sonra şerhsiz üretilir.' }));
     const mEp = el('input', { class: 'girdi', type: 'email', value: eslemeEposta((t.mudur || {}).ad), placeholder: 'mudur@inciroglu.com.tr' });
     const dEp = el('input', { class: 'girdi', type: 'email', value: eslemeEposta((t.calisan || {}).direktor), placeholder: 'direktor@inciroglu.com.tr' });
     govde.append(el('div', { class: 'sv-iki', style: { marginTop: '10px' } },
       el('div', { class: 'sv-alan' }, el('label', { text: 'Müdür e-postası (onay + PDF’ler)' }), mEp),
       el('div', { class: 'sv-alan' }, el('label', { text: 'Direktör e-postası (bilgi: onay, eksik bilgi, kapanış; ekler gitmez)' }), dEp)));
-    const pdfBtn = el('button', { class: 'btn', type: 'button', text: 'PDF önizle', on: { click: async () => { try { await pdfIndir(set[secili], set.talep || t, secili === 'tutanak'); } catch (e) { O.bildirim(hataMetni(e)); } } } });
+    const pdfBtn = el('button', { class: 'btn', type: 'button', text: 'PDF önizle', on: { click: async () => { try { await pdfIndir(set[secili], set.talep || t, secili === 'tutanak', true); } catch (e) { O.bildirim(hataMetni(e)); } } } });
     const kayBtn = el('button', { class: 'btn', type: 'button', text: 'Taslağı kaydet', on: { click: () => taslakKaydet(t, set) } });
     const onBtn = el('button', { class: 'btn btn-lacivert', type: 'button', text: 'Onayla ve müdüre gönder', on: { click: () => onayVer(t, set, +sure.value, mEp.value, dEp.value, onBtn) } });
     const revBtn = el('button', { class: 'btn', type: 'button', text: 'Müdürden eksik bilgi iste', on: { click: () => revizeIste(t, set, kontrol) } });
@@ -1227,21 +1243,63 @@ async function ayarSayfasi(kok) {
   const ekipKart = el('section', { class: 'sv-kart' }, el('h3', { text: 'İK ekibi' }), el('div', { class: 'sv-kart-alt', text: 'Tüm talepleri, Hukukçu taslaklarını görür ve onaylar. Listeyi yalnız kurulum İK hesabı değiştirir (en çok 10 kişi).' }));
   const ekipListe = el('div'); ekipKart.append(ekipListe);
   /* "Kod": hesap kimliğinin ilk 6 hanesi — Erişim Gözden Geçirme sayfasındaki kısa kodla aynı (ortak/erisim-gozden.js kisaKod) */
-  const ekipCiz = () => { ekipListe.textContent = ''; ekip.forEach((h) => ekipListe.append(el('span', { class: 'sv-etiket', title: 'Kod ' + String(h).slice(0, 6).toUpperCase() }, (hAd.has(h) ? kisiAd(hAd.get(h)) : 'Hesap bulunamadı') + ' · ' + String(h).slice(0, 6).toUpperCase(), KURUCU && h !== HID ? el('button', { type: 'button', 'aria-label': 'Çıkar', text: '×', on: { click: () => { ekip.delete(h); ekipCiz(); } } }) : null))); };
+  /* tam yetkili İK ekibinden çıkarılırsa tam yetkisi de kalkar (tam ⊆ İK ekibi; kural da bunu arar) */
+  const ekipCiz = () => { ekipListe.textContent = ''; ekip.forEach((h) => ekipListe.append(el('span', { class: 'sv-etiket', title: 'Kod ' + String(h).slice(0, 6).toUpperCase() }, (hAd.has(h) ? kisiAd(hAd.get(h)) : 'Hesap bulunamadı') + ' · ' + String(h).slice(0, 6).toUpperCase(), KURUCU && h !== HID ? el('button', { type: 'button', 'aria-label': 'Çıkar', text: '×', on: { click: () => { ekip.delete(h); if (tamSet.delete(h)) tamCiz(); ekipCiz(); } } }) : null))); };
   ekipCiz();
   if (KURUCU) {
     const sec = el('select', { class: 'secim' }, el('option', { value: '', text: 'Kişi ekle…' }), ...hesaplar.filter((h) => h.aktif !== false).sort((a, b) => String(a.ad).localeCompare(String(b.ad), 'tr')).map((h) => el('option', { value: h.hid, text: kisiAd(h.ad) })));
     sec.addEventListener('change', () => { if (sec.value) { if (ekip.size >= 10) O.bildirim('En çok 10 kişi.'); else ekip.add(sec.value); sec.value = ''; ekipCiz(); } });
     ekipKart.append(el('div', { class: 'sv-dugmeler' }, sec, el('button', { class: 'btn btn-lacivert', type: 'button', text: 'İK ekibini kaydet', on: { click: async () => {
-      try { ekip.add(HID); await setDoc(doc(db, 'savunmaAyar', 'erisim'), { hidler: Array.from(ekip).slice(0, 10), guncelleme: serverTimestamp(), guncelleyen: HAM_AD }); O.bildirim('İK ekibi kaydedildi.'); }
+      try { await erisimKaydet(); O.bildirim('İK ekibi kaydedildi.'); }
       catch (e) { hataPenceresi('Kaydedilemedi', 'İK ekibi listesi (' + Math.min(ekip.size, 10) + ' kişi)', e); }
     } } })));
   }
   form.append(ekipKart);
 
+  /* (a2) Tam yetkili (08.12.2026): İK ekibinin tüm yetkileri + tüm aktif çalışanlar için talep açma. Tam yetkili İK ekibinde de tutulur
+     (aynı belge, tek yazım: "tam" ⊆ "hidler"). Listeyi yalnız kurucu değiştirir; en çok 5 kişi. */
+  const tamSet = new Set(ERISIM && Array.isArray(ERISIM.tam) ? ERISIM.tam : []);
+  async function erisimKaydet() {
+    ekip.add(HID); tamSet.forEach((h) => ekip.add(h));
+    /* önce kurucu ve tam yetkililer: 10 sınırında tam yetkili İK ekibinden düşmesin (kural tam ⊆ hidler arar) */
+    const sira = [HID].concat(Array.from(tamSet), Array.from(ekip)).filter((h, i, a) => a.indexOf(h) === i);
+    if (sira.length > 10) throw new Error('İK ekibi 10 kişiyi aşıyor; önce İK ekibinden birini çıkarın.');
+    const veri = { hidler: sira, guncelleme: serverTimestamp(), guncelleyen: HAM_AD };
+    if (tamSet.size) veri.tam = Array.from(tamSet).slice(0, 5);
+    await setDoc(doc(db, 'savunmaAyar', 'erisim'), veri);
+    ERISIM = { hidler: veri.hidler, tam: veri.tam || [] }; ekipCiz(); tamCiz();
+  }
+  const tamKart = el('section', { class: 'sv-kart' }, el('h3', { text: 'Tam yetkili' }),
+    el('div', { class: 'sv-kart-alt', text: 'İK ekibinin tüm yetkilerine ek olarak TÜM aktif çalışanlar için savunma talebi açar (ekip listesi = tüm çalışanlar). Eklenen kişi İK ekibine de eklenir; kaydedince ekip listeleri otomatik güncellenir. Tam yetkiden çıkarılan kişi İK ekibinde kalır (İK ekibinden de çıkarmak için yukarıdaki ×). Listeyi yalnız kurulum İK hesabı değiştirir (en çok 5 kişi, yalnız yönetim rolündeki hesaplar).' }));
+  const tamListe = el('div'); tamKart.append(tamListe);
+  function tamCiz() {
+    tamListe.textContent = '';
+    if (!tamSet.size) { tamListe.append(el('div', { class: 'sv-alt', text: 'Henüz tam yetkili yok.' })); return; }
+    tamSet.forEach((h) => tamListe.append(el('span', { class: 'sv-etiket', title: 'Kod ' + String(h).slice(0, 6).toUpperCase() }, (hAd.has(h) ? kisiAd(hAd.get(h)) : 'Hesap bulunamadı') + ' · ' + String(h).slice(0, 6).toUpperCase(),
+      KURUCU ? el('button', { type: 'button', 'aria-label': 'Çıkar', text: '×', on: { click: () => { tamSet.delete(h); tamCiz(); } } }) : null)));
+  }
+  tamCiz();
+  if (KURUCU) {
+    /* yalnız sayfaya girebilen (yönetim rolü) aktif hesaplar: başka rol svIk yetkisini sayfa dışından kullanmasın (denetçi bulgusu) */
+    const tsec = el('select', { class: 'secim', id: 'svTamSec' }, el('option', { value: '', text: 'Kişi ekle…' }), ...hesaplar.filter((h) => h.aktif !== false && h.hid !== HID && (h.roller || []).some((r) => ROLLER.indexOf(r) >= 0)).sort((a, b) => String(a.ad).localeCompare(String(b.ad), 'tr')).map((h) => el('option', { value: h.hid, text: kisiAd(h.ad) })));
+    tsec.addEventListener('change', () => { if (tsec.value) {
+      if (tamSet.size >= 5) O.bildirim('En çok 5 kişi.');
+      else if (!ekip.has(tsec.value) && ekip.size >= 10) O.bildirim('İK ekibi dolu (10 kişi); önce İK ekibinden birini çıkarın.');
+      else { tamSet.add(tsec.value); ekip.add(tsec.value); ekipCiz(); }
+      tsec.value = ''; tamCiz(); } });
+    tamKart.append(el('div', { class: 'sv-dugmeler' }, tsec, el('button', { class: 'btn btn-lacivert', type: 'button', text: 'Tam yetkilileri kaydet', on: { click: async () => {
+      try { await erisimKaydet(); }
+      catch (e) { hataPenceresi('Kaydedilemedi', 'Tam yetkili listesi (' + Math.min(tamSet.size, 5) + ' kişi)', e); return; }
+      /* eklenen / çıkarılan tam yetkilinin ekip listesi hemen yeniden kurulur (çıkarılanın tüm çalışanlar listesi kalmasın) */
+      O.bildirim('Tam yetkililer kaydedildi; ekip listeleri güncelleniyor…');
+      await kadroGuncelle();
+    } } })));
+  }
+  form.append(tamKart);
+
   /* (b) ekip listeleri */
   const kadroKart = el('section', { class: 'sv-kart' }, el('h3', { text: 'Ekip listeleri' }),
-    el('div', { class: 'sv-kart-alt', text: 'Müdür, Kolay İK Çalışan Listesi’nde “Müdürlük” alanında adı yazan çalışanları görür. Kaynak: İK Sistemi personel listesi (' + personel.length + ' aktif çalışan). Vekâlet için müdüre ek müdürlük ekleyin.' }));
+    el('div', { class: 'sv-kart-alt', text: 'Müdür, Kolay İK Çalışan Listesi’nde “Müdürlük” alanında adı yazan çalışanları görür. Kaynak: İK Sistemi personel listesi (' + personel.length + ' aktif çalışan). Vekâlet için müdüre ek müdürlük ekleyin. Tam yetkili hesapların listesi tüm aktif çalışanlardır.' }));
   const kadroSonuc = el('div', { class: 'sv-alt' });
   const satirlar = el('div');
   yonetici.forEach((h) => {
@@ -1254,13 +1312,16 @@ async function ayarSayfasi(kok) {
     satirlar.append(el('div', { class: 'sv-liste-satir' }, el('div', null, el('b', { text: kisiAd(h.ad) }), el('small', { text: (h.roller || []).map((r) => ROL_ADI[r] || r).join(', ') + ' · ekibinde ' + say + ' kişi' }), etk), sec));
   });
   kadroKart.append(satirlar);
-  const kadroBtn = el('button', { class: 'btn btn-lacivert', type: 'button', text: 'Ekip listelerini güncelle', on: { click: async () => {
+  const kadroBtn = el('button', { class: 'btn btn-lacivert', type: 'button', text: 'Ekip listelerini güncelle', on: { click: () => kadroGuncelle() } });
+  /* "Tam yetkilileri kaydet" de bunu çağırır */
+  async function kadroGuncelle() {
+    if (KAYIT_KAPALI) return;
     if (!personel.length || !hesaplar.length) { O.bildirim('Personel ya da hesap listesi okunamadı.'); return; }
     kadroBtn.disabled = true; kadroBtn.textContent = 'Güncelleniyor…';
     let adim = 'e-posta/vekâlet kaydı';
     try {
       await eslemeKaydet(ep, ek);
-      const K = S.kadroKur(personel, hesaplar, ek);
+      const K = S.kadroKur(personel, hesaplar, ek, (ERISIM && Array.isArray(ERISIM.tam)) ? ERISIM.tam : []);
       adim = 'mevcut ekip listelerini okuma';
       const mevcut = await getDocs(collection(db, 'savunmaKadro'));
       /* Güvenlik kuralı her yazımda erişim listesini okur; toplu yazmada istek başına belge okuma sınırı (20) aşılmasın diye
@@ -1275,7 +1336,7 @@ async function ayarSayfasi(kok) {
       O.bildirim('Ekip listeleri güncellendi.');
     } catch (e) { hataPenceresi('Güncellenemedi', 'Ekip listelerini güncelle › ' + adim, e); }
     kadroBtn.disabled = false; kadroBtn.textContent = 'Ekip listelerini güncelle';
-  } } });
+  }
   kadroBtn.disabled = KAYIT_KAPALI;
   kadroKart.append(el('div', { class: 'sv-dugmeler' }, kadroBtn), kadroSonuc);
   form.append(kadroKart);
@@ -1318,7 +1379,7 @@ async function eslemeKaydet(eposta, ekMudurluk) {
 
 if (TALEP_HAZIR) ciz();
 setTimeout(() => { if (!TALEP_HAZIR) { acilisGizle(); ciz(); } }, 8000);
-if (TEST_KANCA()) window.__SV = { S, TALEP, ciz, rota, IKEKIP: () => IKEKIP, KADRO: () => KADRO };
+if (TEST_KANCA()) window.__SV = { S, TALEP, ciz, rota, IKEKIP: () => IKEKIP, KADRO: () => KADRO, TAM: () => TAM };
 function TEST_KANCA() { return !!window.__TEST; }
 </script>
 </body>

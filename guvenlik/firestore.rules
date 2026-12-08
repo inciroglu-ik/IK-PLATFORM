@@ -141,12 +141,15 @@ service cloud.firestore {
     }
     // SAVUNMA KORUMASI (25.11.2026): Savunma Talepleri İK ekibi listesindeki (savunmaAyar/erisim) hesaplar da aynı biçimde korunur.
     function svListe() { return get(yol('savunmaAyar', 'erisim')).data.hidler; }
+    // (08.12.2026) Savunma "tam yetkili" listesi (savunmaAyar/erisim.tam, isteğe bağlı, en çok 5): İK ekibi yetkilerinin tamamı +
+    // tüm çalışanlar için talep açma (ekip listesi = tüm aktif personel). Listeyi yalnız kurucu değiştirir. Kişi adı kodda yok.
+    function svTamListe() { return get(yol('savunmaAyar', 'erisim')).data.get('tam', []); }
     function svKorumasi(h) {
-      return !exists(yol('savunmaAyar', 'erisim')) || !(h in svListe()) || kurucuHesap() || (gecerli() && benimHid() == h);
+      return !exists(yol('savunmaAyar', 'erisim')) || (!(h in svListe()) && !(h in svTamListe())) || kurucuHesap() || (gecerli() && benimHid() == h);
     }
     function listeKorumasi(h) { return primKorumasi(h) && gorusmeKorumasi(h) && svKorumasi(h); }
     // Savunma Talepleri İK ekibi = kurucu hesap + savunmaAyar/erisim listesi (kullanımı: SAVUNMA TALEPLERİ bölümü ve svEposta)
-    function svIk() { return kurucuHesap() || (gecerli() && exists(yol('savunmaAyar', 'erisim')) && benimHid() in svListe()); }
+    function svIk() { return kurucuHesap() || (gecerli() && exists(yol('savunmaAyar', 'erisim')) && (benimHid() in svListe() || benimHid() in svTamListe())); }
     match /hesaplar/{h} {
       allow get: if ik() || (gecerli() && benimHid() == h);
       allow list: if ik();
@@ -1086,8 +1089,9 @@ service cloud.firestore {
     // onaylanmış PDF'leri (ekler) GÖREMEZ. İK ekibi = kurucu hesap + savunmaAyar/erisim listesi (en çok 10 kişi; listeyi yalnız kurucu
     // değiştirir). Durum akışı: ik_onayinda → (İK) onaylandi | reddedildi · (müdür) iptal; onaylandi → (müdür ya da İK) kapandi.
     function svErisimGecerli(y) {
-      return y.keys().hasOnly(['hidler', 'guncelleme', 'guncelleyen']) && y.keys().hasAll(['hidler', 'guncelleme', 'guncelleyen'])
+      return y.keys().hasOnly(['hidler', 'tam', 'guncelleme', 'guncelleyen']) && y.keys().hasAll(['hidler', 'guncelleme', 'guncelleyen'])
         && y.hidler is list && y.hidler.size() >= 1 && y.hidler.size() <= 10
+        && (!('tam' in y) || (y.tam is list && y.tam.size() <= 5 && y.hidler.hasAll(y.tam)))
         && benimHid() in y.hidler
         && y.guncelleme == request.time && y.guncelleyen == hesap().ad;
     }
@@ -1104,13 +1108,14 @@ service cloud.firestore {
     }
     function svKadroGecerli(y) {
       return y.keys().hasOnly(['ad', 'liste', 'adlar', 'guncelleme', 'guncelleyen']) && y.keys().hasAll(['ad', 'liste', 'adlar', 'guncelleme', 'guncelleyen'])
-        && metin(y.ad, 120) && y.liste is list && y.liste.size() <= 200 && y.adlar is list && y.adlar.size() == y.liste.size()
+        && metin(y.ad, 120) && y.liste is list && y.liste.size() <= 400 && y.adlar is list && y.adlar.size() == y.liste.size()
         && y.guncelleme == request.time && y.guncelleyen == hesap().ad;
     }
     match /savunmaKadro/{h} {
       allow get: if (gecerli() && benimHid() == h) || svIk();
       allow list: if svIk();
-      allow create, update: if svIk() && svKadroGecerli(request.resource.data);
+      // 200'den uzun liste (tüm çalışanlar) yalnız tam yetkili hesabın listesi olabilir (08.12.2026 denetçi bulgusu)
+      allow create, update: if svIk() && svKadroGecerli(request.resource.data) && (request.resource.data.liste.size() <= 200 || h in svTamListe());
       allow delete: if svIk();
     }
     function svTarih(v) { return v is string && v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'); }
