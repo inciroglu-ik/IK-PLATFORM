@@ -720,7 +720,12 @@ const PENCERE = {
   'sp-karne-uyari': 'Servis Panosu · Aylık Karne', 'sp-karne-planli': 'Servis Panosu · Aylık Karne', 'sp-karne-onay': 'Servis Panosu · Aylık Karne', 'sp-karne-gb': 'Servis Panosu · Aylık Karne',
   'sp-gb-cikti': 'Performans Geri Bildirim Formu · yazdır', 'sp-gb-cikti2': 'Performans Geri Bildirim Formu · yazdır',
   'sp-gb-liste': 'Servis Panosu · Geri Bildirim', 'sp-gb-imza': 'Servis Panosu · Geri Bildirim',
-  'sp-genel': 'Servis Panosu · Genel Bakış (İK)', 'sp-dash': 'Servis Panosu · Performans Analitiği'
+  'sp-genel': 'Servis Panosu · Genel Bakış (İK)', 'sp-dash': 'Servis Panosu · Performans Analitiği',
+  'sv-form-ust': 'İK Portalı · Savunma Talepleri · Yeni talep', 'sv-form-olay': 'İK Portalı · Savunma Talepleri · Yeni talep', 'sv-form-alt': 'İK Portalı · Savunma Talepleri · Yeni talep',
+  'sv-kalkan': 'İK Portalı · Savunma Talepleri · Yeni talep', 'sv-kalkan-dolu': 'İK Portalı · Savunma Talepleri · Yeni talep',
+  'sv-ik-ust': 'Savunma Talepleri · İK incelemesi', 'sv-ik-arsiv': 'Savunma Talepleri · İK incelemesi', 'sv-ik-tutanak': 'Savunma Talepleri · İK incelemesi', 'sv-ik-onay': 'Savunma Talepleri · İK onayı',
+  'sv-mudur-teblig': 'Savunma Talepleri · Tebliğ ve imza', 'sv-mudur-yuklendi': 'Savunma Talepleri · Tebliğ ve imza', 'sv-mudur-tamam': 'Savunma Talepleri · Tamamlandı',
+  'sv-arsiv': 'Savunma Talepleri · Arşiv'
 };
 export function gorselAdresi(id) { return new URL('./gorsel/' + encodeURIComponent(id) + '.jpg', import.meta.url).href; }
 export function gorselleriYukle(plan) {
