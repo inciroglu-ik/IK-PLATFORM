@@ -171,7 +171,7 @@ body.savunma #kaputYuva:empty { display: none; }
 import { doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp, writeBatch, arrayUnion } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { db, kimlikBaslat, cikisYap, adBasliklari } from "./ortak/kimlik.js";
 import * as O from "./pano/ortak.js";
-import * as S from "./ortak/savunma.js?v=20261208e";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
+import * as S from "./ortak/savunma.js?v=20261209a";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
 
 const $ = (id) => document.getElementById(id);
 const el = O.el;
@@ -393,7 +393,17 @@ function yeniSayfa(kok, duz) {
   const ogrenme = el('input', { class: 'girdi', id: 'svOgrenme', type: 'date', max: S.bugunIso(), value: '' });
   const EK_SINIR = 500;
   const ekKural = el('input', { class: 'girdi', id: 'svEkKural', type: 'text', maxlength: String(EK_SINIR), placeholder: 'Ör. Tahsilat prosedürü: ödeme alınmadan araç teslim edilmez' });
-  const ekSonuc = el('input', { class: 'girdi', id: 'svEkSonuc', type: 'text', maxlength: String(EK_SINIR), placeholder: 'Ör. Sağ ön çamurlukta çizik; onarım bedeli 4.250 TL' });
+  /* 09.12.2026 kullanıcı kararı: "Uygunsuz durumun oluşturduğu olumsuz sonuç" ZORUNLU (en az S.SINIR.sonucEnAz karakter), açıklamanın hemen
+     altında. Cevap olay.ek.sonuc olarak kaydedilir; savunma talebine (yöneticinin bildirdiği olumsuz sonuç), olay tespit tutanağına ve uyarı
+     bildirimine yazılır. "Yok / bilinmiyor", "deneme" gibi değerler kabul edilmez (bilgiDolu ölçütü kalkan ve belgeyle aynı). */
+  const SONUC_ENAZ = S.SINIR.sonucEnAz;
+  const ekSonuc = el('textarea', { id: 'svEkSonuc', maxlength: String(EK_SINIR), required: true, style: { minHeight: '84px' }, placeholder: 'Ör. Showroom açılışı 70 dakika gecikti; müşteri karşılama görevi başka bir danışmana aktarıldı ve randevulu bir müşteri 20 dakika bekletildi.' });
+  const sonucSayac = el('div', { class: 'sv-sayac' });
+  const sonucSayacYaz = () => { const n = ekSonuc.value.trim().length; sonucSayac.textContent = n + ' / ' + EK_SINIR + (n < SONUC_ENAZ ? ' · en az ' + SONUC_ENAZ + ' karakter (' + (SONUC_ENAZ - n) + ' kaldı)' : ' · yeterli uzunlukta'); sonucSayac.classList.toggle('eksik', n < SONUC_ENAZ); };
+  const sonucHata = () => { const v = ekSonuc.value.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+    return v.length < SONUC_ENAZ ? 'Uygunsuz durumun oluşturduğu olumsuz sonuç yazılmalı (en az ' + SONUC_ENAZ + ' karakter; şu an ' + v.length + ').'
+      : !S.bilgiDolu(v) ? 'Olumsuz sonucu somut yazın; “yok / bilinmiyor” ya da “deneme” gibi ifadeler kabul edilmez.' : ''; };
+  ekSonuc.addEventListener('input', sonucSayacYaz);
   const ekKayit = el('input', { class: 'girdi', id: 'svEkKayit', type: 'text', maxlength: String(EK_SINIR), placeholder: 'Ör. İş emri no 2026-00412; PDKS kaydı; kamera kaydı' });
   const YOK = new Set();
   const aciklama = el('textarea', { id: 'svAciklama', maxlength: String(S.SINIR.aciklama), required: true, placeholder: 'Ör. Çalışan 20.11.2026 günü 08:30’da başlaması gereken mesaiye 09:40’ta geldi; gecikeceğini haber vermedi. Showroom’da müşteri karşılama görevini bu sürede yapmadı. Durumu vardiya sorumlusu da gördü; PDKS giriş kaydı 09:41. Aynı konuda 05.11.2026’da sözlü uyarı yapılmıştı.' });
@@ -486,6 +496,7 @@ function yeniSayfa(kok, duz) {
   ogrenme.addEventListener('change', () => alanHata('svOgrenme', ''));
   konu.addEventListener('change', () => { alanHata('svKonu', ''); isArkadasiGoster(); });
   aciklama.addEventListener('input', () => { if (aciklama.value.trim().length >= ENAZ) alanHata('svAciklama', ''); });
+  ekSonuc.addEventListener('input', () => { if (!sonucHata()) alanHata('svEkSonuc', ''); });
   const hatirlatma = el('div', { class: 'sv-hatirlatma' },
     el('b', { text: 'Uygunsuz durumu tüm ayrıntısıyla yazın.' }),
     el('span', { text: ' Hukukçu bu metni hukuki dile çevirir; metinde olmayan bilgi belgeye yazılamaz. Şunları mutlaka belirtin:' }),
@@ -494,7 +505,7 @@ function yeniSayfa(kok, duz) {
       ['Ne zaman, nerede?', 'Saat, yer, vardiya; olayı ne zaman öğrendiğiniz (olay gününden farklıysa).'],
       ['Hangi kurala aykırı?', 'İhlal edilen kural, talimat ya da görev tanımı.'],
       ['Kim gördü, hangi kayıt var?', 'Tanık, PDKS, iş emri, sistem kaydı (yalnız gerçekten varsa).'],
-      ['Etkisi ne oldu?', 'İşin aksaması, müşteri şikâyeti, zarar (yalnız biliniyorsa).'],
+      ['Etkisi ne oldu?', 'Anlatımın altındaki “olumsuz sonuç” kutusuna yazın: işin aksaması, müşteri şikâyeti, zarar ve tutarı.'],
       ['Olayın tarafları', 'Bir iş arkadaşıyla ilgiliyse olayın 2. şahsı kim, olay karşılıklı mı oldu?']
     ].map(([b, m]) => el('li', null, el('b', { text: b + ' ' }), el('span', { text: m })))),
     el('div', { class: 'sv-alt', text: 'Görmediğiniz ya da teyit edilmemiş bilgiyi (kamera kaydı, zarar tutarı vb.) yazmayın. Sağlık, din, sendika gibi özel nitelikli kişisel verileri yazmayın.' }));
@@ -509,10 +520,12 @@ function yeniSayfa(kok, duz) {
     isArkadasiKutu,
     hatirlatma,
     el('div', { class: 'sv-alan', 'data-alan': 'svAciklama' }, el('label', { for: 'svAciklama', html: 'Uygunsuz durumun ayrıntılı anlatımı <span class="sv-zorunlu" title="Zorunlu">*</span>' }), aciklama, sayac, el('div', { class: 'sv-alan-hata' })),
+    el('div', { class: 'sv-alan', 'data-alan': 'svEkSonuc' }, el('label', { for: 'svEkSonuc', html: 'Uygunsuz durumun oluşturduğu olumsuz sonuç <span class="sv-zorunlu" title="Zorunlu">*</span>' }), ekSonuc, sonucSayac,
+      el('div', { class: 'ipucu', text: 'Olay işyerinde neye yol açtı? Ör. işin ya da teslimatın gecikmesi, müşteri şikâyeti, hasar ve tutarı, ek maliyet, iş akışının aksaması. Bu cevap savunma talebine yazılır; yalnız gerçekten olanı yazın.' }),
+      el('div', { class: 'sv-alan-hata' })),
     alan('İhlal edilen kural / talimat', ekKural, 'Hangi kural, prosedür ya da görev tanımı maddesine aykırı? Çalışana nasıl duyurulmuştu?'),
-    alan('Sonuç: hasar, tutar ya da etki', ekSonuc, 'Hasar / tahribat (parça, bölge), tutar, gecikme, müşteri etkisi — yalnız biliniyorsa.'),
     alan('Kayıt / belge referansı', ekKayit, 'İş emri no, PDKS, kamera, sistem kaydı, e-posta, fotoğraf — yalnız gerçekten varsa.'),
-    el('div', { class: 'sv-alt', text: 'Bu üç alan isteğe bağlıdır; ancak olayın türüne göre gerekli olan bilgi eksikse talebi gönderirken “Eksik bilgiler ve müdür için tamamlama listesi” açılır ve tamamlanmadan talep gönderilemez.' }),
+    el('div', { class: 'sv-alt', text: 'Bu iki alan isteğe bağlıdır; ancak olayın türüne göre gerekli olan bilgi eksikse talebi gönderirken “Eksik bilgiler ve müdür için tamamlama listesi” açılır ve tamamlanmadan talep gönderilemez.' }),
     bolum(4, 'Daha önce benzer bir durum'),
     alan('Bu çalışanla daha önce benzer bir durum yaşandı mı?', onc, 'Sözlü olarak uyardıysanız da belirtin; İnsan Kaynakları kademeli disiplin için bu bilgiyi kullanır.', true), oncNotAlan,
     bolum(5, 'Tanıklar'),
@@ -529,7 +542,7 @@ function yeniSayfa(kok, duz) {
     onc.value = (o.onceki || {}).durum || ''; oncNot.value = (o.onceki || {}).not || ''; oncNotAlan.hidden = !onc.value || onc.value === 'yok';
     kisiGoster(); tarihGoster(); karsGoster();
   }
-  isArkadasiGoster(); sayacYaz();
+  isArkadasiGoster(); sayacYaz(); sonucSayacYaz();
   /* 2. şahıs listesi personel özeti gelince doldurulur (düzeltmede kayıtlı 2. şahıs seçili gelir) */
   tumPersonel().then(() => karsiDoldur(duz ? String((duz.olay || {}).karsiTaraf || '') : null));
   const gonder = el('button', { class: 'btn btn-lacivert', type: 'submit', text: duz ? 'Düzeltilmiş formu İK’ya gönder' : 'Talebi İK’ya gönder' });
@@ -551,6 +564,7 @@ function yeniSayfa(kok, duz) {
       ['svKarsiElle', isA && karsi.value === 'elle' && karsiDegeri().length < 3 ? 'Olayın 2. şahsının adı soyadı yazılmalı.' : ''],
       ['svKarsilikli', isA && !kars.value ? 'Olayın karşılıklı olup olmadığı seçilmeli.' : isA && kars.value === 'emin' ? 'Olayın karşılıklı olup olmadığı netleşmeden talep gönderilemez.' : ''],
       ['svAciklama', ac.length < ENAZ ? 'Uygunsuz durum ayrıntılı yazılmalı (en az ' + ENAZ + ' karakter; şu an ' + ac.length + '). Yukarıdaki maddeleri kullanın.' : ''],
+      ['svEkSonuc', sonucHata()],
       ['svOnceki', !onc.value ? 'Daha önce benzer bir durum yaşanıp yaşanmadığı seçilmeli.' : ''],
       ['svOncekiNot', onc.value && onc.value !== 'yok' && oncNot.value.replace(/[<>]/g, '').trim().length < 10 ? 'Önceki durum için kısa bilgi notu yazılmalı (ne zaman, ne oldu).' : ''],
       ['svOgrenme', ogrenme.value && !/^\d{4}-\d{2}-\d{2}$/.test(ogrenme.value) ? 'Öğrenme tarihi geçersiz.' : ogrenme.value && ogrenme.value < tarih.value ? 'Olayı öğrendiğiniz tarih olay tarihinden önce olamaz.' : ogrenme.value > S.bugunIso() ? 'Öğrenme tarihi bugünden sonra olamaz.' : ''],
@@ -576,7 +590,7 @@ function yeniSayfa(kok, duz) {
         ...(isA ? satir('Olayın 2. şahsı', karsiDegeri()).concat(satir('Karşılıklı mı', S.karsilikliAdi(kars.value))) : []),
         ...satir('Anlatım', ac.length > 280 ? ac.slice(0, 280) + '…' : ac), ...satir('Önceki benzer durum', S.oncekiDurumAdi(onc.value) + (onc.value !== 'yok' && oncNot.value.trim() ? ' — ' + oncNot.value.trim() : '')),
         ...(ogrenme.value && ogrenme.value !== tarih.value ? satir('Öğrenme tarihi', S.tarihTr(ogrenme.value)) : []),
-        ...(ekKural.value.trim() ? satir('Kural / talimat', ekKural.value.trim()) : []), ...(ekSonuc.value.trim() ? satir('Sonuç / etki', ekSonuc.value.trim()) : []),
+        ...(ekKural.value.trim() ? satir('Kural / talimat', ekKural.value.trim()) : []), ...(ekSonuc.value.trim() ? satir('Olumsuz sonuç', ekSonuc.value.trim()) : []),
         ...(ekKayit.value.trim() ? satir('Kayıt / belge', ekKayit.value.trim()) : []),
         ...satir('Tanıklar', [t1.value, t2.value].map((x) => x.trim()).filter(Boolean).join(', ')),
         ...(yokListesi().length ? satir('Yok / bilinmiyor', yokListesi().map((k) => (S.KALKAN.find((x) => x.k === k) || {}).baslik).filter(Boolean).join(', ')) : [])),
@@ -813,7 +827,7 @@ function talepSayfasi(kok, id) {
     ['Olay', [S.tarihTr(o.tarih), o.saat, o.yer].filter(Boolean).join(' · ')]],
     o.ogrenme && o.ogrenme !== o.tarih ? [['Öğrenme tarihi', S.tarihTr(o.ogrenme)]] : [],
     o.konu === S.KONU_IS_ARKADASI ? [['Olayın 2. şahsı', kisiAd(o.karsiTaraf) || '— (yazılmamış)'], ['Karşılıklı mı', S.karsilikliAdi(o.karsilikli) || '— (netleşmemiş)']] : [],
-    (o.ek || {}).kural ? [['Kural / talimat', o.ek.kural]] : [], (o.ek || {}).sonuc ? [['Sonuç / etki', o.ek.sonuc]] : [], (o.ek || {}).kayit ? [['Kayıt / belge', o.ek.kayit]] : [],
+    (o.ek || {}).kural ? [['Kural / talimat', o.ek.kural]] : [], (o.ek || {}).sonuc ? [['Olumsuz sonuç', o.ek.sonuc]] : [], (o.ek || {}).kayit ? [['Kayıt / belge', o.ek.kayit]] : [],
     (o.yok || []).length ? [['Yok / bilinmiyor', o.yok.map((k) => (S.KALKAN.find((x) => x.k === k) || {}).baslik).filter(Boolean).join(', ')]] : [],
     [['Önceki benzer durum', o.onceki ? S.oncekiDurumAdi(o.onceki.durum) + (o.onceki.not ? ' — ' + o.onceki.not : '') : '— (bilgi yok)'],
     ['Tanıklar', (o.taniklar || []).map(kisiAd).join(', ') || '—'], ['Talep eden', kisiAd((t.mudur || {}).ad)], ['Talep tarihi', zamanMetni(t.olusturma)]])

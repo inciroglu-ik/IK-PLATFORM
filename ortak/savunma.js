@@ -40,7 +40,7 @@ export const KONULAR = [
 ];
 /* kural ile birebir: metin sınırları */
 /* aciklamaEnAz: müdürün uygunsuz durum anlatımı için ekrandaki alt sınır (27.11.2026; kural tabanı 20 karakter kalır) */
-export const SINIR = { aciklama: 3000, aciklamaEnAz: 120, yer: 120, tanik: 80, not: 1000, paragraf: 2500, paragrafSay: 12, ad: 120, beyan: 1500 };
+export const SINIR = { aciklama: 3000, aciklamaEnAz: 120, sonucEnAz: 15, yer: 120, tanik: 80, not: 1000, paragraf: 2500, paragrafSay: 12, ad: 120, beyan: 1500 };
 export const SURE_VARSAYILAN = 3;          /* savunma için tebliğden itibaren iş günü (hukuk birimi formu: üç iş günü; İK değiştirebilir, 1–7) */
 export const SIRKET = 'İnciroğlu Otomotiv San. ve Tic. A.Ş.';
 /* KULLANICI KURALLARI (27.11.2026): belgelerde TİS'e atıf YOK; şirkette disiplin kurulu olmadığından yevmiye (ücret kesme) cezası
@@ -598,7 +598,13 @@ export function olayYorumu(t) {
   /* sonuç + risk + işyeri düzeni (+ zarar varsa TBK m.400): A ve B'de ayrı paragraf, C'de kısa cümleler */
   const sk = sonucKalemleri(t), rk = RISK[riskAnahtari(b.konu, i, isnat)];
   const tazmin = sk.zarar && b.konu !== 'Şirket varlığına zarar / kayıp';
-  const sonuc = sk.kalemler.length ? 'Bildirime göre söz konusu uygunsuzluk; ' + birlestir(sk.kalemler) + ' sonuçlarını doğurmuştur.' : '';
+  /* 09.12.2026 kullanıcı kararı: müdürün "uygunsuz durumun oluşturduğu olumsuz sonuç" cevabı (zorunlu alan, olay.ek.sonuc) savunma
+     talebinde HER ZAMAN yer alır: anahtar sözcükle tanınan kalemler hukuki dille, müdürün bildirimi tırnak içinde (çalışan neye cevap
+     vereceğini somut görür; tanınmayan sonuç kaybolmaz). Uyarı bildirimi de aynı cümleyi kullanır (sonucMetni). */
+  const ekSonucM = ekBilgi(t, 'sonuc'), sonucBildirim = ekSonucM ? cumleDuzeni(ekSonucM).replace(/[.\s]+$/, '') : '';
+  const sonuc = sk.kalemler.length
+    ? 'Bildirime göre söz konusu uygunsuzluk; ' + birlestir(sk.kalemler) + ' sonuçlarını doğurmuştur.' + (sonucBildirim ? ' Yöneticinizin bildirdiği olumsuz sonuç: “' + sonucBildirim + '”.' : '')
+    : sonucBildirim ? 'Yöneticinizin bildirimine göre söz konusu uygunsuzluk şu olumsuz sonucu doğurmuştur: “' + sonucBildirim + '”.' : '';
   const riskP = [rk[0], tazmin ? TAZMIN : ''].filter(Boolean).join(' ');
   const riskK = [sonuc, rk[1], tazmin ? 'Zararın tazminine ilişkin yasal haklarımız saklıdır.' : ''].filter(Boolean).join(' ');
   const n = nitelendirme(b.konu, i, b.onceki, sk);
