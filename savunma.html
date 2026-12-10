@@ -115,12 +115,6 @@ body.savunma #kaputYuva:empty { display: none; }
 .sv-not-bolum h4, .sv-hukukcu h4 { margin: 0 0 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: var(--metin-2); }
 .sv-not-liste { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 13px; line-height: 1.55; color: var(--metin-1); }
 .sv-hukukcu { margin-top: 14px; border: 1px solid var(--ok-200, #bfe3c7); background: var(--ok-50); border-radius: 12px; padding: 10px 12px; }
-.sv-yorum { margin: 4px 0 12px; border: 1px solid var(--pir-200); background: var(--bilgi-100); border-radius: 12px; padding: 10px 12px; }
-.sv-yorum > summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--pir-800); }
-.sv-yorum-sec { margin-top: 10px; border: 1px solid var(--cizgi-1); background: var(--yuzey-kart); border-radius: 10px; padding: 10px 12px; }
-.sv-yorum-sec.secili { border-color: var(--ok-700); box-shadow: 0 0 0 1px var(--ok-700) inset; }
-.sv-yorum-ad { font-weight: 700; font-size: 12.5px; margin-bottom: 4px; }
-.sv-yorum-metin { font-size: 12.5px; line-height: 1.6; color: var(--metin-1); margin: 4px 0; overflow-wrap: anywhere; }
 @media (max-width: 1000px) { .sv-izgara { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .sv-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .sv-dl dd { margin-bottom: 8px; }
@@ -469,6 +463,109 @@ body.savunma #kaputYuva:empty { display: none; }
 .sv-sn-hukuk-ic .sv-kart { border: 0; padding: 0; box-shadow: none; background: none; }
 .sv-sn-hukuk-ic .sv-kart h3, .sv-sn-hukuk-ic .sv-kart > .sv-kart-alt { display: none; }
 .sv-sn-uyari-liste { margin: 0; padding-left: 16px; display: grid; gap: 4px; font-size: 12.5px; line-height: 1.5; }
+/* 10.12.2026: taranan savunmanın otomatik okunması (1. adım) */
+.sv-sn-okuma { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--cizgi-2); border-radius: 10px; background: var(--yuzey-2, #f7f8fa); min-width: 0; }
+.sv-sn-okuma-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; color: var(--metin-1); }
+.sv-sn-okuma-bas b { font-weight: 600; }
+.sv-sn-okuma-bas .sv-kaynak.uy { background: #fdf3e1; color: #8a5a12; }
+.sv-sn-okuma-durum { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--metin-2); }
+.sv-sn-donen { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid var(--cizgi-2); border-top-color: var(--lac-800); animation: svSnDon .9s linear infinite; }
+@keyframes svSnDon { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sv-sn-donen { animation: none; } }
+.sv-sn-okuma-metin { width: 100%; min-height: 120px; resize: vertical; box-sizing: border-box; font: inherit; font-size: 13px; line-height: 1.55; padding: 9px 11px; border: 1px solid var(--cizgi-2); border-radius: 8px; background: var(--yuzey-kart, #fff); color: var(--metin-1); }
+.sv-sn-okuma-dugmeler { display: flex; flex-wrap: wrap; gap: 8px; }
+.sv-sn-okuma .ipucu { position: static; opacity: 1; visibility: visible; transform: none; background: none; box-shadow: none; padding: 0; min-width: 0; max-width: none; border-radius: 0; pointer-events: auto; z-index: auto; font-size: 11.5px; line-height: 1.5; color: var(--metin-3); white-space: normal; }
+.sv-sn-savmetin summary { cursor: pointer; font-size: 12.5px; color: var(--pir-700); }
+.sv-sn-savmetin div { margin-top: 6px; font-size: 12.5px; line-height: 1.55; color: var(--metin-2); white-space: pre-wrap; }
+/* 10.12.2026: hukuki yorum seçim alanı (savunma talebi taslağı) — seçenekler sahnede açılır */
+.sv-yorum { margin: 4px 0 14px; padding: 14px 16px; border: 1px solid var(--pir-200); border-radius: 14px; background: linear-gradient(135deg, #fffaf0 0%, #fff 62%); display: grid; gap: 10px; min-width: 0; }
+.sv-yorum-ust { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.sv-yorum-etiket { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--pir-800); }
+.sv-yorum-harfler { display: inline-flex; gap: 4px; }
+.sv-yorum-mini { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-size: 11.5px; font-weight: 700; background: var(--n-100); color: var(--metin-3); }
+.sv-yorum-mini.secili { background: var(--lac-800); color: #fff; }
+.sv-yorum-durum { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; align-items: center; }
+.sv-yorum-harf { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--lac-800); color: #fff; font: 600 18px 'Source Serif 4', Georgia, serif; box-shadow: 0 6px 16px rgba(18, 38, 74, .22); }
+.sv-yorum-harf.bos { background: var(--n-100); color: var(--metin-3); box-shadow: none; }
+.sv-yorum-ad { font-size: 14px; font-weight: 600; color: var(--metin-marka); line-height: 1.35; }
+.sv-yorum-alt { font-size: 12px; color: var(--metin-3); }
+.sv-yorum-onizleme { margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 13px; line-height: 1.6; color: var(--metin-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; border-left: 3px solid var(--pir-200); padding-left: 10px; }
+.sv-yorum-ac { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
+.sv-yorum-ac svg { width: 16px; height: 16px; }
+.sv-yorum .sv-uyari-not { margin: 0; }
+.sv-paragraf.sv-vurgu { animation: svVurgu 1.8s ease-out; }
+.sv-sn-dil-bas-sahne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 8px; }
+@keyframes svVurgu { 0%, 35% { box-shadow: 0 0 0 3px rgba(196, 154, 82, .55); background: #fffaf0; } 100% { box-shadow: 0 0 0 0 rgba(196, 154, 82, 0); } }
+/* SEÇİM SAHNESİ: üç seçenek tam ekranda yan yana; arka plan bulanık (modal: z 1000, sahne altında kalmaz) */
+.sv-sahne { position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column; gap: clamp(12px, 2vh, 20px); padding: clamp(14px, 3vh, 30px) clamp(14px, 3vw, 44px) clamp(12px, 2.4vh, 24px);
+  background: linear-gradient(180deg, rgba(10, 20, 36, .5) 0%, rgba(10, 20, 36, .44) 45%, rgba(10, 20, 36, .66) 100%); -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15); animation: svSahneAc .3s ease-out both; overscroll-behavior: contain; }
+.sv-sahne.kapaniyor { animation: svSahneKapa .26s ease-in both; pointer-events: none; }
+@keyframes svSahneAc { from { opacity: 0; } to { opacity: 1; } }
+@keyframes svSahneKapa { from { opacity: 1; } to { opacity: 0; } }
+.sv-sahne-ust { width: 100%; max-width: 1480px; margin: 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; color: #fff; animation: svSahneUst .5s .05s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes svSahneUst { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+.sv-sahne-etiket { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #e9cf9d; }
+.sv-sahne-ust h2 { margin: 4px 0 6px; font: 600 clamp(22px, 2.6vw, 32px)/1.15 'Source Serif 4', Georgia, serif; color: #fff; letter-spacing: -.01em; }
+.sv-sahne-ust p { margin: 0; max-width: 820px; font-size: 13.5px; line-height: 1.55; color: rgba(255, 255, 255, .84); }
+.sv-sahne-ust .sv-sahne-uyari { margin-top: 8px; display: inline-block; padding: 6px 10px; border-radius: 8px; background: rgba(255, 196, 92, .16); color: #ffe2a8; font-size: 12.5px; }
+.sv-sahne-kapat { flex: none; display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; transition: background .15s; }
+.sv-sahne-kapat:hover { background: rgba(255, 255, 255, .2); }
+.sv-sahne-kapat:focus-visible { outline: 3px solid #e9cf9d; outline-offset: 2px; }
+.sv-sahne-kapat svg { width: 18px; height: 18px; }
+.sv-sahne-kartlar { flex: 1; min-height: 0; width: 100%; max-width: 1480px; margin: 0 auto; display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); }
+.sv-sahne-kart { position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; background: #fff; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 28px 70px rgba(4, 10, 22, .38), 0 0 0 1px rgba(255, 255, 255, .5); transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s; }
+.sv-sahne-kart:hover { transform: translateY(-4px); box-shadow: 0 36px 80px rgba(4, 10, 22, .45), 0 0 0 1px rgba(255, 255, 255, .6); }
+.sv-sahne-kart.belgede { box-shadow: 0 28px 70px rgba(4, 10, 22, .38), 0 0 0 3px var(--ok-500); }
+.sv-sahne-kart-ust { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--cizgi-1); background: linear-gradient(180deg, var(--lac-50), #fff); }
+.sv-sahne-harf { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: var(--lac-800); color: #fff; font: 600 21px 'Source Serif 4', Georgia, serif; box-shadow: 0 8px 18px rgba(18, 38, 74, .25); }
+.sv-sahne-kart h3 { margin: 0; font-size: 16.5px; line-height: 1.3; color: var(--metin-marka); }
+.sv-sahne-kart-altad { display: block; margin-top: 2px; font-size: 12px; color: var(--metin-3); }
+.sv-sahne-rozetler { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.sv-sahne-rozet { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; background: #fbf0d9; color: #7a5410; }
+.sv-sahne-rozet.ok { background: #e3f4ea; color: #1d6b3f; }
+.sv-sahne-rozet svg { width: 12px; height: 12px; }
+.sv-sahne-metin { flex: 1; min-height: 0; overflow: auto; padding: 18px 22px 8px; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.75; color: var(--metin-1); overflow-wrap: anywhere; }
+.sv-sahne-metin p { margin: 0 0 14px; }
+.sv-sahne-metin:focus-visible { outline: 2px solid var(--lac-500); outline-offset: -4px; }
+.sv-sahne-kart-alt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 14px 20px 16px; border-top: 1px solid var(--cizgi-1); background: #f8f9fb; }
+.sv-sahne-olcu { font-size: 12px; color: var(--metin-3); }
+.sv-sahne-kart-alt .btn { display: inline-flex; align-items: center; gap: 7px; }
+.sv-sahne-kart-alt .btn svg { width: 15px; height: 15px; }
+.sv-sahne-ipucu { text-align: center; font-size: 12px; color: rgba(255, 255, 255, .7); animation: svSahneAc .4s .5s both; }
+.sv-sahne-ipucu kbd { display: inline-block; min-width: 18px; padding: 1px 6px; margin: 0 2px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, .35); font: 600 11px Inter, sans-serif; color: #fff; }
+.sv-sahne-ipucu .dokun { display: none; }
+/* dar ekranda kaydırmalı kartların altında hangi seçenekte olunduğunu gösteren harfler (dokunarak geçilir) */
+.sv-sahne-noktalar { display: none; justify-content: center; gap: 10px; }
+.sv-sahne-nokta { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .1); color: #fff; font: 600 14px 'Source Serif 4', Georgia, serif; cursor: pointer; transition: background .2s, color .2s, transform .2s, border-color .2s; }
+.sv-sahne-nokta.aktif { background: #e9cf9d; border-color: #e9cf9d; color: var(--lac-800); transform: scale(1.1); }
+.sv-sahne-kart.secilen { transform: scale(1.025); box-shadow: 0 40px 90px rgba(4, 10, 22, .5), 0 0 0 3px #e9cf9d; transition-duration: .34s; }
+.sv-sahne-kart.geri { opacity: 0; transform: scale(.94) translateY(12px); transition: opacity .3s, transform .3s; }
+html.sv-sahne-kilit { overflow: hidden; }
+@media (max-width: 900px) {
+  .sv-sahne-kartlar { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .sv-sahne-kart { flex: 0 0 min(86%, 560px); scroll-snap-align: center; }
+  .sv-sahne-kart:hover { transform: none; }
+  .sv-sahne-ust p { font-size: 12.5px; }
+  .sv-sahne-noktalar { display: flex; }
+  .sv-sahne-ipucu .klavye, .sv-sahne-ipucu .esc { display: none; }
+  .sv-sahne-ipucu .dokun { display: inline; }
+}
+@media (max-width: 560px) {
+  .sv-sahne { padding: 12px 10px 10px; }
+  .sv-sahne-ust h2 { font-size: 21px; }
+  .sv-sahne-ust p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .sv-sahne-kart-ust { grid-template-columns: 38px minmax(0, 1fr); padding: 14px 14px 12px; }
+  .sv-sahne-harf { width: 38px; height: 38px; font-size: 18px; }
+  .sv-sahne-rozetler { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+  .sv-sahne-metin { padding: 14px 16px 6px; font-size: 14px; }
+  .sv-sahne-kart-alt { padding: 12px 14px 14px; }
+  .sv-sahne-kart-alt .btn { flex: 1 1 auto; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sv-sahne, .sv-sahne-ust, .sv-sahne-ipucu, .sv-paragraf.sv-vurgu { animation: none; }
+  .sv-sahne-kart, .sv-sahne-kart.geri, .sv-sahne-kart.secilen, .sv-sahne-nokta { transition: none; transform: none; }
+}
 </style>
 </head>
 <!--
@@ -512,7 +609,7 @@ body.savunma #kaputYuva:empty { display: none; }
 import { doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp, writeBatch, arrayUnion } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { db, kimlikBaslat, cikisYap, adBasliklari } from "./ortak/kimlik.js";
 import * as O from "./pano/ortak.js";
-import * as S from "./ortak/savunma.js?v=20261210a";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
+import * as S from "./ortak/savunma.js?v=20261210b";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
 
 const $ = (id) => document.getElementById(id);
 const el = O.el;
@@ -606,6 +703,130 @@ function modal({ baslik, govde, dugmeler = [] }) {
   const ilk = kutu.querySelector('textarea, input, select'); if (ilk) setTimeout(() => ilk.focus(), 30);
   return { kapat, kutu };
 }
+/* ---- 10.12.2026 SEÇİM SAHNESİ (kullanıcı isteği): seçenekler tam ekranda yan yana, arka plan bulanık. Kartlar tetikleyen düğmeden orta
+   hızda açılır; seçilen kart öne çıkar, diğerleri çekilir, sahne kapanır ve sayfa KALDIĞI YERDEN devam eder (kaydırma, form durumu).
+   Esc / Kapat / boşluğa tıklama: değişiklik yok. o: { kaynak (düğme), etiket, baslik, aciklama, uyari, secenekler: [{ v, ad, altAd,
+   paragraflar, oneri, belgede }], sec(v) (sahne kapandıktan sonra çağrılır), odak() (dönüşte odaklanacak öğe) } */
+let SAHNE_ACIK = false, SAHNE_BEKLEYEN = false;
+function secimSahnesi(o) {
+  if (SAHNE_ACIK) return;
+  SAHNE_ACIK = true;
+  const azHareket = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const kaydirma = window.scrollY, oncekiOdak = document.activeElement;
+  const ort = el('div', { class: 'sv-sahne', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'svSahneBas', 'aria-describedby': 'svSahneAcik' });
+  const kapatBtn = el('button', { type: 'button', class: 'sv-sahne-kapat', 'aria-label': 'Kapat (değişiklik yapılmaz)', title: 'Kapat (Esc)', html: IKON.kapat });
+  ort.append(el('header', { class: 'sv-sahne-ust' },
+    el('div', null, el('div', { class: 'sv-sahne-etiket', text: o.etiket || '' }), el('h2', { id: 'svSahneBas', text: o.baslik || 'Hangisi olsun?' }),
+      el('p', { id: 'svSahneAcik', text: o.aciklama || '' }), o.uyari ? el('div', { class: 'sv-sahne-uyari', text: o.uyari }) : null),
+    kapatBtn));
+  const liste = el('div', { class: 'sv-sahne-kartlar', style: { '--n': String(o.secenekler.length) } });
+  const birincil = [];
+  o.secenekler.forEach((x, i) => {
+    const sozcuk = x.paragraflar.join(' ').split(/\s+/).filter(Boolean).length;
+    const rozetler = el('div', { class: 'sv-sahne-rozetler' },
+      x.belgede ? el('span', { class: 'sv-sahne-rozet ok', html: IKON.tik + 'Belgede' }) : null,
+      x.oneri ? el('span', { class: 'sv-sahne-rozet', text: 'Önerilen' }) : null);
+    const btn = x.belgede
+      ? el('button', { type: 'button', class: 'btn', 'data-sahne-sec': x.v, html: IKON.tik + 'Bununla devam et' })
+      : el('button', { type: 'button', class: 'btn btn-lacivert', 'data-sahne-sec': x.v, 'data-yorum': x.v, html: IKON.tik + 'Bu seçeneği kullan' });
+    btn.addEventListener('click', () => sec(x, kart));
+    birincil.push(btn);
+    const kart = el('article', { class: 'sv-sahne-kart' + (x.belgede ? ' belgede' : ''), 'data-v': x.v, 'aria-labelledby': 'svSahneK' + i },
+      el('div', { class: 'sv-sahne-kart-ust' }, el('span', { class: 'sv-sahne-harf', 'aria-hidden': 'true', text: x.v }),
+        el('div', { style: { minWidth: '0' } }, el('h3', { id: 'svSahneK' + i, text: x.ad }), x.altAd ? el('span', { class: 'sv-sahne-kart-altad', text: x.altAd }) : null), rozetler),
+      el('div', { class: 'sv-sahne-metin', tabindex: '0', 'aria-label': x.v + ' seçeneğinin metni' }, ...x.paragraflar.map((p) => el('p', { text: p }))),
+      el('div', { class: 'sv-sahne-kart-alt' }, el('span', { class: 'sv-sahne-olcu', text: x.paragraflar.length + ' paragraf · ' + sozcuk + ' sözcük' }), btn));
+    liste.append(kart);
+  });
+  /* dar ekran: kartlar yana kayar; alttaki harfler hangi seçenekte olunduğunu gösterir, dokununca o karta geçer (yalnız görsel yardım) */
+  const noktalar = el('div', { class: 'sv-sahne-noktalar', 'aria-hidden': 'true' });
+  o.secenekler.forEach((x, i) => {
+    const d = el('button', { type: 'button', class: 'sv-sahne-nokta' + (i === 0 ? ' aktif' : ''), tabindex: '-1', text: x.v });
+    d.addEventListener('click', () => { const k = liste.children[i]; if (k) liste.scrollTo({ left: k.offsetLeft - liste.offsetLeft - (liste.clientWidth - k.offsetWidth) / 2, behavior: azHareket ? 'auto' : 'smooth' }); });
+    noktalar.append(d);
+  });
+  let kareBekl = 0;
+  const aktifIsaretle = () => {
+    kareBekl = 0;
+    const orta = liste.offsetLeft + liste.scrollLeft + liste.clientWidth / 2;
+    let en = 0, fark = Infinity;
+    [...liste.children].forEach((k, i) => { const u = Math.abs(k.offsetLeft + k.offsetWidth / 2 - orta); if (u < fark) { fark = u; en = i; } });
+    [...noktalar.children].forEach((d, i) => d.classList.toggle('aktif', i === en));
+  };
+  liste.addEventListener('scroll', () => { if (!kareBekl) kareBekl = requestAnimationFrame(aktifIsaretle); }, { passive: true });
+  ort.append(liste, noktalar, el('div', { class: 'sv-sahne-ipucu' }, el('span', { class: 'klavye', html: '<kbd>←</kbd><kbd>→</kbd> seçenekler arasında · <kbd>Enter</kbd> seçer · ' }),
+    el('span', { class: 'esc', html: '<kbd>Esc</kbd> değişiklik yapmadan kapatır' }), el('span', { class: 'dokun', text: 'Yana kaydırarak seçenekleri karşılaştırın · ✕ değişiklik yapmadan kapatır' })));
+  let bitti = false;
+  const kapat = (sonra) => {
+    if (bitti) return; bitti = true;
+    document.removeEventListener('keydown', tus, true); window.removeEventListener('hashchange', rotaDegisti);
+    const son = () => {
+      ort.remove(); document.documentElement.classList.remove('sv-sahne-kilit'); document.documentElement.style.paddingRight = '';
+      SAHNE_ACIK = false;
+      if (sonra) sonra();
+      if (SAHNE_BEKLEYEN) { SAHNE_BEKLEYEN = false; ciz(); }
+      if (Math.abs(window.scrollY - kaydirma) > 1) window.scrollTo(0, kaydirma);   /* kaldığı yerden devam */
+      if (!document.querySelector('.sv-modal-ort')) { const h = (o.odak && o.odak()) || (oncekiOdak && oncekiOdak.isConnected ? oncekiOdak : null); if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } } }
+    };
+    if (azHareket) son(); else { ort.classList.add('kapaniyor'); setTimeout(son, 250); }
+  };
+  function sec(x, kart) {
+    if (bitti) return;
+    if (x.belgede) { kapat(); return; }
+    kart.classList.add('secilen');
+    liste.querySelectorAll('.sv-sahne-kart').forEach((k) => { if (k !== kart) k.classList.add('geri'); });
+    setTimeout(() => kapat(() => o.sec(x.v)), azHareket ? 0 : 340);
+  }
+  const tus = (e) => {
+    if (document.querySelector('.sv-modal-ort')) return;   /* üstte pencere varsa ona bırak */
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); kapat(); return; }
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !/^(TEXTAREA|INPUT|SELECT)$/.test((document.activeElement || {}).tagName || '')) {
+      const i = birincil.indexOf(document.activeElement), n = birincil.length;
+      const j = i < 0 ? 0 : (i + (e.key === 'ArrowRight' ? 1 : -1) + n) % n;
+      e.preventDefault(); birincil[j].focus(); birincil[j].closest('.sv-sahne-kart').scrollIntoView({ block: 'nearest', inline: 'center', behavior: azHareket ? 'auto' : 'smooth' });
+      return;
+    }
+    if (e.key === 'Tab') {   /* odak sahnede kalır */
+      const od = [...ort.querySelectorAll('button:not([tabindex="-1"]), [tabindex="0"]')].filter((x) => !x.disabled && x.getClientRects().length);
+      if (!od.length) return;
+      if (e.shiftKey && document.activeElement === od[0]) { e.preventDefault(); od[od.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === od[od.length - 1]) { e.preventDefault(); od[0].focus(); }
+    }
+  };
+  const rotaDegisti = () => kapat();   /* başka sayfaya geçilirse sahne kalmaz */
+  kapatBtn.addEventListener('click', () => kapat());
+  ort.addEventListener('click', (e) => { if (e.target === ort || e.target === liste) kapat(); });
+  document.addEventListener('keydown', tus, true); window.addEventListener('hashchange', rotaDegisti);
+  const sb = window.innerWidth - document.documentElement.clientWidth;
+  document.documentElement.classList.add('sv-sahne-kilit');
+  if (sb > 0) document.documentElement.style.paddingRight = sb + 'px';   /* kaydırma çubuğu kalkınca sayfa kaymasın */
+  document.body.append(ort);
+  /* kartlar tetikleyen düğmenin yerinden büyüyerek açılır (orta hız, sırayla) */
+  const r0 = o.kaynak && o.kaynak.isConnected ? o.kaynak.getBoundingClientRect() : null;
+  if (!azHareket && typeof Element.prototype.animate === 'function') {
+    [...liste.children].forEach((k, i) => {
+      const r = k.getBoundingClientRect();
+      const dx = r0 ? (r0.left + r0.width / 2) - (r.left + r.width / 2) : 0, dy = r0 ? (r0.top + r0.height / 2) - (r.top + r.height / 2) : 60;
+      const olcek = r0 ? Math.max(0.08, Math.min(0.35, r0.width / Math.max(1, r.width))) : 0.92;
+      k.animate([{ transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + olcek + ')', opacity: 0 }, { opacity: 1, offset: 0.35 }, { transform: 'none', opacity: 1 }],
+        { duration: 640, delay: 60 + i * 90, easing: 'cubic-bezier(.16, .84, .3, 1)', fill: 'backwards' });
+    });
+  }
+  const ilkOdak = birincil.find((b) => !b.closest('.belgede')) || birincil[0];
+  setTimeout(() => { if (!bitti && ilkOdak) ilkOdak.focus({ preventScroll: true }); }, azHareket ? 0 : 420);
+  return { kapat, kok: ort };
+}
+/* seçenek adı: "Fesih yönelimli (İş K. m.25/II, m.18) — önerilen" → { ad: 'Fesih yönelimli', altAd: 'İş K. m.25/II, m.18' } */
+function secenekAdAyir(ad) {
+  const s = String(ad || '').replace(/\s*—\s*önerilen$/i, '').trim();
+  const m = s.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+  return m ? { ad: m[1], altAd: m[2] } : { ad: s, altAd: '' };
+}
+/* uygulanan paragrafların kısa vurgusu (kaydırmadan; kullanıcı nerede kaldıysa orada) */
+function paragrafVurgula(kok, metinler) {
+  if (!kok) return;
+  [...kok.querySelectorAll('textarea.sv-paragraf')].filter((ta) => metinler.indexOf(ta.value) >= 0).forEach((ta) => { ta.classList.remove('sv-vurgu'); void ta.offsetWidth; ta.classList.add('sv-vurgu'); setTimeout(() => ta.classList.remove('sv-vurgu'), 2000); });
+}
 
 /* ============================================================== VERİ */
 const tq = IKEKIP || DIREKTOR ? collection(db, 'savunmalar') : query(collection(db, 'savunmalar'), where('mudur.hid', '==', HID));
@@ -614,7 +835,7 @@ function guncellendi() {
   if (!TALEP_HAZIR) return;
   acilisGizle();
   clearTimeout(ZAMANLAYICI);
-  ZAMANLAYICI = setTimeout(() => { const r = rota(); if ((r.sayfa === 'yeni' || r.sayfa === 'ayarlar' || r.sayfa === 'duzelt') && $('svForm')) return; if (r.sayfa === 't' && document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName)) return; ciz(); }, 60);
+  ZAMANLAYICI = setTimeout(() => { if (SAHNE_ACIK) { SAHNE_BEKLEYEN = true; return; } const r = rota(); if ((r.sayfa === 'yeni' || r.sayfa === 'ayarlar' || r.sayfa === 'duzelt') && $('svForm')) return; if (r.sayfa === 't' && document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName)) return; ciz(); }, 60);
 }
 onSnapshot(tq, (qs) => { TALEP.clear(); qs.forEach((d) => TALEP.set(d.id, Object.assign({}, d.data(), { id: d.id }))); TALEP_HAZIR = true; TALEP_HATA = null; guncellendi(); },
   (e) => { TALEP_HATA = e; TALEP_HAZIR = true; guncellendi(); });
@@ -845,7 +1066,22 @@ function yeniSayfa(kok, duz) {
       el('dt', { text: 'Direktör' }), el('dd', { text: kisiAd(p.direktor) || '—' })),
       el('div', { class: 'sv-alt', style: { marginTop: '6px' }, text: 'Bu bilgiler aktif personel listesinden (Kolay İK) otomatik alınır; yanlışsa İnsan Kaynakları’na bildirin.' }));
   };
-  kisi.addEventListener('change', () => { kisiGoster(); alanHata('svKisi', ''); karsiDoldur(); });
+  /* 10.12.2026: bilgilendirme e-postaları otomatik (ad.soyad@inciroglu.com.tr tahmini; talebi açan düzeltebilir). Direktör = çalışan
+     listesindeki bağlı direktör. İK onayda ve eksik bilgi isterken bu adresleri görür, gerekirse değiştirir. */
+  const mEposta = el('input', { class: 'girdi', type: 'email', id: 'svMudurEp', maxlength: '120', autocomplete: 'off', placeholder: 'ad.soyad@inciroglu.com.tr' });
+  const dEposta = el('input', { class: 'girdi', type: 'email', id: 'svDirEp', maxlength: '120', autocomplete: 'off', placeholder: 'ad.soyad@inciroglu.com.tr' });
+  const dAd = el('span', { class: 'sv-istege' });
+  mEposta.value = (duz && duz.mudurEposta) || S.epostaTahmin(HAM_AD);
+  let dElle = !!(duz && duz.direktorEposta);
+  dEposta.value = (duz && duz.direktorEposta) || '';
+  const direktorEpostaYaz = () => {
+    const p = kisi.value === '' ? null : LISTE[+kisi.value];
+    dAd.textContent = p && p.direktor ? '(' + kisiAd(p.direktor) + ')' : '';
+    if (!dElle) dEposta.value = p && p.direktor ? S.epostaTahmin(p.direktor) : '';
+  };
+  mEposta.addEventListener('input', () => alanHata('svMudurEp', ''));
+  dEposta.addEventListener('input', () => { dElle = true; alanHata('svDirEp', ''); });
+  kisi.addEventListener('change', () => { kisiGoster(); alanHata('svKisi', ''); karsiDoldur(); direktorEpostaYaz(); });
   /* olay tarihi: geleceğe izin yok; 6 iş günü / 1 yıl hatırlatması (göndermeye engel değil, İK değerlendirir) */
   const tarihGoster = () => {
     const v = tarih.value, ig = /^\d{4}-\d{2}-\d{2}$/.test(v) && v <= S.bugunIso() ? S.isGunuFarki(v, S.bugunIso()) : null;
@@ -891,7 +1127,14 @@ function yeniSayfa(kok, duz) {
     alan('Bu çalışanla daha önce benzer bir durum yaşandı mı?', onc, 'Sözlü olarak uyardıysanız da belirtin; İnsan Kaynakları kademeli disiplin için bu bilgiyi kullanır.', true), oncNotAlan,
     bolum(5, 'Tanıklar'),
     el('div', { class: 'sv-iki' }, alan('1. tanık', t1), alan('2. tanık', t2)),
-    el('div', { class: 'sv-alt', text: 'Tanık yazarsanız her tanık için “Tanık Beyanı” sayfası belgelere eklenir; tanık kendi ifadesini yazıp imzalar.' }));
+    el('div', { class: 'sv-alt', text: 'Tanık yazarsanız her tanık için “Tanık Beyanı” sayfası belgelere eklenir; tanık kendi ifadesini yazıp imzalar.' }),
+    bolum(6, 'Bilgilendirme e-postaları'),
+    el('div', { class: 'sv-iki' },
+      el('div', { class: 'sv-alan', 'data-alan': 'svMudurEp' }, el('label', { for: 'svMudurEp' }, 'Sizin e-postanız ', el('span', { class: 'sv-istege', text: '(' + kisiAd(HAM_AD) + ')' })), mEposta,
+        el('div', { class: 'ipucu', text: 'İK onayladığında savunma talebi belgeleri bu adrese gelir.' }), el('div', { class: 'sv-alan-hata' })),
+      el('div', { class: 'sv-alan', 'data-alan': 'svDirEp' }, el('label', { for: 'svDirEp' }, 'Direktör e-postası ', dAd), dEposta,
+        el('div', { class: 'ipucu', text: 'Talep tamamlanınca çalışanın direktörü bilgilendirilir.' }), el('div', { class: 'sv-alan-hata' }))),
+    el('div', { class: 'sv-alt', text: 'Adresler ad.soyad@inciroglu.com.tr kalıbıyla otomatik doldurulur; farklıysa düzeltin. Direktör, çalışan listesindeki bağlı direktördür.' }));
   /* düzeltme: mevcut bilgiler doldurulur */
   if (duz) {
     const o = duz.olay || {};
@@ -901,7 +1144,7 @@ function yeniSayfa(kok, duz) {
     t1.value = (o.taniklar || [])[0] || ''; t2.value = (o.taniklar || [])[1] || '';
     kars.value = o.karsilikli || '';
     onc.value = (o.onceki || {}).durum || ''; oncNot.value = (o.onceki || {}).not || ''; oncNotAlan.hidden = !onc.value || onc.value === 'yok';
-    kisiGoster(); tarihGoster(); karsGoster();
+    kisiGoster(); tarihGoster(); karsGoster(); direktorEpostaYaz();
   }
   isArkadasiGoster(); sayacYaz(); sonucSayacYaz();
   /* 2. şahıs listesi personel özeti gelince doldurulur (düzeltmede kayıtlı 2. şahıs seçili gelir) */
@@ -929,7 +1172,9 @@ function yeniSayfa(kok, duz) {
       ['svOnceki', !onc.value ? 'Daha önce benzer bir durum yaşanıp yaşanmadığı seçilmeli.' : ''],
       ['svOncekiNot', onc.value && onc.value !== 'yok' && oncNot.value.replace(/[<>]/g, '').trim().length < 10 ? 'Önceki durum için kısa bilgi notu yazılmalı (ne zaman, ne oldu).' : ''],
       ['svOgrenme', ogrenme.value && !/^\d{4}-\d{2}-\d{2}$/.test(ogrenme.value) ? 'Öğrenme tarihi geçersiz.' : ogrenme.value && ogrenme.value < tarih.value ? 'Olayı öğrendiğiniz tarih olay tarihinden önce olamaz.' : ogrenme.value > S.bugunIso() ? 'Öğrenme tarihi bugünden sonra olamaz.' : ''],
-      ['svYer', yer.value.trim() && S.testDegeriMi(yer.value) ? 'Olay yerine gerçek bir yer adı yazın (ör. servis atölyesi); “deneme”, “test” gibi değerler belgelere yazılmaz.' : '']
+      ['svYer', yer.value.trim() && S.testDegeriMi(yer.value) ? 'Olay yerine gerçek bir yer adı yazın (ör. servis atölyesi); “deneme”, “test” gibi değerler belgelere yazılmaz.' : ''],
+      ['svMudurEp', mEposta.value.trim() && !S.epostaGecerli(mEposta.value) ? 'E-posta ad.soyad@inciroglu.com.tr biçiminde olmalı.' : ''],
+      ['svDirEp', dEposta.value.trim() && !S.epostaGecerli(dEposta.value) ? 'E-posta ad.soyad@inciroglu.com.tr biçiminde olmalı.' : '']
     ];
     hatalar.forEach(([id, m]) => alanHata(id, m));
     const eksik = hatalar.filter((h) => h[1]);
@@ -1050,18 +1295,20 @@ function yeniSayfa(kok, duz) {
     if (isA) { olay.karsiTaraf = temiz(karsiDegeri(), 120); olay.karsilikli = kars.value; }
     /* Güvenlik kuralları henüz yayınlanmadıysa (eski kural ogrenme / ek / yok alanlarını tanımaz) talep yine gider: yetki hatasında bu
        alanlar çıkarılıp bir kez daha denenir (kural yayınlanınca yedek yol hiç çalışmaz) */
-    const yeniAlanVar = 'ogrenme' in olay || 'ek' in olay || 'yok' in olay;
+    /* 10.12.2026: bilgilendirme e-postaları (talepte; eski kural bu alanları tanımaz → yedek yolda çıkarılır) */
+    const EP = { mudurEposta: String(mEposta.value || '').trim().toLowerCase(), direktorEposta: String(dEposta.value || '').trim().toLowerCase() };
+    const yeniAlanVar = true;
     const eskiKuralOlay = () => { const o2 = Object.assign({}, olay); delete o2.ogrenme; delete o2.ek; delete o2.yok; return o2; };
     const yedekli = async (yaz) => {
-      try { await yaz(olay); } catch (e) {
+      try { await yaz(olay, EP); } catch (e) {
         if (!yeniAlanVar || !/permission/i.test(String((e && (e.code || e.message)) || ''))) throw e;
         console.warn('savunma: güvenlik kuralı yeni alanları kabul etmedi; ek bilgiler olmadan gönderiliyor');
-        await yaz(eskiKuralOlay());
+        await yaz(eskiKuralOlay(), {});
       }
     };
     try {
       if (duz) {
-        await yedekli((ol) => updateDoc(doc(db, 'savunmalar', duz.id), { durum: 'ik_onayinda', olay: ol, gecmis: arrayUnion(gecmisOge('Müdür formu düzeltti ve İnsan Kaynakları’na yeniden gönderdi')), guncelleme: serverTimestamp() }));
+        await yedekli((ol, ep) => updateDoc(doc(db, 'savunmalar', duz.id), { durum: 'ik_onayinda', olay: ol, ...ep, gecmis: arrayUnion(gecmisOge('Müdür formu düzeltti ve İnsan Kaynakları’na yeniden gönderdi')), guncelleme: serverTimestamp() }));
         MESGUL = false; O.bildirim('Düzeltilmiş form İnsan Kaynakları’na gönderildi.'); git('#/t/' + duz.id); return;
       }
       const ref = doc(collection(db, 'savunmalar'));
@@ -1073,7 +1320,7 @@ function yeniSayfa(kok, duz) {
         gecmis: [gecmisOge('Talep oluşturuldu ve İnsan Kaynakları onayına gönderildi')],
         olusturma: serverTimestamp(), guncelleme: serverTimestamp(), sonBildirim: ''
       };
-      await yedekli((ol) => setDoc(ref, Object.assign({}, t, { olay: ol })));
+      await yedekli((ol, ep) => setDoc(ref, Object.assign({}, t, { olay: ol }, ep)));
       MESGUL = false;
       O.bildirim('Savunma talebi İnsan Kaynakları’na gönderildi.');
       git('#/t/' + ref.id);
@@ -1364,7 +1611,9 @@ const IKON = {
   yukle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M5 19.5h14"/></svg>',
   indir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>',
   bilgi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".7" fill="currentColor"/></svg>',
-  onay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-4.9"/></svg>'
+  onay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-4.9"/></svg>',
+  kapat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  sutun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="5" height="14" rx="1.5"/><rect x="9.5" y="5" width="5" height="14" rx="1.5"/><rect x="15.5" y="5" width="5" height="14" rx="1.5"/></svg>'
 };
 /* ikon öğesi (doğrudan çocuk olarak gereken yerler: .sv-sn-olgu > svg, .sv-sn-onay > svg) */
 const ikonEl = (ad) => { const s = document.createElement('template'); s.innerHTML = IKON[ad]; return s.content.firstElementChild; };
@@ -1415,6 +1664,75 @@ async function sonucTaramaAc(t, d) {
     for (let i = 0; i < d.parca; i++) { const s = await getDoc(doc(db, 'savunmaSonuc', t.id, 'tarama', 'x_' + i)); if (!s.exists()) throw new Error('Dosyanın bir parçası eksik.'); parcalar.push(s.data().veri); }
     base64Ac(parcalar.join(''), d.ad, false);
   } catch (e) { O.bildirim('İmzalı belge açılamadı: ' + hataMetni(e)); }
+}
+/* ---- 10.12.2026: taranan savunmanın otomatik okunması (ortak/savunma-okuma.js; belge yalnız bu tarayıcıda işlenir) */
+let OKUMA_MOD = null;
+const okumaModu = () => OKUMA_MOD || (OKUMA_MOD = import('./ortak/savunma-okuma.js?v=20261210b').catch((e) => { OKUMA_MOD = null; throw e; }));
+async function savunmaOku(t, D) {
+  const d = (t.kapanis || {}).dosya;
+  if (!d || (D.okuma && D.okuma.durum === 'okunuyor')) return;
+  D.okuma = { durum: 'okunuyor', ilerleme: 'Taranan belge indiriliyor…' };
+  okumaYenile();
+  let doldu = false;
+  try {
+    const parcalar = [];
+    for (let i = 0; i < d.parca; i++) { const s = await getDoc(doc(db, 'savunmalar', t.id, 'tarama', 'x_' + i)); if (!s.exists()) throw new Error('Dosyanın bir parçası eksik.'); parcalar.push(s.data().veri); }
+    const R = await okumaModu();
+    const sayfalar = await R.pdfMetinleri(R.base64Bayt(parcalar.join('')), { ilerleme: (m) => { if (D.okuma && D.okuma.durum === 'okunuyor') { D.okuma.ilerleme = m; okumaYenile(); } } });
+    const v = SN_VERI.get(t.id) || {};
+    let sablon = ((v.istem || {}).paragraflar || []).slice();
+    try { sablon = sablon.concat(S.tutanakSablonu(zenginSenkron(t)).paragraflar || []); } catch (e) { /* şablon yoksa yalnız istem */ }
+    const ay = S.savunmaMetniAyikla(sayfalar.map((x) => x.metin), { sablon, calisan: (t.calisan || {}).ad });
+    const ocr = sayfalar.filter((x) => x.kaynak === 'ocr');
+    const guven = ocr.length ? Math.round(ocr.reduce((a, x) => a + (x.guven || 0), 0) / ocr.length) : 100;
+    const kaynak = ocr.length ? 'ocr' : 'metin';
+    D.okuma = ay.metin ? { durum: 'tamam', metin: ay.metin, kaynak, guven, zayif: kaynak === 'ocr' && guven < 55 } : { durum: 'bos', kaynak, guven };
+    if (ay.metin && !D.okuma.zayif) doldu = onDoldur(D);
+  } catch (e) { D.okuma = { durum: 'hata', hata: String((e && e.message) || e).replace(/[<>]/g, '').slice(0, 160) }; }
+  /* yalnız ön doldurma olduysa ve kullanıcı bir alana yazmıyorsa sayfa yeniden çizilir; değilse yalnız okuma kutusu güncellenir */
+  const a = document.activeElement;
+  if (!doldu || (a && a.closest && a.closest('.sv-sn') && /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName))) okumaYenile();
+  else if (location.hash === '#/t/' + t.id) ciz();
+}
+/* okunan metinden ön doldurma: yalnız boş alanlar (İK'nın yazdığına dokunulmaz) */
+function onDoldur(D) {
+  const tk = D.taslak, o = D.okuma;
+  if (!tk || !o || o.doldu || !o.metin) return false;
+  if (!String(tk.beyan || '').trim()) tk.beyan = S.savunmaKisa(o.metin);
+  if (!tk.tutum) tk.tutum = S.tutumOner(o.metin) || '';
+  if (!tk.belgeElle && S.savunmaBelgeIpucu(o.metin)) tk.belgeSundu = true;
+  o.doldu = true; tk.degisti = true;
+  return true;
+}
+function okumaYenile() { const k = document.querySelector('.sv-sn-okuma'); if (k && k._ciz) k._ciz(); }
+function okumaIcerik(t, D, kutu, tk, beyanYaz) {
+  const o = D.okuma || { durum: 'okunuyor' };
+  kutu.textContent = '';
+  kutu.className = 'sv-sn-okuma ' + o.durum;
+  const kaynakAd = o.kaynak === 'elle' ? 'İK düzeltti' : o.kaynak === 'ocr' ? 'Görüntüden otomatik okundu' + (o.duzeltildi ? ' · düzeltildi' : '') : 'Belgedeki yazıdan okundu' + (o.duzeltildi ? ' · düzeltildi' : '');
+  kutu.append(el('div', { class: 'sv-sn-okuma-bas' }, el('b', { text: 'Çalışanın yazılı savunması' }), o.durum === 'tamam' ? el('span', { class: 'sv-kaynak' + (o.kaynak === 'ocr' ? ' uy' : ''), text: kaynakAd }) : null));
+  if (o.durum === 'okunuyor') {
+    kutu.append(el('div', { class: 'sv-sn-okuma-durum' }, el('span', { class: 'sv-sn-donen', 'aria-hidden': 'true' }), el('span', { text: o.ilerleme || 'Taranan belge okunuyor…' })),
+      el('div', { class: 'ipucu', text: 'Müdürün yüklediği taranmış belge okunuyor. Belge yalnız bu bilgisayarda işlenir; hiçbir dış servise gönderilmez.' }));
+    return;
+  }
+  const tekrar = el('button', { type: 'button', class: 'btn btn-hayalet sv-sn-kucuk', text: 'Yeniden oku', on: { click: () => { D.okuma = null; savunmaOku(t, D); } } });
+  if (o.durum === 'tamam') {
+    const ta = el('textarea', { id: 'snSavMetin' + t.id.slice(0, 8), class: 'sv-sn-okuma-metin', maxlength: '6000', 'aria-label': 'Çalışanın yazılı savunması (taranan belgeden okunan metin)' });
+    ta.value = o.metin || '';
+    ta.addEventListener('input', () => { o.metin = ta.value; o.duzeltildi = true; tk.degisti = true; });
+    const kisa = el('button', { type: 'button', class: 'btn sv-sn-kucuk', text: 'Kısa beyanı bu metinden oluştur', on: { click: () => beyanYaz(S.savunmaKisa(ta.value)) } });
+    const not = o.kaynak === 'ocr'
+      ? (o.zayif ? 'Okuma güveni düşük (%' + o.guven + '): metin el yazısından okunmuş olabilir. Belgeyle karşılaştırıp düzeltin; kısa beyan otomatik doldurulmadı.'
+        : 'Metin taranan görüntüden okundu (güven %' + o.guven + '). El yazısında okuma hatası olabilir; belgeyle karşılaştırıp gerekirse düzeltin.')
+      : 'Metin belgedeki yazıdan okundu. Kısa beyan, tutum ve belge sorusu bu metinden ön dolduruldu; kontrol edin.';
+    kutu.append(ta, el('div', { class: 'ipucu', text: not }), el('div', { class: 'sv-sn-okuma-dugmeler' }, kisa, tekrar));
+  } else {
+    kutu.append(el('div', { class: 'sv-bilgi uyari', style: { margin: '0' }, text: o.durum === 'hata'
+      ? 'Taranan belge okunamadı (' + o.hata + '). Belgeyi açıp çalışanın beyanını aşağıdaki alana kısaca yazın.'
+      : 'Savunma metni otomatik okunamadı (el yazısı ya da tarama kalitesi). Belgeyi açıp çalışanın beyanını aşağıdaki alana kısaca yazın.' }),
+      el('div', { class: 'sv-sn-okuma-dugmeler' }, tekrar));
+  }
 }
 const boyutYaz = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
 
@@ -1518,14 +1836,24 @@ function snCiz(kap, t, v) {
   /* ================= ADIM 1: çalışanın savunması */
   const ek = t.id.slice(0, 8);
   if (duzenle) {
-    const p1 = panel(1, 'Çalışanın savunması', altMetin('Savunmayı okuyun; çalışanın tutumunu ve kısa özetini girin.'), etkin === 1 ? 'etkin' : 'tamam',
+    const taranmis = !!(t.kapanis && t.kapanis.dosya) && !imtinaK;
+    const p1 = panel(1, 'Çalışanın savunması', altMetin(taranmis ? 'Taranan savunma otomatik okunur; tutumu ve kısa beyanı kontrol edin.' : 'Savunmayı okuyun; çalışanın tutumunu ve kısa beyanını girin.'), etkin === 1 ? 'etkin' : 'tamam',
       t.kapanis && t.kapanis.dosya ? el('button', { type: 'button', class: 'btn sv-sn-kucuk', html: IKON.dosya + 'Taranmış savunmayı aç', on: { click: () => taramaAc(t) } }) : null);
     const g = el('div', { class: 'sv-sn-panel-govde' });
     const kartlar = el('div', { class: 'sv-sn-tutumlar' + (imtinaK ? ' tek' : '') });
     let belgeSatir = null, beyanAlan = null;
     const oneri = el('div', { class: 'ipucu' });
-    const beyan = el('textarea', { id: 'snBeyan' + ek, maxlength: String(S.SINIR.beyan), placeholder: 'Ör. O gün servis kabulde yoğunluk olduğunu, iş emrini sonradan tamamlamayı düşündüğünü belirtiyor; yoğunluğu gösteren belge sunmadı.' });
-    const oneriYaz = () => { const o = S.tutumOner(beyan.value); oneri.textContent = o && !tk.tutum ? 'Özete göre olası tutum: ' + S.tutumAdi(o) + ' (yukarıdaki kartlardan seçin).' : ''; oneri.hidden = !oneri.textContent; };
+    const beyan = el('textarea', { id: 'snBeyan' + ek, maxlength: String(S.SINIR.beyan), placeholder: 'Ör. O gün servis kabulde yoğunluk vardı, iş emrini akşam tamamlayacaktım' });
+    const oneriYaz = () => { const o = S.tutumOner(beyan.value + ' ' + ((D.okuma && D.okuma.metin) || '')); oneri.textContent = o && !tk.tutum ? 'Savunmaya göre olası tutum: ' + S.tutumAdi(o) + ' (yukarıdaki kartlardan seçin).' : ''; oneri.hidden = !oneri.textContent; };
+    /* 10.12.2026: müdürün yüklediği taranmış savunma otomatik okunur (yalnız bu tarayıcıda); kısa beyan, tutum ve belge ön doldurulur */
+    if (taranmis) {
+      if (!D.okuma && s && s.savunmaMetni) D.okuma = { durum: 'tamam', metin: s.savunmaMetni, kaynak: s.okuma || 'metin', guven: 100, doldu: true };
+      const okKutu = el('div', { class: 'sv-sn-okuma', 'aria-live': 'polite' });
+      okKutu._ciz = () => okumaIcerik(t, D, okKutu, tk, (metin) => { beyan.value = metin; beyan.dispatchEvent(new Event('input')); });
+      okKutu._ciz();
+      g.append(okKutu);
+      if (!D.okuma) setTimeout(() => savunmaOku(t, D), 0);
+    }
     if (imtinaK) kartlar.append(el('label', { class: 'sv-sn-tutum kilitli' }, el('input', { type: 'radio', name: 'snTutum' + ek, value: 'imtina', checked: true, disabled: true }),
       el('b', { html: IKON.kilit + O.esc(S.tutumAdi('imtina')) }), el('small', { text: 'Talep imtina tutanağıyla kapandı; seçim otomatik yapıldı ve değiştirilemez.' })));
     else S.SAVUNMA_TUTUMLARI.filter((x) => x.v !== 'imtina').forEach((x) => {
@@ -1537,22 +1865,23 @@ function snCiz(kap, t, v) {
     if (!imtinaK) {
       const bolumlu = el('div', { class: 'bolumlu', role: 'group', 'aria-label': 'Savunmasında belge sundu mu?' });
       [['Evet', true], ['Hayır', false]].forEach(([ad, val]) => bolumlu.append(el('button', { type: 'button', 'aria-pressed': String(tk.belgeSundu === val), text: ad,
-        on: { click: (e) => { tk.belgeSundu = val; bolumlu.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); degisim(); } } })));
+        on: { click: (e) => { tk.belgeSundu = val; tk.belgeElle = true; bolumlu.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); degisim(); } } })));
       belgeSatir = el('div', { class: 'sv-sn-satir', hidden: BELGE_SORULUR.indexOf(tk.tutum) < 0 }, el('span', { class: 'sv-sn-alt-bas', style: { margin: '0' }, text: 'Savunmasında belge sundu mu?' }), bolumlu);
       beyan.value = tk.beyan || '';
       const sayac = el('div', { class: 'sv-sayac' });
       const sayacYaz = () => { sayac.textContent = beyan.value.length + ' / ' + S.SINIR.beyan; };
       beyan.addEventListener('input', () => { tk.beyan = beyan.value; sayacYaz(); oneriYaz(); degisim(); });
       beyanAlan = el('div', { class: 'sv-alan', hidden: BELGE_SORULUR.indexOf(tk.tutum) < 0 && !!tk.tutum },
-        el('label', { for: 'snBeyan' + ek, html: 'Savunmanın kısa özeti <span class="sv-istege">(İK notu)</span>' }), beyan,
-        el('div', { class: 'ipucu', text: 'Çalışanın ne dediğini iki üç cümleyle, yorum katmadan yazın. Uyarı bildirimine aynen kopyalanmaz; tanınan mazeretler (sağlık, ulaşım, yoğunluk, tahrik …) hukuki dille yazılır.' }), oneri, sayac);
+        el('label', { for: 'snBeyan' + ek, html: 'Çalışanın kısa beyanı' }), beyan,
+        el('div', { class: 'ipucu', text: (taranmis ? 'Taranan savunmadan otomatik kısaltılır; gerekirse düzeltin. ' : 'Çalışanın kendi ifadesiyle bir iki cümle yazın. ') + 'Uyarı bildiriminde tırnak içinde “… şeklinde beyanda bulunmuştunuz” olarak yer alır; tanınan mazeretler (sağlık, ulaşım, yoğunluk, tahrik …) ayrıca hukuki dille değerlendirilir.' }), oneri, sayac);
       sayacYaz(); oneriYaz();
       g.append(belgeSatir, beyanAlan);
     }
     p1.append(g);
   } else {
     const p1 = panel(1, 'Çalışanın savunması', ozetMetin(el('b', { text: S.tutumAdi(s.tutum) }), BELGE_SORULUR.indexOf(s.tutum) >= 0 ? (s.belgeSundu ? 'belge sundu' : 'belge sunmadı') : ''), 'tamam', duzenleBtn());
-    if (s.beyan) p1.append(el('div', { class: 'sv-sn-panel-govde' }, el('div', { class: 'sv-metin', style: { fontSize: '13px', color: 'var(--metin-2)' }, text: s.beyan })));
+    if (s.beyan || s.savunmaMetni) p1.append(el('div', { class: 'sv-sn-panel-govde' }, s.beyan ? el('div', { class: 'sv-metin', style: { fontSize: '13px', color: 'var(--metin-2)' }, text: '“' + s.beyan + '”' }) : null,
+      s.savunmaMetni ? el('details', { class: 'sv-sn-savmetin' }, el('summary', { text: 'Taranan savunmadan okunan tam metin' }), el('div', { text: s.savunmaMetni })) : null));
   }
 
   /* ================= ADIM 2: karar */
@@ -1645,7 +1974,7 @@ function snCiz(kap, t, v) {
 /* Uyarı taslağı durumu: önbellek (UYARI_TASLAK) → kayıtlı taslak (ik/uyari) → şablon. Kaydedilmemiş şablon, savunma / karar değişince
    kendiliğinden yenilenir; kayıtlı, düzenlenmiş ya da Hukukçu metni ise yalnız uyarı gösterilir ("Şablona uygula"). */
 function uyariSecenekleri(s, v, ONC, tur, secenek) {
-  return { tur, beyan: s.beyan || '', tutum: s.tutum || '', belgeSundu: !!s.belgeSundu, secenek: secenek || s.secenek || 'B', karar: s.karar, onceki: ONC, istem: v.istem };
+  return { tur, beyan: s.beyan || '', tutum: s.tutum || '', belgeSundu: !!s.belgeSundu, secenek: secenek || s.secenek || 'B', karar: s.karar, onceki: ONC, istem: v.istem, alinti: s.beyan || '', savunmaMetni: s.savunmaMetni || '' };
 }
 function uyariDurumu(t, T, s, v, ONC) {
   let st = UYARI_TASLAK.get(t.id);
@@ -1667,7 +1996,7 @@ function uyariDurumu(t, T, s, v, ONC) {
 
 function uyariAdimi(panel, acKapa, t, T, s, v, st, ONC, D, tamam) {
   const ac = !tamam || !!D.ac[3];
-  const sav = S.savunmaDegerlendirme(T, { tutum: s.tutum, beyan: s.beyan, belgeSundu: s.belgeSundu });
+  const sav = S.savunmaDegerlendirme(T, { tutum: s.tutum, beyan: s.beyan, belgeSundu: s.belgeSundu, alinti: s.beyan, savunmaMetni: s.savunmaMetni || '' });
   const p3 = panel(3, 'Uyarı bildirimi', ac ? altMetin('Hukuk biriminin formu. PDF’e “Tebliğ Alan” bloğu ve tebliğ tutanağı (m.109) otomatik eklenir.') : ozetMetin(el('b', { text: S.uyariTurAdi(st.tur) }), st.secenek + ' dil seçeneği', st.zaman ? 'taslak ' + zamanMetni(st.zaman) : ''),
     tamam ? (ac ? 'tamam' : 'kapali') : 'etkin', tamam ? acKapa(3, ac) : null);
   if (!ac) return;
@@ -1689,7 +2018,14 @@ function uyariAdimi(panel, acKapa, t, T, s, v, st, ONC, D, tamam) {
       sec ? el('button', { type: 'button', class: 'btn sv-sn-kucuk', disabled: true, html: IKON.tik + 'Belgede kullanılıyor' })
         : el('button', { type: 'button', class: 'btn sv-sn-kucuk', text: 'Bu seçeneği kullan', on: { click: () => secenekUygula(x.v) } })));
   });
-  g.append(el('div', null, el('div', { class: 'sv-sn-alt-bas', text: 'Savunmanın değerlendirmesi — dil seçenekleri' }), diller));
+  /* 10.12.2026: aynı seçim sahnesi — üç dil seçeneği tam metinleriyle yan yana (kartlarda metin 4 satırla kırpılı) */
+  const dilSahne = el('button', { type: 'button', class: 'btn btn-hayalet sv-sn-kucuk sv-yorum-ac', 'aria-haspopup': 'dialog', html: IKON.sutun + 'Yan yana incele',
+    on: { click: (e) => secimSahnesi({ kaynak: e.currentTarget, etiket: 'Uyarı bildirimi · ' + (t.no || ''), baslik: 'Savunmanın değerlendirmesi hangi dille yazılsın?',
+      aciklama: 'Çalışanın savunması uyarı bildiriminde bu paragrafla değerlendirilir. Seçtiğiniz metin belgedeki savunma paragrafının yerine geçer; sonra düzenleyebilirsiniz.',
+      secenekler: sav.secenekler.map((x) => Object.assign({ v: x.v, paragraflar: [x.paragraf], oneri: x.v === 'B', belgede: x.v === st.secenek }, secenekAdAyir(x.ad))),
+      sec: (v) => { secenekUygula(v); const p = (sav.secenekler.find((x) => x.v === v) || {}).paragraf; setTimeout(() => paragrafVurgula(document.querySelector('.sv-sn'), [p]), 30); },
+      odak: () => document.querySelector('.sv-sn .sv-sn-dil-bas-sahne .sv-yorum-ac') }) } });
+  g.append(el('div', null, el('div', { class: 'sv-sn-dil-bas-sahne' }, el('div', { class: 'sv-sn-alt-bas', style: { margin: '0' }, text: 'Savunmanın değerlendirmesi — dil seçenekleri' }), dilSahne), diller));
   if (st.eski) g.append(el('div', { class: 'sv-uyari-not', style: { margin: '0' }, text: 'Kayıtlı metin güncel savunma / karar / uyarı türüyle uyuşmuyor (ör. karar ya da savunma özeti sonradan değişti). Güncellemek için “Şablona uygula”ya basın; düzeltmeleriniz yerine yeni şablon yazılır.' }));
   /* belge: masa + kâğıt */
   const kaynak = el('span', { class: 'sv-kaynak' });
@@ -1826,7 +2162,7 @@ function yanSutun(t, T, s, Y, ONC, tk, st, duzenle) {
   const yenile = () => {
     const k = duzenle ? tk.karar : s && s.karar;
     dipnot.textContent = !k ? 'Ön değerlendirmedir; karar İK’nındır.' : k === Y.kod ? 'Seçilen karar öneriyle aynı.' : KARAR_AGIRLIK[k] > KARAR_AGIRLIK[Y.kod] ? 'Seçilen karar öneriden ağır: gerekçesi notta yazılı olmalı.' : 'Seçilen karar öneriden hafif.';
-    const sav = tk.tutum ? S.savunmaDegerlendirme(T, { tutum: tk.tutum, beyan: tk.beyan, belgeSundu: tk.belgeSundu }) : { uyarilar: [] };
+    const sav = tk.tutum ? S.savunmaDegerlendirme(T, { tutum: tk.tutum, beyan: tk.beyan, belgeSundu: tk.belgeSundu, alinti: tk.beyan, savunmaMetni: ((SN_DURUM.get(t.id) || {}).okuma || {}).metin || '' }) : { uyarilar: [] };
     dikkat.textContent = ''; dikkat.hidden = !sav.uyarilar.length;
     if (sav.uyarilar.length) dikkat.append(el('div', { class: 'sv-sn-olgu uy' }, ikonEl('bilgi'), el('div', null, el('b', { text: 'Savunmaya ilişkin dikkat' }), el('ul', { class: 'sv-sn-uyari-liste' }, ...sav.uyarilar.map((x) => el('li', { text: x }))))));
   };
@@ -1850,7 +2186,7 @@ async function kararKaydet(t, s, tk, btn) {
   const not = String(tk.degerlendirme || '').replace(/[<>]/g, '').trim().slice(0, 3000);
   const eksik = [];
   if (!tutum) eksik.push('Çalışanın tutumunu seçin (1. adım).');
-  if (['kismi', 'inkar'].indexOf(tutum) >= 0 && beyan.length < 10) eksik.push('Savunmanın kısa özetini yazın (en az 10 karakter): uyarı metnindeki savunma değerlendirmesi buna dayanır.');
+  if (['kismi', 'inkar'].indexOf(tutum) >= 0 && beyan.length < 10) eksik.push('Çalışanın kısa beyanını yazın (en az 10 karakter): uyarı metninde tırnak içinde yer alır ve savunma değerlendirmesi buna dayanır.');
   if (!tk.karar) eksik.push('Kararı seçin (2. adım).');
   if (NOT_ZORUNLU.indexOf(tk.karar) >= 0 && not.length < 10) eksik.push('Bu kararda İK değerlendirme notu zorunlu (en az 10 karakter): ' + (tk.karar === 'sozlu' ? 'sözlü uyarının tarihi ve içeriği.' : tk.karar === 'fesih' ? 'feshin gerekçesi ve fesih türü.' : 'işlem yapılmama gerekçesi.'));
   if (eksik.length) { modal({ baslik: 'Karar kaydedilemedi', govde: el('ul', { class: 'sv-not-liste' }, ...eksik.map((x) => el('li', { text: x }))), dugmeler: [{ metin: 'Tamam', sinif: 'btn-lacivert' }] }); return; }
@@ -1858,11 +2194,13 @@ async function kararKaydet(t, s, tk, btn) {
     if (MESGUL) return; MESGUL = true; btn.disabled = true; btn.textContent = 'Kaydediliyor…';
     const veri = { karar: tk.karar, tutum, belgeSundu: beyanVar ? !!tk.belgeSundu : false, beyan, degerlendirme: not,
       secenek: s && s.secenek ? s.secenek : 'B', asama: s && s.asama === 'tamam' && s.karar === tk.karar ? 'tamam' : 'karar', guncelleme: serverTimestamp(), guncelleyen: HAM_AD };
+    const okn = (SN_DURUM.get(t.id) || {}).okuma;   /* 10.12.2026: taranan savunmadan okunan tam metin (İK düzeltmesi dahil) */
+    if (okn && okn.durum === 'tamam' && String(okn.metin || '').trim()) { veri.savunmaMetni = String(okn.metin).replace(/[<>]/g, '').trim().slice(0, 6000); veri.okuma = okn.duzeltildi ? 'elle' : okn.kaynak === 'ocr' ? 'ocr' : 'metin'; }
     const g = gecmisOge('Karar: ' + S.kararAdi(tk.karar) + ' (savunma: ' + S.tutumAdi(tutum) + ')');
     try {
       if (!s) await setDoc(doc(db, 'savunmaSonuc', t.id), Object.assign(veri, { olusturan: HAM_AD, olusturma: serverTimestamp(), gecmis: [g] }));
       else await updateDoc(doc(db, 'savunmaSonuc', t.id), Object.assign(veri, { gecmis: arrayUnion(g) }));
-      MESGUL = false; SN_DURUM.delete(t.id);
+      MESGUL = false; SN_DURUM.delete(t.id); if (okn) snd(t.id).okuma = Object.assign({}, okn, { doldu: true });
       O.bildirim('Karar kaydedildi' + (S.kararBelgeli(tk.karar) ? '; uyarı bildirimi hazır.' : '.'));
       ciz();
     } catch (e) { MESGUL = false; btn.disabled = false; btn.textContent = 'Kararı kaydet'; hataPenceresi('Karar kaydedilemedi', 'Sonuçlandırma › kararı kaydet · ' + t.no, e); }
@@ -2012,8 +2350,8 @@ function revizeIste(t, set, kontrol) {
   const kutular = onListe.map(() => el('input', { type: 'checkbox', checked: true }));
   const ekMetin = el('textarea', { class: 'sv-paragraf', maxlength: '1500', placeholder: 'Ek eksik bilgi (her satır bir madde; ör. “Olayın 2. şahsının unvanı bilgisi eksiktir.”)' });
   const gorus = el('textarea', { class: 'sv-paragraf', maxlength: '4000', style: { minHeight: '180px' } }); gorus.value = S.ikGorusMetni(not, set.hukukcu, set.talep || t);
-  const mEp = el('input', { class: 'girdi', type: 'email', value: eslemeEposta((t.mudur || {}).ad), placeholder: 'mudur@inciroglu.com.tr' });
-  const dEp = el('input', { class: 'girdi', type: 'email', value: eslemeEposta((t.calisan || {}).direktor), placeholder: 'direktor@inciroglu.com.tr' });
+  const mEp = el('input', { class: 'girdi', type: 'email', value: epostaOner(t, 'mudur'), placeholder: 'ad.soyad@inciroglu.com.tr' });
+  const dEp = el('input', { class: 'girdi', type: 'email', value: epostaOner(t, 'direktor'), placeholder: 'ad.soyad@inciroglu.com.tr' });
   modal({ baslik: 'Müdürden eksik bilgi iste · ' + t.no, govde: el('div', null,
     el('div', { text: 'Seçili maddeler müdüre “… bilgisi eksiktir” olarak e-postayla gider ve portalda talebin üstünde görünür. Müdür formu düzeltip yeniden gönderir.' }),
     onListe.length ? el('div', { class: 'sv-not-bolum' }, ...onListe.map((m, i) => el('label', { class: 'sv-onay-kutu', style: { margin: '5px 0' } }, kutular[i], el('span', { text: m }))))
@@ -2041,6 +2379,14 @@ function revizeIste(t, set, kontrol) {
     } }] });
 }
 function eslemeEposta(ad) { const e = ESLEME && ESLEME.eposta ? ESLEME.eposta[S.adAnahtari(ad)] : ''; return S.epostaGecerli(e) ? String(e).toLowerCase() : ''; }
+/* 10.12.2026: e-posta ön değeri — talebi açan elle düzelttiyse o; değilse İK eşleme listesi; o da yoksa talepteki ya da ad.soyad tahmini */
+function epostaOner(t, kim) {
+  const ad = kim === 'mudur' ? (t.mudur || {}).ad : (t.calisan || {}).direktor;
+  const kayitli = kim === 'mudur' ? t.mudurEposta : t.direktorEposta;
+  const tahmin = S.epostaTahmin(ad), k = S.epostaGecerli(kayitli) ? String(kayitli).trim().toLowerCase() : '';
+  if (k && k !== tahmin) return k;
+  return eslemeEposta(ad) || k || tahmin;
+}
 function taslakPaneli(sag, t, sol) {
   const k = el('section', { class: 'sv-kart' }, el('h3', { text: 'Hukukçu taslakları' }), el('div', { class: 'sv-kart-alt', text: 'Yalnız İK ekibi görür (direktör ve müdür göremez). Metni düzeltip onaylayın; onayda savunma talebi (tebliğ tutanağıyla) ve olay tespit tutanağı PDF olarak müdüre e-postayla gider. Onaydan sonra bu sütunda imzalı belgeyi yükleme / imtina ve “Talebi tamamla” bölümü açılır.' }));
   const govde = el('div', { text: 'Taslaklar yükleniyor…' });
@@ -2085,24 +2431,38 @@ function taslakPaneli(sag, t, sol) {
     /* HUKUKİ YORUM SEÇENEKLERİ (27.11.2026 kullanıcı kararı): müdürün açıklaması savunma talebine aynen yazılmaz; ortak/savunma.js olayYorumu
        açıklamayı İş Kanunu ve Yargıtay uygulaması çerçevesinde yorumlar. B (fesih yönelimli) varsayılan; İK A / B / C arasından seçer,
        belgedeki olay paragrafı seçilenle değişir. Hukukçu / İK metninde şablon paragrafı yoksa 2. paragrafın yerine yazılır (onayla). */
+    /* 10.12.2026 (kullanıcı isteği): seçenekler sağ sütunda alt alta değil, "Seçenekleri yan yana incele" ile tam ekran SEÇİM SAHNESİNDE
+       açılır; burada yalnız belgede kullanılan seçenek ve kısa önizlemesi durur. Seçince sahne kapanır, form kaldığı yerden sürer. */
     const yorumKutusu = () => {
       const tz = set.talep || t, y = S.olayYorumu(tz), p = set.istem.paragraflar;
-      const kutu = el('details', { class: 'sv-yorum', open: set.kaynak !== 'hukukcu' ? true : null },
-        el('summary', { text: 'Olay anlatımı · hukuki yorum seçenekleri (' + y.secenekler.length + ')' }),
-        el('div', { class: 'sv-alt', style: { marginTop: '6px' }, text: 'Müdürün açıklaması savunma talebine aynen yazılmaz: olay, ana fikri korunarak 4857 sayılı İş Kanunu ve yerleşik Yargıtay uygulaması çerçevesinde hukuki dille yorumlanır. Her seçenekte tespit edilen uygunsuz durum, doğurduğu sonuçlar (açıklamada geçen tutar, hukuki süreç, masraf, müşteri ilişkisi), riskleri ve işyeri düzenine etkisi ile mevzuat ve İş Kanunu kapsamındaki sonuçları yer alır. Seçtiğiniz seçenek belgedeki olay paragraflarının yerine geçer; sonra metni düzenleyebilirsiniz. Müdürün anlatımı olgu olarak olay tespit tutanağında kalır.' }));
-      if (!y.tanindi) kutu.append(el('div', { class: 'sv-uyari-not', text: 'Açıklamada belirgin bir eylem tanınamadı: tespit edilen uygunsuz durum belgede somut yazılmadıkça onaylanamaz (olay paragrafındaki teyit işareti). Olay paragrafını düzenleyin ya da “Müdürden eksik bilgi iste” ile somut anlatım isteyin.' }));
-      y.secenekler.forEach((s) => {
-        const kul = s.paragraflar.every((x) => p.indexOf(x) >= 0);
-        kutu.append(el('div', { class: 'sv-yorum-sec' + (kul ? ' secili' : '') },
-          el('div', { class: 'sv-yorum-ad', text: s.v + ' · ' + s.ad + (kul ? ' · belgede' : '') }),
-          ...s.paragraflar.map((x) => el('div', { class: 'sv-yorum-metin', text: x })),
-          el('button', { class: 'btn btn-hayalet', type: 'button', text: kul ? 'Belgede kullanılıyor' : 'Bu seçeneği kullan', disabled: kul ? true : null, 'data-yorum': s.v, on: { click: () => {
-            const uygula = (yerine) => { set.istem.paragraflar = S.yorumUygula(set.istem.paragraflar, tz, s.v, yerine); set.yorum = s.v; set.degisti = true; belgeCiz(); O.bildirim(s.v + ' seçeneği savunma talebine yazıldı; metni kontrol edip kaydedin.'); };
-            if (S.yorumBul(set.istem.paragraflar, tz) >= 0) { uygula(false); return; }
-            modal({ baslik: 'Olay paragrafı değiştirilsin mi?', govde: el('div', { text: 'Belgede şablonun olay paragrafı bulunamadı (metin Hukukçu ya da İK tarafından yazılmış). Seçenek belgenin 2. paragrafının yerine yazılacak; diğer paragraflar aynen kalır.' }),
-              dugmeler: [{ metin: 'Vazgeç', sinif: 'btn-hayalet' }, { metin: '2. paragrafın yerine yaz', sinif: 'btn-lacivert', tikla: (kp) => { kp(); uygula(true); } }] });
-          } } })));
-      });
+      const kul = y.secenekler.find((s) => s.paragraflar.every((x) => p.indexOf(x) >= 0)) || null;
+      const uygula = (v, yerine) => {
+        set.istem.paragraflar = S.yorumUygula(set.istem.paragraflar, tz, v, yerine); set.yorum = v; set.degisti = true; belgeCiz();
+        const yeni = (S.olayYorumu(tz).secenekler.find((s) => s.v === v) || {}).paragraflar || [];
+        paragrafVurgula(alan, yeni);
+        O.bildirim(v + ' seçeneği savunma talebine yazıldı; vurgulanan paragrafı kontrol edip kaydedin.');
+      };
+      const secildi = (v) => {
+        if (S.yorumBul(set.istem.paragraflar, tz) >= 0) { uygula(v, false); return; }
+        modal({ baslik: 'Olay paragrafı değiştirilsin mi?', govde: el('div', { text: 'Belgede şablonun olay paragrafı bulunamadı (metin Hukukçu ya da İK tarafından yazılmış). Seçenek belgenin 2. paragrafının yerine yazılacak; diğer paragraflar aynen kalır.' }),
+          dugmeler: [{ metin: 'Vazgeç', sinif: 'btn-hayalet' }, { metin: '2. paragrafın yerine yaz', sinif: 'btn-lacivert', tikla: (kp) => { kp(); uygula(v, true); } }] });
+      };
+      const acBtn = el('button', { class: 'btn btn-lacivert sv-yorum-ac', type: 'button', 'aria-haspopup': 'dialog', html: IKON.sutun + 'Seçenekleri yan yana incele',
+        on: { click: (e) => secimSahnesi({ kaynak: e.currentTarget, etiket: 'Savunma talebi · ' + (t.no || ''), baslik: 'Olay anlatımı hangisi olsun?',
+          aciklama: 'Müdürün açıklaması savunma talebine aynen yazılmaz; olay, ana fikri korunarak 4857 sayılı İş Kanunu ve yerleşik Yargıtay uygulaması çerçevesinde hukuki dille yorumlanır. Seçtiğiniz metin belgedeki olay paragraflarının yerine geçer, sonra düzenleyebilirsiniz. Müdürün anlatımı olgu olarak olay tespit tutanağında kalır.',
+          uyari: y.tanindi ? '' : 'Açıklamada belirgin bir eylem tanınamadı: seçtiğiniz metindeki teyit işaretini somut bilgiyle doldurun ya da müdürden eksik bilgi isteyin.',
+          secenekler: y.secenekler.map((s) => Object.assign({ v: s.v, paragraflar: s.paragraflar, oneri: s.v === 'B', belgede: s === kul }, secenekAdAyir(s.ad))),
+          sec: secildi, odak: () => alan.querySelector('.sv-yorum-ac') }) } });
+      const ad = kul ? secenekAdAyir(kul.ad) : null;
+      const kutu = el('div', { class: 'sv-yorum', role: 'group', 'aria-label': 'Olay anlatımı · hukuki yorum' },
+        el('div', { class: 'sv-yorum-ust' }, el('span', { class: 'sv-yorum-etiket', text: 'Olay anlatımı · hukuki yorum' }),
+          el('span', { class: 'sv-yorum-harfler', 'aria-label': y.secenekler.length + ' seçenek' }, ...y.secenekler.map((s) => el('span', { class: 'sv-yorum-mini' + (s === kul ? ' secili' : ''), title: s.ad, text: s.v })))),
+        el('div', { class: 'sv-yorum-durum' }, el('span', { class: 'sv-yorum-harf' + (kul ? '' : ' bos'), 'aria-hidden': 'true', text: kul ? kul.v : '—' }),
+          el('div', { style: { minWidth: '0' } }, el('div', { class: 'sv-yorum-ad', text: kul ? ad.ad : 'Belgede özel metin' }),
+            el('div', { class: 'sv-yorum-alt', text: kul ? 'Belgede kullanılıyor' + (ad.altAd ? ' · ' + ad.altAd : '') : 'Olay paragrafı Hukukçu ya da İK tarafından yazılmış; seçeneklerden biriyle değiştirebilirsiniz.' }))),
+        kul ? el('p', { class: 'sv-yorum-onizleme', text: kul.paragraflar[0] || '' }) : null,
+        y.tanindi ? null : el('div', { class: 'sv-uyari-not', text: 'Açıklamada belirgin bir eylem tanınamadı: tespit edilen uygunsuz durum belgede somut yazılmadıkça onaylanamaz (olay paragrafındaki teyit işareti). Olay paragrafını düzenleyin ya da “Müdürden eksik bilgi iste” ile somut anlatım isteyin.' }),
+        acBtn);
       return kutu;
     };
     [['istem', 'Savunma talebi'], ['tutanak', 'Olay tespit tutanağı'], ['imtina', 'İmtina tutanağı']].forEach(([v, ad]) => sekme.append(el('button', { type: 'button', role: 'tab', 'data-v': v, text: ad, on: { click: () => { secili = v; belgeCiz(); } } })));
@@ -2120,8 +2480,8 @@ function taslakPaneli(sag, t, sol) {
     govde.append(el('div', { class: 'sv-belge-ust' }, kaynak, el('label', { class: 'sv-alt' }, 'Savunma süresi ', sure)), sekme, alan);
     belgeCiz();
     govde.append(el('div', { class: 'sv-uyari-not', text: 'Hatırlatma (hukuki görüş değildir): davranış veya verim nedeniyle fesihten önce savunma alınması zorunludur (4857 s. İş K. m.19). Haklı nedenle fesihte hak, olayın öğrenilmesinden itibaren 6 iş günü içinde kullanılmalıdır (m.26). Ayrıntı, süre uyarısı ve kontrol listesi sol sütundaki “Yönetici ve İK Hukuki Değerlendirme Notu”ndadır. “PDF önizle” taslak filigranlı iner; tebliğ edilecek PDF onaydan sonra şerhsiz üretilir.' }));
-    const mEp = el('input', { class: 'girdi', type: 'email', value: eslemeEposta((t.mudur || {}).ad), placeholder: 'mudur@inciroglu.com.tr' });
-    const dEp = el('input', { class: 'girdi', type: 'email', value: eslemeEposta((t.calisan || {}).direktor), placeholder: 'direktor@inciroglu.com.tr' });
+    const mEp = el('input', { class: 'girdi', type: 'email', value: epostaOner(t, 'mudur'), placeholder: 'ad.soyad@inciroglu.com.tr' });
+    const dEp = el('input', { class: 'girdi', type: 'email', value: epostaOner(t, 'direktor'), placeholder: 'ad.soyad@inciroglu.com.tr' });
     govde.append(el('div', { class: 'sv-iki', style: { marginTop: '10px' } },
       el('div', { class: 'sv-alan' }, el('label', { text: 'Müdür e-postası (onay + PDF’ler)' }), mEp),
       el('div', { class: 'sv-alan' }, el('label', { text: 'Direktör e-postası (bilgi: onay, eksik bilgi, kapanış; ekler gitmez)' }), dEp)));
@@ -2376,7 +2736,7 @@ async function ayarSayfasi(kok) {
   adlar.direktorler.forEach((d) => { const k = S.adAnahtari(d); if (!kisiler.has(k)) kisiler.set(k, { ad: d, tur: 'Direktör' }); else kisiler.get(k).tur = 'Direktör / yönetici'; });
   const epGirdi = new Map();
   Array.from(kisiler.entries()).sort((a, b) => String(a[1].ad).localeCompare(String(b[1].ad), 'tr')).forEach(([k, v]) => {
-    const g = el('input', { class: 'girdi', type: 'email', value: ep[k] || '', placeholder: 'ad.soyad@inciroglu.com.tr' });
+    const g = el('input', { class: 'girdi', type: 'email', value: ep[k] || '', placeholder: S.epostaTahmin(v.ad) || 'ad.soyad@inciroglu.com.tr', 'data-tahmin': S.epostaTahmin(v.ad) });
     epGirdi.set(k, g);
     epKart.append(el('div', { class: 'sv-liste-satir' }, el('div', null, el('b', { text: kisiAd(v.ad) }), el('small', { text: v.tur })), g));
   });
@@ -2395,7 +2755,12 @@ async function ayarSayfasi(kok) {
     try { await eslemeKaydet(yeni, ek); Object.keys(ep).forEach((x) => delete ep[x]); Object.assign(ep, yeni); O.bildirim('Kaydedildi.'); } catch (e) { hataPenceresi('Kaydedilemedi', 'E-posta ve vekâletler (' + Object.keys(yeni).length + ' adres)', e); }
   } } });
   kaydet.disabled = KAYIT_KAPALI;
-  epKart.append(el('div', { class: 'sv-dugmeler' }, kaydet, doldur));
+  /* 10.12.2026: boş adresleri ad.soyad@inciroglu.com.tr kalıbıyla doldur (kaydetmeden önce kontrol edilir) */
+  const kalip = el('button', { class: 'btn', type: 'button', text: 'Boşları ad.soyad kalıbıyla doldur', on: { click: () => {
+    let n = 0; epGirdi.forEach((g) => { const x = g.getAttribute('data-tahmin'); if (!g.value.trim() && x) { g.value = x; n++; } });
+    O.bildirim(n + ' adres kalıpla dolduruldu. Kontrol edip kaydedin.');
+  } } });
+  epKart.append(el('div', { class: 'sv-dugmeler' }, kaydet, doldur, kalip));
   form.append(epKart);
 }
 async function eslemeKaydet(eposta, ekMudurluk) {
@@ -2407,7 +2772,7 @@ async function eslemeKaydet(eposta, ekMudurluk) {
 
 if (TALEP_HAZIR) ciz();
 setTimeout(() => { if (!TALEP_HAZIR) { acilisGizle(); ciz(); } }, 8000);
-if (TEST_KANCA()) window.__SV = { S, TALEP, ciz, rota, IKEKIP: () => IKEKIP, KADRO: () => KADRO, TAM: () => TAM };
+if (TEST_KANCA()) window.__SV = { S, TALEP, ciz, rota, pdfYukle: () => pdfHazir(), okumaModu, IKEKIP: () => IKEKIP, KADRO: () => KADRO, TAM: () => TAM };
 function TEST_KANCA() { return !!window.__TEST; }
 </script>
 </body>

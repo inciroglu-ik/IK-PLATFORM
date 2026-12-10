@@ -1209,7 +1209,8 @@ service cloud.firestore {
     }
     function svRevizeGonder(y, o) {
       return gecerli() && o.mudur.hid == benimHid() && o.durum == 'revizyon' && y.durum == 'ik_onayinda'
-        && svDegisen(y, o, ['durum', 'olay', 'gecmis', 'guncelleme'])
+        && svDegisen(y, o, ['durum', 'olay', 'gecmis', 'guncelleme', 'mudurEposta', 'direktorEposta'])
+        && (!('mudurEposta' in y) || svEposta2(y.mudurEposta)) && (!('direktorEposta' in y) || svEposta2(y.direktorEposta))
         && ('olay' in y) && svOlay(y.olay) && svGecmis(y, o);
     }
     function svDosya(d) {
@@ -1266,7 +1267,8 @@ service cloud.firestore {
     }
     function svYeni(y) {
       return yonetim()
-        && y.keys().hasOnly(['no', 'durum', 'mudur', 'calisan', 'olay', 'gecmis', 'olusturma', 'guncelleme', 'sonBildirim'])
+        && y.keys().hasOnly(['no', 'durum', 'mudur', 'calisan', 'olay', 'gecmis', 'olusturma', 'guncelleme', 'sonBildirim', 'mudurEposta', 'direktorEposta'])
+        && (!('mudurEposta' in y) || svEposta2(y.mudurEposta)) && (!('direktorEposta' in y) || svEposta2(y.direktorEposta))   // 10.12.2026: talebi açan girer (ad.soyad tahmini)
         && y.keys().hasAll(['no', 'durum', 'mudur', 'calisan', 'olay', 'gecmis', 'olusturma', 'guncelleme', 'sonBildirim'])
         && y.durum == 'ik_onayinda' && metin(y.no, 20)
         && y.mudur is map && y.mudur.keys().hasOnly(['hid', 'ad', 'unvan']) && y.mudur.hid == benimHid() && y.mudur.ad == hesap().ad && metin(y.mudur.unvan, 80)
@@ -1340,7 +1342,7 @@ service cloud.firestore {
         && exists(svSonucTaramaYol(id, ['x_0', 'x_1', 'x_2', 'x_3', 'x_4', 'x_5', 'x_6', 'x_7', 'x_8', 'x_9'][d.parca - 1]));
     }
     function svSonucGecerli(id, y) {
-      return y.keys().hasOnly(['karar', 'tutum', 'belgeSundu', 'beyan', 'degerlendirme', 'secenek', 'asama', 'dosya', 'imtina', 'olusturan', 'olusturma', 'guncelleme', 'guncelleyen', 'gecmis'])
+      return y.keys().hasOnly(['karar', 'tutum', 'belgeSundu', 'beyan', 'degerlendirme', 'secenek', 'asama', 'dosya', 'imtina', 'savunmaMetni', 'okuma', 'olusturan', 'olusturma', 'guncelleme', 'guncelleyen', 'gecmis'])
         && y.keys().hasAll(['karar', 'tutum', 'belgeSundu', 'beyan', 'degerlendirme', 'secenek', 'asama', 'olusturan', 'olusturma', 'guncelleme', 'guncelleyen', 'gecmis'])
         && y.karar in ['', 'yazili', 'son_ihtar', 'sozlu', 'islem_yok', 'fesih']
         && y.tutum in ['', 'kabul', 'kismi', 'inkar', 'vermedi', 'imtina']
@@ -1349,6 +1351,7 @@ service cloud.firestore {
         && (y.asama == 'karar' || y.karar != '')
         && (!('dosya' in y) || (svDosya(y.dosya) && svSonucTaramaVar(id, y.dosya)))
         && (!('imtina' in y) || y.imtina is bool)
+        && (!('savunmaMetni' in y) || metin(y.savunmaMetni, 6000)) && (!('okuma' in y) || y.okuma in ['metin', 'ocr', 'elle'])   // 10.12.2026: taranan savunmadan okunan metin
         && y.guncelleme == request.time && y.guncelleyen == hesap().ad
         && get(yol('savunmalar', id)).data.durum == 'kapandi';
     }
