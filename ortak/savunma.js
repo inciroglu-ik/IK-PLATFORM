@@ -68,21 +68,25 @@ export const isArkadasiEksik = (t) => {
   if (['tek', 'karsilikli'].indexOf(o.karsilikli) < 0) e.push('Olayın tek taraflı mı yoksa karşılıklı mı gerçekleştiği');
   return e;
 };
-/* Uyarı bildirimi türleri (hukuk biriminin uyarı formları). Kural: guvenlik/firestore.rules svUyariTurleri ile birebir. */
+/* Uyarı bildirimi türleri (hukuk biriminin uyarı formları). Kural: guvenlik/firestore.rules svUyariTurleri ile birebir.
+   10.12.2026: iş arkadaşı olayı artık 25/II-d (sataşma) ile, müşteri olayı kendi dayanağıyla (TBK m.396 + m.18) eşleşir; önceden
+   müşteri olayı "doğruluk ve bağlılık" (25/II-e: "hırsızlık yapmak" alıntısı) türüne düşüyordu. */
 export const UYARI_TURLERI = [
   { v: 'israr', ad: 'Tekrar: hatırlatıldığı halde ısrar (25/II-h)' },
-  { v: 'devamsizlik', ad: 'Devamsızlık' },
+  { v: 'devamsizlik', ad: 'Devamsızlık (25/II-g)' },
   { v: 'gorev', ad: 'Görevini gereği gibi yerine getirmeme / talimata aykırılık' },
+  { v: 'satasma', ad: 'İş arkadaşına sataşma / uygunsuz davranış (25/II-d)' },
+  { v: 'musteri', ad: 'Müşteriye karşı uygunsuz davranış' },
   { v: 'kiyafet', ad: 'Kılık kıyafete aykırı davranış' },
-  { v: 'dogruluk', ad: 'Doğruluk ve bağlılığa uymayan davranış' },
+  { v: 'dogruluk', ad: 'Doğruluk ve bağlılığa uymayan davranış (25/II-e)' },
   { v: 'zarar', ad: 'Mala zarar verme' },
   { v: 'isg', ad: 'İş güvenliğini tehlikeye düşürme' },
   { v: 'genel', ad: 'Genel (işyeri kurallarına aykırılık)' }
 ];
 const KONU_UYARI = {
   'Devamsızlık (izinsiz işe gelmeme)': 'devamsizlik', 'İşe geç gelme / erken ayrılma': 'genel', 'Görev ve talimatlara aykırı davranış': 'gorev',
-  'Görevin ihmali veya özensiz yapılması': 'gorev', 'İş sağlığı ve güvenliği kurallarına aykırılık': 'isg', 'Müşteriye karşı uygunsuz davranış': 'dogruluk',
-  'İş arkadaşına karşı uygunsuz davranış': 'genel', 'Şirket varlığına zarar / kayıp': 'zarar', 'Kılık kıyafet kurallarına aykırılık': 'kiyafet',
+  'Görevin ihmali veya özensiz yapılması': 'gorev', 'İş sağlığı ve güvenliği kurallarına aykırılık': 'isg', 'Müşteriye karşı uygunsuz davranış': 'musteri',
+  'İş arkadaşına karşı uygunsuz davranış': 'satasma', 'Şirket varlığına zarar / kayıp': 'zarar', 'Kılık kıyafet kurallarına aykırılık': 'kiyafet',
   'İşyeri kurallarına aykırılık': 'genel', 'Diğer': 'genel'
 };
 /** Konuya göre önerilen uyarı türü (İK değiştirebilir) */
@@ -711,6 +715,10 @@ const UYARI_DAYANAK = {
   zarar: M25 + B_I + ' haline yer verilmiştir. İş görme borcunun yerine getirilmesinde gösterilmesi gereken özen borcuna (6098 sayılı Türk Borçlar Kanunu m.396) aykırı davranışlar Şirketimizin zarara uğramasına yol açmakta ve güven ilişkisini zedelemektedir. Zararın tazminine ilişkin yasal haklarımız saklıdır.',
   isg: '6331 sayılı İş Sağlığı ve Güvenliği Kanunu’nun 19. maddesinde “Çalışanlar, iş sağlığı ve güvenliği ile ilgili aldıkları eğitim ve işverenin bu konudaki talimatları doğrultusunda, kendilerinin ve hareketlerinden veya yaptıkları işten etkilenen diğer çalışanların sağlık ve güvenliklerini tehlikeye düşürmemekle yükümlüdür.” hükmü yer almaktadır. Ayrıca ' + M25 + B_I + ' haline yer verilmiştir.',
   genel: 'İş sözleşmeniz ve İşyeri Çalışma ve Disiplin Yönetmeliği uyarınca işyeri kurallarına ve yöneticilerinizin usule uygun talimatlarına uymakla yükümlüsünüz. ' + M25 + B_H + ' haline yer verilmiştir. Kurallara aykırı davranışlar işyerinin işleyişini aksatmakta ve işçi ile işveren arasında bulunması gereken güven ilişkisini zedelemektedir.',
+  /* 10.12.2026: iş arkadaşına yönelik davranış — 25/II-d (sataşma) ve iş barışı */
+  satasma: M25 + '(d) bendinde “İşçinin işverene veya onun ailesi üyelerinden birine yahut işverenin başka bir işçisine sataşması” haline yer verilmiştir. İş arkadaşlarınıza karşı saygılı davranmak ve işyerinde çalışma barışını korumak, iş sözleşmesinden doğan sadakat borcunun (6098 sayılı Türk Borçlar Kanunu m.396) bir gereğidir; bu yükümlülüğe aykırı davranışlar işyerindeki çalışma barışını bozmakta ve işçi ile işveren arasında bulunması gereken güven ilişkisini zedelemektedir.',
+  /* 10.12.2026: müşteriye yönelik davranış — özen borcu + m.18; tekrarında 25/II-h (önceden 25/II-e "doğruluk ve bağlılık" kullanılıyordu) */
+  musteri: 'Şirketimizden hizmet alan müşterilerimize karşı nezaket, özen ve saygı kuralları çerçevesinde davranma yükümlülüğü iş sözleşmeniz ve İşyeri Çalışma ve Disiplin Yönetmeliği ile düzenlenmiş olup bu yükümlülük, iş sözleşmesinden doğan özen ve sadakat borcunun (6098 sayılı Türk Borçlar Kanunu m.396) bir gereğidir. Müşteriye yönelik uygunsuz davranışlar, Şirketimizin müşterileriyle kurduğu güven ilişkisini zedeleme niteliği taşımakta ve işçinin davranışlarından kaynaklanan, iş ilişkisinin sürdürülmesini güçleştiren haller arasında (4857 sayılı İş Kanunu m.18) değerlendirilmektedir. Ayrıca ' + M25 + B_H + ' haline yer verilmiştir.',
   /* 27.11.2026 kullanıcı kararı: aynı eylemden 2. ve sonraki savunmada "hatırlatıldığı halde ısrar" (25/II-h) altyapısı */
   israr: M25 + B_H + ' haline yer verilmiştir. Aynı konuda daha önce savunmanız alınarak uymanız gereken kurallar ve yükümlülükleriniz tarafınıza yazılı olarak hatırlatılmış olmasına rağmen aynı davranışın tekrarlanması, yapmakla yükümlü olduğunuz görevlerin hatırlatıldığı halde yerine getirilmemesinde ısrar niteliği taşımakta; işyerinin işleyişini ve işçi ile işveren arasında bulunması gereken güven ilişkisini ağır biçimde zedelemektedir.'
 };
@@ -719,25 +727,196 @@ const UYARI_DAYANAK = {
     aynı konudan önceki savunma varsa varsayılan tür "israr" (25/II-h). Savunma vermekten imtina edildiyse imtina cümlesi yazılır.
     PDF'te m.109 tebliğ tutanağı otomatik eklenir. */
 export function uyariTuruVarsayilan(t, onceki) { return ayniKonuOnceki(t, onceki).length ? 'israr' : uyariTuruOner(((t && t.olay) || {}).konu); }
+
+/* ---------------------------------------------------------------- SONUÇLANDIRMA (10.12.2026 kullanıcı kararı)
+   Savunma alındıktan (ya da süre dolduktan / imtinadan) sonra İK kararı savunmaSonuc/{id} belgesinde durur (YALNIZ İK ekibi okur ve
+   yazar; müdür / direktör göremez). Kural: guvenlik/firestore.rules svSonucGecerli ile birebir (karar / tutum / seçenek listeleri).
+   belge 'uyari' → Uyarı Bildirimi düzenlenir ve imzalı nüshası yüklenir; null → belge düzenlenmez, karar arşivlenir. */
+export const SONUC_KARARLARI = [
+  { v: 'yazili', ad: 'Yazılı uyarı (ihtar)', kisa: 'Yazılı uyarı', belge: 'uyari', aciklama: 'Uyarı Bildirimi düzenlenir ve çalışana tebliğ edilir; imzalı nüsha dosyaya yüklenir. Tekrarında 25/II-h (hatırlatıldığı halde ısrar) altyapısını oluşturur.' },
+  { v: 'son_ihtar', ad: 'Kesin ve son ihtar', kisa: 'Son ihtar', belge: 'uyari', aciklama: 'Aynı konuda önceki yazılı uyarı / savunma varsa ya da fiil ağırsa. “Kesin ve Son İhtar” başlıklı Uyarı Bildirimi düzenlenir.' },
+  { v: 'sozlu', ad: 'Sözlü uyarı (kayda geçirilir)', kisa: 'Sözlü uyarı', belge: null, aciklama: 'Çok hafif ve tek seferlik hallerde. Belge düzenlenmez; görüşmenin tarihi ve içeriği değerlendirme notuna yazılır (sözlü uyarı tek başına ispat edilemeyebilir).' },
+  { v: 'islem_yok', ad: 'İşlem yapılmasına gerek yok', kisa: 'İşlem yok', belge: null, aciklama: 'Savunma yeterli görüldü ya da fiil sabit olmadı. Belge düzenlenmez; gerekçe değerlendirme notuna yazılır.' },
+  { v: 'fesih', ad: 'İş sözleşmesinin feshi', kisa: 'Fesih', belge: null, aciklama: 'Fesih bildirimi bu ekranda hazırlanmaz: 4857 m.26 süresi (öğrenmeden itibaren 6 iş günü) gözetilerek hukuk danışmanıyla ayrıca yürütülür. Bu kayıt kararı arşivler.' }
+];
+export const kararAdi = (v) => (SONUC_KARARLARI.find((x) => x.v === v) || { ad: '' }).ad;
+export const kararKisa = (v) => (SONUC_KARARLARI.find((x) => x.v === v) || { kisa: '' }).kisa;
+export const kararBelgeli = (v) => !!(SONUC_KARARLARI.find((x) => x.v === v) || {}).belge;
+export const SAVUNMA_TUTUMLARI = [
+  { v: 'kabul', ad: 'Olayı kabul etti' },
+  { v: 'kismi', ad: 'Mazeret / gerekçe ileri sürdü' },
+  { v: 'inkar', ad: 'Olayı kabul etmedi' },
+  { v: 'vermedi', ad: 'Süresinde savunma vermedi' },
+  { v: 'imtina', ad: 'Savunma vermekten imtina etti (tutanakla)' }
+];
+export const tutumAdi = (v) => (SAVUNMA_TUTUMLARI.find((x) => x.v === v) || { ad: '' }).ad;
+export const SAVUNMA_SECENEK = [
+  { v: 'B', ad: 'Değerlendirme odaklı — önerilen' },
+  { v: 'A', ad: 'Ölçülü' },
+  { v: 'C', ad: 'Kısa ve öz' }
+];
+/* Savunma beyanında tanınan mazeretler → "… yönünde beyanda bulunduğunuz" kalıbına uyan hukuki ifade (çalışanın sözleri AYNEN
+   yazılmaz; tanınmazsa İK'nın kısa özeti "özetle “…”" biçiminde girer). Tanıma sezgiseldir: İK metni her zaman düzenleyebilir.
+   "servis" sözcüğü ulaşım sayılmaz (şirkette servis birimi var). */
+const MAZERET = [
+  ['saglik', /\b(hasta\w*|rahatsiz\w*|saglik\w*|doktor\w*|hastane\w*|ilac\w*|ates\w*|migren\w*|agri\w*)/, 'sağlık durumunuza ilişkin bir mazeretiniz bulunduğu'],
+  ['aile', /\b(aile\w*|cocug\w*|cocuk\w*|annem\w*|babam\w*|esim\w*|kardesim\w*|cenaze\w*|vefat\w*|yakinim\w*|akrabam\w*)/, 'ailevi bir zorunluluk yaşadığınız'],
+  ['ulasim', /\b(trafik\w*|ulasim\w*|otobus\w*|metro\w*|minibus\w*|dolmus\w*|toplu tasima\w*|yol kapan\w*|yollar kapal\w*|kar yag\w*|aracim\w* (bozul|ariza|calismadi)\w*)/, 'ulaşım sorunu yaşadığınız'],
+  ['izin', /\b(izin (aldim|almistim|istedim|verildi|vermisti)\w*|izinliydim|haber verdim|haber vermistim|bilgi verdim|bilgi vermistim|mesaj (attim|atmistim|gonderdim)|onceden bildirdim)/, 'durumu önceden yöneticinize bildirdiğiniz ya da izin aldığınız'],
+  ['bilgi', /\b(bilmiyordum|haberim (yoktu|olmadi)|bilgim (yoktu|olmadi)|bilgilendirilmedim|duyurulmadi|bana (soylenmedi|bildirilmedi)|egitim (verilmedi|almadim))/, 'ilgili kural ya da talimattan haberdar olmadığınız'],
+  ['talimat', /\b((mudur\w*|yonetici\w*|amir\w*|sef\w*) (soyledi|istedi|talimat\w*|onay\w*)|talimat\w* (dogrultusunda|uzerine|geregi))/, 'davranışınızın yöneticinizin talimatı ya da onayı doğrultusunda gerçekleştiği'],
+  ['yogunluk', /\b(yogunluk\w*|cok yogun\w*|yetistire\w*|personel eksik\w*|eleman eksik\w*|is yuku\w*)/, 'iş yoğunluğu nedeniyle bu durumun yaşandığı'],
+  ['teknik', /\b(sistem\w* (hata|ariza|coktu|calismadi|kesinti)\w*|program\w* (hata|calismadi|coktu)\w*|teknik (sorun|ariza|aksaklik)\w*|internet\w* (kesil|yoktu|gitti)\w*|elektrik\w* (kesil|gitti)\w*)/, 'sistemsel ya da teknik bir aksaklık yaşandığı'],
+  ['tahrik', /\b(tahrik\w*|ilk o |once o |o baslatti|bana (bagird|kufret|kufur et|hakaret|sald)\w*|beni (kiskirt|sinirlendir|asagila)\w*|uzerime geld\w*|karsilik verdim)/, 'olayın karşı tarafın tutum ve sözleri üzerine geliştiği'],
+  ['musteri', /\b(musteri\w* (bana |beni )?(bagir|hakaret|kufur|kufret|sinirli|agresif|saygisiz|tehdit|ust perde)\w*)/, 'müşterinin tutumunun olayın gelişiminde etkili olduğu'],
+  ['niyet', /\b(kasitli degil\w*|kasten (yapmadim|degil)\w*|bilerek (yapmadim|degil)\w*|istemeden|sehven|farkinda olmadan|farkina varmadan|unuttum|unutmusum|yanlis anlas\w*)/, 'kasıtlı olarak hareket etmediğiniz']
+];
+const MAZERET_NOT = {
+  izin: 'Çalışan önceden haber verdiğini / izin aldığını ileri sürüyor: yöneticiden teyit edin (izin kaydı, mesaj). Doğruysa yaptırım uygulanmamalı.',
+  bilgi: 'Çalışan kuraldan haberdar olmadığını ileri sürüyor: kuralın çalışana duyurulduğunu gösteren kayıt (imzalı yönetmelik, e-posta, eğitim kaydı) dosyada olmalı; yoksa yazılı uyarı kuralı hatırlatma işlevi görür, ağır yaptırım uygun düşmez.',
+  talimat: 'Çalışan yöneticisinin talimatı / onayıyla hareket ettiğini ileri sürüyor: yöneticiden yazılı teyit alın.',
+  tahrik: 'Çalışan karşı tarafın tutumunu (tahrik) ileri sürüyor: karşı taraf ve tanık anlatımıyla değerlendirin; tahrik sabitse Yargıtay yaptırımın ölçülü tutulmasını arar.',
+  musteri: 'Çalışan müşterinin tutumunu ileri sürüyor: tanık / kayıtla değerlendirin; müşteriden kaynaklanan tahrik yaptırımın ağırlığını etkiler.',
+  saglik: 'Sağlık mazereti ileri sürüldü: rapor / belge sunulup sunulmadığını kontrol edin; geçerli rapor varsa davranış mazeretli sayılır.'
+};
+const PISMAN_RE = /\b(ozur\w*|pisman\w*|uzgun\w*|uzuldum|tekrarlanmayacak\w*|tekrar etmeyecek\w*|bir daha (olmayacak|yapmayacag|tekrarlanmayacak)\w*|hatami kabul\w*|hata yaptim|hataliyim|dikkat edecegim)/;
+const INKAR_RE = /\b(kabul etmiyorum|dogru degil\w*|gercegi yansitmi\w*|iftira\w*|(boyle|oyle) bir (sey|olay) (olmadi|yasanmadi)|soylemedim|yapmadim|asilsiz\w*|yalan\w*)/;
+const KABUL_RE = /\b(kabul ediyorum|dogrudur|hatami kabul\w*|hata yaptim|hataliyim)/;
+/** Beyandan tutum önerisi (İK seçer; seçilmemişse öneri gösterilir) */
+export function tutumOner(beyan) {
+  const k = katla(beyan);
+  if (!k.trim()) return '';
+  if (INKAR_RE.test(k.replace(/\b(bilerek|kasten|isteyerek) yapmadim\b/g, ' '))) return 'inkar';
+  if (MAZERET.some((m) => m[1].test(k))) return 'kismi';
+  if (KABUL_RE.test(k) || PISMAN_RE.test(k)) return 'kabul';
+  return 'kismi';
+}
+/* Dosyadaki deliller (girdide olanlar): bildirim + olay tespit tutanağı (+ tanık, kayıt) */
+function delilIfadesi(t, y) {
+  const tan = (((t && t.olay) || {}).taniklar || []).filter(Boolean).length;
+  const l = ['yöneticinizin bildirimi', 'olay tespit tutanağı'];
+  if (tan) l.push(tan > 1 ? 'tanık beyanları' : 'tanık beyanı');
+  if ((y && y.kayitlar && y.kayitlar.length) || ekBilgi(t, 'kayit')) l.push('olaya ilişkin kayıtlar');
+  return birlestir(l);
+}
+/** Çalışanın savunmasının değerlendirmesi (uyarı bildirimindeki savunma paragrafı). o: { tutum, beyan, belgeSundu }.
+    İK'nın beyan özeti AYNEN kopyalanmaz: tanınan mazeretler hukuki dille yazılır, tanınmazsa "özetle “…”" biçiminde girer.
+    Dönüş: { tutum, mazeretler, pisman, secenekler: [{ v, ad, paragraf }], uyarilar (İK'ya; belgeye girmez), oneri } */
+export function savunmaDegerlendirme(t, o = {}) {
+  const b = bilgi(t), imtina = !!(t.kapanis && t.kapanis.tur === 'imtina');
+  const beyan = String(o.beyan || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().replace(/[.\s]+$/, '');
+  const tutum = imtina ? 'imtina' : (o.tutum || '');
+  const k = katla(beyan), y = olayYorumu(t), delil = delilIfadesi(t, y), no = t.no ? t.no + ' sayılı ' : '', belge = !!o.belgeSundu;
+  const mz = MAZERET.filter((m) => m[1].test(k)), mzMetin = mz.length ? birlestir(mz.map((m) => m[2])) : '';
+  const pisman = PISMAN_RE.test(k);
+  const uzgun = pisman ? ' ve yaşanan durumdan dolayı üzüntü duyduğunuzu ifade ettiğiniz' : '';
+  const uyarilar = [];
+  const hatirlat = ['Devamsızlık (izinsiz işe gelmeme)', 'İşe geç gelme / erken ayrılma'].indexOf(b.konu) >= 0 && mz.some((m) => ['saglik', 'aile', 'ulasim'].indexOf(m[0]) >= 0)
+    ? ' Sağlık, ailevi ya da ulaşım kaynaklı zorunlu hallerde işe gelinemeyeceği ya da geç kalınacağı hususunun ivedilikle yetkili amirinize bildirilmesi ve varsa ilgili belgenin (sağlık raporu vb.) ibraz edilmesi gerektiği tarafınıza ayrıca hatırlatılır.' : '';
+  let B, A, C;
+  if (tutum === 'imtina') {
+    const s = 'Tarafınıza tebliğ edilmek istenen ' + no + 'savunma talebini imzalamaktan ve yazılı savunma vermekten imtina ettiğiniz tutanakla tespit edilmiştir.';
+    B = s + ' Bu nedenle savunma hakkınızı kullanmaktan vazgeçmiş sayılarak değerlendirme dosyadaki ' + delil + ' üzerinden yapılmıştır.';
+    A = s + ' Bu nedenle değerlendirme mevcut bilgi ve belgeler üzerinden yapılmıştır.';
+    C = 'Yazılı savunma vermekten imtina ettiğinizden değerlendirme mevcut belgeler üzerinden yapılmıştır.';
+  } else if (tutum === 'vermedi') {
+    B = 'Tarafınıza tebliğ edilen ' + no + 'savunma talebine tanınan süre içinde yazılı savunma vermediğiniz tespit edilmiştir. Bu nedenle savunma hakkınızı kullanmaktan vazgeçmiş sayılarak değerlendirme dosyadaki ' + delil + ' üzerinden yapılmıştır.';
+    A = 'Tarafınıza tebliğ edilen savunma talebine süresi içinde yazılı savunma vermediğiniz görülmüş olup değerlendirme mevcut bilgi ve belgeler üzerinden yapılmıştır.';
+    C = 'Süresi içinde yazılı savunma vermediğinizden değerlendirme mevcut belgeler üzerinden yapılmıştır.';
+  } else if (tutum === 'kabul') {
+    const ek = (mzMetin ? ', ' + mzMetin + ' yönünde açıklamada bulunduğunuz' : '') + uzgun;
+    B = 'Yazılı savunmanızda olayı kabul ettiğiniz' + ek + ' görülmüştür. Kabul beyanınız ve dosyadaki ' + delil + ' karşısında davranışınızı haklı kılacak geçerli bir gerekçe bulunmadığı sonucuna varılmıştır.';
+    A = 'Yazılı savunmanızda olayı kabul ettiğiniz' + ek + (pisman ? ' görülmüş ve bu tutumunuz değerlendirmede dikkate alınmıştır.' : ' görülmüştür.') + ' Bununla birlikte söz konusu davranış, iş sözleşmenizden ve işyeri kurallarından doğan yükümlülüklerinize aykırılık teşkil etmektedir.';
+    C = 'Yazılı savunmanızda olayı kabul ettiğiniz görülmüş olup davranışınızı haklı kılacak bir gerekçe bulunmamaktadır.';
+  } else if (tutum === 'inkar') {
+    B = 'Yazılı savunmanızda isnat edilen davranışı kabul etmediğinizi beyan etmiş' + (mzMetin ? ', ayrıca ' + mzMetin + ' yönünde açıklamada bulunmuş' : '') + ' olmanıza karşın, dosyadaki ' + delil + ' olayın bildirildiği şekilde gerçekleştiğini ortaya koymaktadır. '
+      + (belge ? 'Savunmanız ekinde sunduğunuz belgeler incelenmiş, ancak bu tespiti değiştirecek nitelikte görülmemiştir.' : 'Savunmanızda beyanınızı destekleyen herhangi bir delil sunulmamıştır.');
+    A = 'Yazılı savunmanızda isnat edilen davranışı kabul etmediğinizi beyan ettiğiniz görülmüştür. Ancak dosyadaki ' + delil + ' olayın bildirildiği şekilde gerçekleştiğini göstermektedir.';
+    C = 'Yazılı savunmanızda olayı kabul etmemiş olmanıza karşın dosyadaki deliller olayın bildirildiği şekilde gerçekleştiğini göstermektedir.';
+    const tan = (((t.olay || {}).taniklar) || []).filter(Boolean).length;
+    if (!tan && !(y.kayitlar || []).length && !ekBilgi(t, 'kayit'))
+      uyarilar.push('Çalışan olayı kabul etmiyor ve dosyada tanık ya da kayıt görünmüyor: ispat yükü işverendedir. Uyarı tebliğinden önce delili güçlendirin (tanık beyanı, kayıt); delil zayıfsa daha hafif bir karar değerlendirin.');
+  } else {
+    /* kismi (mazeret / gerekçe) — tutum seçilmemişse de bu dal (eski çağrılar: yalnız beyan) */
+    const ne = (mzMetin ? mzMetin + ' yönünde' : beyan ? 'özetle “' + beyan + '” şeklinde' : teyit('çalışanın savunmadaki beyanının kısa özeti') + ' şeklinde') + ' beyanda bulunduğunuz' + uzgun;
+    B = 'Yazılı savunmanızda ' + ne + ' görülmüştür. '
+      + (belge ? 'Savunmanız ekinde sunduğunuz belgeler incelenmiş olup söz konusu belgelerin davranışınızı haklı kılacak nitelikte olmadığı değerlendirilmiştir.' : 'İleri sürdüğünüz hususları destekleyen herhangi bir belge sunulmamıştır.')
+      + ' Savunmanızda ileri sürülen hususlar, dosyadaki ' + delil + ' karşısında davranışınızı haklı kılacak geçerli bir mazeret niteliğinde görülmemiştir.';
+    A = 'Yazılı savunmanızda ' + ne + ' görülmüş ve beyanınız değerlendirmede dikkate alınmıştır. Ancak ' + (belge ? 'sunulan belgeler' : 'ileri sürülen hususlar') + ' davranışınızı haklı kılacak nitelikte görülmemiş olup iş sözleşmenizden ve işyeri kurallarından doğan yükümlülükleriniz devam etmektedir.';
+    C = 'Yazılı savunmanızda ileri sürdüğünüz hususlar davranışınızı haklı kılacak nitelikte görülmemiştir.';
+  }
+  mz.forEach((m) => { if (MAZERET_NOT[m[0]] && !(m[0] === 'saglik' && belge)) uyarilar.push(MAZERET_NOT[m[0]]); });
+  const metin = { B: B + hatirlat, A: A + hatirlat, C };
+  return { tutum, mazeretler: mz.map((m) => m[0]), pisman, oneri: tutumOner(beyan), uyarilar,
+    secenekler: SAVUNMA_SECENEK.map((s) => ({ v: s.v, ad: s.ad, paragraf: metin[s.v] })) };
+}
+/** Savunma talebindeki "bildirilmiştir" anlatımını uyarı bildiriminin tespit diline çevirir ("sabit görülmüştür").
+    onEk: paragraf başındaki "Yöneticinizin bildirimine ve olay tespit tutanağına göre" yerine gelir. (Eski Safari: lookbehind yok.) */
+export function tespitDili(s, onEk) {
+  let x = String(s == null ? '' : s).trim();
+  if (onEk) x = x.replace(/^Yöneticinizin bildirimine ve olay tespit tutanağına göre /, onEk);
+  const m = /^Bildirime göre (.+?) bildirilmiş olup /.exec(x);
+  if (m) x = (onEk || '') + m[1] + ' sabit görülmüş olup ' + x.slice(m[0].length);
+  return x.replace(/ bildirilmiştir\./g, ' sabit görülmüştür.').replace(/ bildirilmiş olup /g, ' sabit görülmüş olup ')
+    .replace(/Bildirilen davranış/g, 'Söz konusu davranışınız').replace(/Bildirilen olay/g, 'Söz konusu olay')
+    .replace(/Bildirime göre söz konusu uygunsuzluk;/g, 'Söz konusu uygunsuzluk;')
+    .replace(/Bildirime göre aykırı davranıldığı belirtilen kural \/ talimat:/g, 'Davranışınızın aykırı olduğu kural / talimat:')
+    .replace(/ bildirilmektedir\./g, ' tespit edilmiştir.').replace(/ekteki olay tespit tutanağında/g, 'olay tespit tutanağında');
+}
+/* Savunma talebinde olay anlatımı OLMAYAN paragraflar (taraflar, tekrar, süre, vazgeçme, giriş, sonuç) */
+const OLAY_DISI_RE = /^(Olayın tarafları:|Dosyanızda daha önce|İşyeri kurallarına ve iş sözleşmenize aykırı|Belirtilen süre içinde|Şirketimiz (nezdinde|bünyesinde)|Bildirime göre söz konusu uygunsuzluk|Yöneticinizin bildirimine göre söz konusu uygunsuzluk|Yöneticinizin bildirimine göre olayın özeti:)/;
+const SONUC_P_RE = /^(Bildirime göre söz konusu uygunsuzluk|Yöneticinizin bildirimine göre söz konusu uygunsuzluk)/;
+/** Uyarı bildiriminin olay ve sonuç paragrafı. istem = İK'nın ONAYLAYIP çalışana tebliğ ettirdiği savunma talebi (ik/taslak.istem; yalnız
+    kayıtlıysa verilir): olay paragrafı (İK düzeltmesi dahil) oradan alınır (kaynak 'talep') — çalışana bildirilen anlatımla birebir tutarlı.
+    Kayıt yoksa, paragraf olay anlatımı değilse ya da kısa (C) seçenekse şablon kullanılır (kaynak 'sablon'). İkisi de tespit diline
+    çevrilir. Dönüş: { metin, sonuc, kaynak } */
+export function uyariOlayKaynak(t, istem, onEk) {
+  const y = olayYorumu(t), p = istem && Array.isArray(istem.paragraflar) ? istem.paragraflar.map((x) => String(x || '').trim()) : [];
+  const aday = p[1] || '';
+  const sablonMu = !aday || OLAY_DISI_RE.test(aday) || /TEYİDİ GEREKLİ/.test(aday) || /^Bildirime göre /.test(aday);
+  const ekler = [y.kural, y.kayit].filter(Boolean).join(' ');
+  let metin;
+  if (!sablonMu) metin = tespitDili(aday, onEk);
+  else if (y.olay) metin = tespitDili([y.olay, ekler].filter(Boolean).join(' '), onEk);
+  else metin = (onEk || '') + 'söz konusu davranışınızın bildirildiği şekilde gerçekleştiği sabit görülmüştür.' + (ekler ? ' ' + tespitDili(ekler) : '');
+  const sp = p.find((x) => SONUC_P_RE.test(x));
+  return { metin, sonuc: tespitDili(sp || y.sonucMetni), kaynak: sablonMu ? 'sablon' : 'talep' };
+}
+/** UYARI BİLDİRİMİ (hukuk birimi formu; talep kapandıktan sonra). o: { tur, beyan, tutum, belgeSundu, secenek, karar, onceki, istem }
+    beyan = İK'nın çalışan savunmasına ilişkin kısa özeti; tutum = SAVUNMA_TUTUMLARI (yoksa beyan varsa 'kismi'); secenek = savunma
+    paragrafının B / A / C biçimi; karar = 'yazili' | 'son_ihtar' (başlık ve son paragraf); istem = İK onaylı savunma talebi (olay
+    paragrafı oradan alınır). onceki = aynı çalışanın önceki savunmaları (arşiv): "Dosyanızda daha önce …" ibaresi; aynı konudan önceki
+    savunma varsa varsayılan tür "israr" (25/II-h). PDF'te m.109 tebliğ tutanağı otomatik eklenir. */
 export function uyariSablonu(t, o) {
-  const b = bilgi(t), onceki = (o && o.onceki) || [], tur = (o && o.tur) || uyariTuruVarsayilan(t, onceki), y = olayYorumu(t);
-  const beyan = String((o && o.beyan) || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+  o = o || {};
+  const b = bilgi(t), onceki = o.onceki || [], tur = o.tur || uyariTuruVarsayilan(t, onceki);
   const imtina = !!(t.kapanis && t.kapanis.tur === 'imtina');
-  const savunma = imtina
-    ? 'Tarafınıza tebliğ edilmek istenen ' + (t.no ? t.no + ' sayılı ' : '') + 'savunma talebini imzalamaktan ve yazılı savunma vermekten imtina ettiğiniz tutanakla tespit edilmiştir. Bu nedenle değerlendirme mevcut bilgi ve belgeler üzerinden yapılmıştır.'
-    : 'Konuya ilişkin vermiş olduğunuz yazılı savunmanızda ' + (beyan ? '“' + beyan + '”' : teyit('çalışanın savunmadaki beyanının kısa özeti')) + ' şeklinde beyanda bulunmuş olmanıza karşın, bu davranışınızı haklı kılacak geçerli bir gerekçe ve belge sunmadığınız değerlendirilmiştir.';
+  const beyan = String(o.beyan || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+  const tutum = imtina ? 'imtina' : (o.tutum || (beyan ? 'kismi' : ''));
+  const savunmali = ['vermedi', 'imtina'].indexOf(tutum) < 0;
+  const onEk = savunmali ? 'Yöneticinizin bildirimi, olay tespit tutanağı ve yazılı savunmanız birlikte değerlendirildiğinde, ' : 'Yöneticinizin bildirimi ve olay tespit tutanağı birlikte değerlendirildiğinde, ';
+  const ok = uyariOlayKaynak(t, o.istem, onEk);
+  const sd = savunmaDegerlendirme(t, { tutum, beyan, belgeSundu: o.belgeSundu });
+  const sav = (sd.secenekler.find((s) => s.v === o.secenek) || sd.secenekler[0]).paragraf;
+  const son = o.karar === 'son_ihtar';
+  /* tekrarında dayanak: iş arkadaşına sataşmada 25/II-d (her sataşma kendi başına haklı neden), diğerlerinde 25/II-h (ısrar) */
+  const tekrarYolu = tur === 'satasma' ? 'iş sözleşmenizin 4857 sayılı İş Kanunu’nun 25/II-(d) maddesi uyarınca'
+    : 'görevlerinizin hatırlatıldığı halde yerine getirilmemesinde ısrar edildiği kabul edilerek iş sözleşmenizin 4857 sayılı İş Kanunu’nun 25/II-(h) maddesi uyarınca';
+  const sonP = son
+    ? 'Davranışınızın niteliği' + (onceki.length ? ' ve dosyanızdaki önceki kayıtlar' : '') + ' dikkate alınarak Şirket yönetimi bu aşamada iş sözleşmenizin devamına son kez imkân tanımış olup işbu yazı ile tarafınıza KESİN VE SON İHTAR yapılmaktadır. Aynı veya benzer davranışların tekrarı halinde başkaca bir uyarıya gerek kalmaksızın, ' + tekrarYolu + ' haklı nedenle bildirimsiz ve tazminatsız olarak feshedilebileceğini kesin ve son kez ihtaren bildiririz.'
+    : 'Şirket yönetimi bu aşamada iş sözleşmenizin devamına karar vermiş olup davranışınızın işçinin işverene göstermesi gereken bağlılık ve disiplin kurallarına aykırı olduğunu hatırlatmak ve düzeltmenizi sağlamak amacıyla işbu yazı ile tarafınıza YAZILI UYARI yapılmaktadır. Aynı veya benzer davranışların tekrarı halinde, ' + tekrarYolu + ' haklı nedenle bildirimsiz ve tazminatsız feshi dahil yasal haklarımızı saklı tuttuğumuzu ihtaren bildiririz.';
   return {
-    baslik: 'UYARI BİLDİRİMİ',
-    ust: [['Sayın', b.ad], ['Unvanı', b.unvan], ['Departmanı', b.dep + (b.bolum ? ' / ' + b.bolum : '')], ['Konu', 'Uyarı bildirimi hk.' + (t.no ? ' (' + t.no + ')' : '')]],
+    baslik: son ? 'UYARI BİLDİRİMİ — KESİN VE SON İHTAR' : 'UYARI BİLDİRİMİ',
+    ust: [['Sayın', b.ad], ['Unvanı', b.unvan], ['Departmanı', b.dep + (b.bolum ? ' / ' + b.bolum : '')], ['Konu', (son ? 'Kesin ve son ihtar hk.' : 'Uyarı bildirimi hk.') + (t.no ? ' (' + t.no + ')' : '')]],
     paragraflar: [
-      girisCumlesi(b, 'bünyesinde') + ' ' + fiilCumlesi(b, true) + ' Bu olay nedeniyle tarafınızdan yazılı savunma istenmiştir.',
-      [y.olay, y.kural, y.kayit].filter(Boolean).join(' '),   /* müdürün metni AYNEN yazılmaz (27.11.2026); hukuki dayanak aşağıda uyarı türünden gelir */
-      y.sonucMetni,   /* uygunsuzluğun sonucu savunma talebiyle tutarlı (08.12.2026) */
+      girisCumlesi(b, 'bünyesinde') + ' ' + fiilCumlesi(b, true) + ' Bu olay nedeniyle ' + (t.no ? t.no + ' sayılı savunma talebi ile ' : '') + 'tarafınızdan yazılı savunma istenmiştir.',
+      ok.metin,   /* İK onaylı savunma talebindeki olay anlatımı, tespit diliyle (müdürün metni AYNEN yazılmaz — 27.11.2026) */
+      ok.sonuc,   /* uygunsuzluğun sonucu savunma talebiyle tutarlı (08.12.2026) */
       taraflarCumlesi(b),
       dosyaCumlesi(onceki),
-      savunma,
+      sav,        /* savunmanın değerlendirmesi: tutum + tanınan mazeret, B / A / C (10.12.2026) */
       UYARI_DAYANAK[tur] || UYARI_DAYANAK.genel,
-      'Şirket yönetimi bu aşamada iş sözleşmenizin devamına karar vermiş olup davranışınızın işçinin işverene göstermesi gereken bağlılık ve disiplin kurallarına aykırı olduğunu hatırlatmak ve düzeltmenizi sağlamak amacıyla işbu yazı ile tarafınıza YAZILI UYARI yapılmaktadır. Aynı veya benzer davranışların tekrarı halinde, görevlerinizin hatırlatıldığı halde yerine getirilmemesinde ısrar edildiği kabul edilerek iş sözleşmenizin 4857 sayılı İş Kanunu’nun 25/II-(h) maddesi uyarınca haklı nedenle bildirimsiz ve tazminatsız feshi dahil yasal haklarımızı saklı tuttuğumuzu ihtaren bildiririz.'
+      sonP
     ].filter(Boolean),
     ozel: 'uyari',
     imzalar: [{ baslik: 'İŞVEREN', ad: SIRKET, unvan: '' }]
@@ -819,7 +998,7 @@ const DAYANAK = {
   'Görev ve talimatlara aykırı davranış': ['4857 m.25/II-h: görevin “hatırlatılması” ve buna rağmen “ısrar” unsurları belgelenmelidir.', '6098 TBK m.399 (işverenin talimatlarına uyma borcu).'],
   'Görevin ihmali veya özensiz yapılması': ['6098 TBK m.396 (özen ve sadakat borcu).', '4857 m.18 geçerli neden (davranış / verim); ağır ihmal ve hasarda m.25/II-ı.'],
   'İş sağlığı ve güvenliği kurallarına aykırılık': ['6331 m.19 (çalışanın İSG yükümlülükleri); ilgili İSG eğitimi ve talimatın çalışana verildiği belgelenmelidir.', '4857 m.25/II-ı (işin güvenliğini tehlikeye düşürme).'],
-  'Müşteriye karşı uygunsuz davranış': ['6098 TBK m.396 (özen ve sadakat borcu), iş sözleşmesi ve yönetmelik.', 'Ağır hallerde 4857 m.25/II-e (doğruluk ve bağlılığa aykırılık); sözlü ifade tırnak içinde ve tanıkla desteklenmelidir.'],
+  'Müşteriye karşı uygunsuz davranış': ['6098 TBK m.396 (özen ve sadakat borcu), iş sözleşmesi ve yönetmelik; ilk aykırılıkta yazılı uyarı, sürmesi halinde 4857 m.18 geçerli neden.', 'Ağır hallerde (hakaret, tehdit vb.) 4857 m.25/II “ahlak ve iyi niyet kurallarına uymayan haller” değerlendirilebilir; m.25/II-e (doğruluk ve bağlılık) yalnız güveni kötüye kullanma niteliği varsa uygulanır. Sözlü ifade tırnak içinde ve tanıkla desteklenmelidir.'],
   'İş arkadaşına karşı uygunsuz davranış': ['4857 m.25/II “ahlak ve iyi niyet kurallarına uymayan haller” ve (d) bendi “işverenin başka bir işçisine sataşması”: iş arkadaşına yönelik küfür ve hakaret yerleşik Yargıtay uygulamasında sataşma sayılarak haklı fesih nedeni kabul edilmektedir.', 'Karşılıklı tartışma ya da diğer tarafın tahriki varsa Yargıtay feshi haklı değil geçerli nedenle sınırlı görebilir: olayın diğer tarafı ve karşılıklı olup olmadığı mutlaka netleştirilmeli, karşılıklıysa iki taraftan da savunma alınmalıdır.'],
   'Şirket varlığına zarar / kayıp': ['4857 m.25/II-ı: otuz günlük ücretle ödenemeyecek hasar / kayıp haklı fesih sebebidir; zarar tutarı yalnız belgeyle yazılır.', '6098 TBK m.400 (işçinin sorumluluğu).'],
   'Kılık kıyafet kurallarına aykırılık': ['İşyeri Çalışma ve Disiplin Yönetmeliği / kıyafet kuralları (çalışana tebliğ edilmiş olmalı).', 'Tekrarında 4857 m.25/II-h.'],
@@ -885,8 +1064,10 @@ export function yaptirimAnalizi(t, onceki, bugun) {
   const o = (t && t.olay) || {}, i = olayIsaretleri(t), sk = sonucKalemleri(t), k = katla(o.aciklama);
   const tekrar = ayniKonuOnceki(t, onceki).length > 0 || ((o.onceki || {}).durum === 'yazili');
   const sozlu = (o.onceki || {}).durum === 'sozlu' || i.hatirlatma;
+  /* kod: SONUC_KARARLARI karşılığı (Sonuçlandırma ekranında "önerilen" karar; 10.12.2026) */
+  const kod = i.agir ? 'fesih' : tekrar ? 'son_ihtar' : 'yazili';
   let seviye, gerekce;
-  if (i.agir) { seviye = 'Haklı fesih (4857 m.25/II) değerlendirilebilir'; gerekce = 'Bildirilen fiil ağır nitelikte (küfür, hakaret, tehdit, fiili saldırı, alkol vb.). Fesih kararı ancak savunma alındıktan sonra ve öğrenmeden itibaren 6 iş günü içinde verilebilir. Fiil tanık / kayıtla ispatlanamıyorsa ya da karşılıklı tahrik varsa Yargıtay feshi haklı değil geçerli nedenle sınırlı görebilir; bu durumda ölçülü yaptırım kesin ve son ihtardır.'; }
+  if (i.agir) { seviye ='Haklı fesih (4857 m.25/II) değerlendirilebilir'; gerekce = 'Bildirilen fiil ağır nitelikte (küfür, hakaret, tehdit, fiili saldırı, alkol vb.). Fesih kararı ancak savunma alındıktan sonra ve öğrenmeden itibaren 6 iş günü içinde verilebilir. Fiil tanık / kayıtla ispatlanamıyorsa ya da karşılıklı tahrik varsa Yargıtay feshi haklı değil geçerli nedenle sınırlı görebilir; bu durumda ölçülü yaptırım kesin ve son ihtardır.'; }
   else if (o.konu === 'Devamsızlık (izinsiz işe gelmeme)') { seviye = tekrar ? 'Kesin ve son ihtar; m.25/II-g eşiğine ulaşıyorsa haklı fesih' : 'Yazılı ihtar; m.25/II-g eşiğine ulaşıyorsa haklı fesih'; gerekce = 'Devamsızlık ardı ardına iki iş günü, ayda iki kez tatil sonrası iş günü ya da ayda üç iş gününe ulaşıyorsa (mazeretsiz) haklı fesih nedenidir; eşiğin altında fesih orantısız sayılır. Mazeret iddiası belgeyle değerlendirilmelidir.'; }
   else if (tekrar) { seviye = 'Kesin ve son ihtar; aynı davranış sürerse haklı fesih (m.25/II-h)'; gerekce = 'Aynı konuda daha önce yazılı uyarı / savunma bulunduğundan görev çalışana hatırlatılmış sayılır. Tekrarında “hatırlatıldığı halde ısrar” (m.25/II-h) unsuru oluşur; Yargıtay hatırlatmanın yazılı ve ispatlanabilir olmasını arar.'; }
   else if (sk.zarar || sk.kalemler.length) { seviye = 'Yazılı ihtar (zarar ve kusurun ağırlığına göre geçerli fesih m.18 değerlendirilebilir)'; gerekce = 'İlk aykırılık olmakla birlikte Şirketin zarara uğradığı bildirilmektedir. Yargıtay ölçülülük ilkesi gereği tek seferlik ihmalde doğrudan fesih yerine yazılı ihtar önerilir; zarar büyük, kusur ağır ve güven ilişkisi sarsılmışsa m.18 geçerli fesih (bildirim süresi ve kıdem hakları saklı) değerlendirilebilir. Zararın tazmini (TBK m.400) yaptırımdan ayrı yürütülür; ücretten mahsup çalışanın rızası olmadan yapılamaz (TBK m.407/2).'; }
@@ -897,7 +1078,7 @@ export function yaptirimAnalizi(t, onceki, bugun) {
     itiraz.push('Bildirimde işten çıkarma / fesih talebi geçiyor: somut olayda (ilk aykırılık, ağır fiil yok) doğrudan fesih ölçülülük ilkesine aykırı sayılabilir ve işe iade riski doğurur. Önce savunma alınmalı, sonuç yazılı ihtar olmalıdır; fesih ancak tekrar ya da ağır zarar / güven kaybı belgelenirse (m.18) değerlendirilebilir.');
   if (/\b(ucret\w* kes\w*|maas\w* kes\w*|yevmiye\w*|ceza kes\w*|maastan kes\w*)/.test(k))
     itiraz.push('Bildirimde ücret kesme talebi geçiyor: şirkette disiplin kurulu bulunmadığından ücret kesme cezası uygulanamaz; yaptırım uyarı ya da fesihtir. Zararın tazmini ayrı bir konudur ve ücretten mahsup çalışanın rızasını gerektirir (TBK m.407/2).');
-  return { seviye, gerekce, itiraz, kidem: kidemNotu(t, onceki, i.agir, bugun) };
+  return { seviye, gerekce, itiraz, kod, kidem: kidemNotu(t, onceki, i.agir, bugun) };
 }
 /** İşe girişten değerlendirme gününe (varsayılan bugün) kıdem (ay) — giriş GG.AA.YYYY ya da ISO; bilinmiyorsa null.
     m.18'in 6 aylık eşiği fesih bildiriminin yapıldığı tarihte aranır (olay tarihinde değil). */

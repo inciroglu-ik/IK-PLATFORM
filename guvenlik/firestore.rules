@@ -1155,8 +1155,8 @@ service cloud.firestore {
               'İş sağlığı ve güvenliği kurallarına aykırılık', 'Müşteriye karşı uygunsuz davranış', 'İş arkadaşına karşı uygunsuz davranış',
               'Şirket varlığına zarar / kayıp', 'Kılık kıyafet kurallarına aykırılık', 'İşyeri kurallarına aykırılık', 'Diğer'];
     }
-    // ortak/savunma.js UYARI_TURLERI ile birebir (27.11.2026)
-    function svUyariTurleri() { return ['israr', 'devamsizlik', 'gorev', 'kiyafet', 'dogruluk', 'zarar', 'isg', 'genel']; }
+    // ortak/savunma.js UYARI_TURLERI ile birebir (27.11.2026; 10.12.2026: satasma = iş arkadaşı 25/II-d, musteri = müşteri olayı)
+    function svUyariTurleri() { return ['israr', 'devamsizlik', 'gorev', 'satasma', 'musteri', 'kiyafet', 'dogruluk', 'zarar', 'isg', 'genel']; }
     // Geçmiş yalnız SONA eklenir: eski kayıtlar aynen kalır; yeni kayıt {z, ad, metin}, ad = yazan hesabın adı.
     function svGecmis(y, o) {
       return y.gecmis is list && y.gecmis.size() == o.gecmis.size() + 1 && y.gecmis.size() <= 200
@@ -1325,6 +1325,54 @@ service cloud.firestore {
           && (svIk() || (gecerli() && get(yol('savunmalar', id)).data.mudur.hid == benimHid()));
         allow list: if false;
         allow delete: if svIk();
+      }
+    }
+
+    // ====================================================== SAVUNMA SONUÇLANDIRMA (10.12.2026)
+    // Kapanmış (savunması alınmış / süresi dolmuş / imtina edilmiş) talep için İK'nın kararı: savunmanın tutumu ve özeti, karar
+    // (ortak/savunma.js SONUC_KARARLARI), uyarı metni seçeneği, değerlendirme notu, imzalı uyarı bildiriminin taraması. YALNIZ İK ekibi
+    // okur ve yazar (müdür ve direktör göremez; talebe yalnız "uyari" tebliğ işareti düşer). Belge silinmez; geçmiş yalnız sona eklenir.
+    // Her alan sabit listeden; isteğe bağlı alanlar (dosya, imtina) "in" ile denetlenmeden okunmaz. Taramanın ilk ve son parçası
+    // GERÇEKTEN yüklenmiş olmalı (kapanış kuralıyla aynı kalıp).
+    function svSonucTaramaYol(id, p) { return /databases/$(database)/documents/savunmaSonuc/$(id)/tarama/$(p); }
+    function svSonucTaramaVar(id, d) {
+      return exists(svSonucTaramaYol(id, 'x_0'))
+        && exists(svSonucTaramaYol(id, ['x_0', 'x_1', 'x_2', 'x_3', 'x_4', 'x_5', 'x_6', 'x_7', 'x_8', 'x_9'][d.parca - 1]));
+    }
+    function svSonucGecerli(id, y) {
+      return y.keys().hasOnly(['karar', 'tutum', 'belgeSundu', 'beyan', 'degerlendirme', 'secenek', 'asama', 'dosya', 'imtina', 'olusturan', 'olusturma', 'guncelleme', 'guncelleyen', 'gecmis'])
+        && y.keys().hasAll(['karar', 'tutum', 'belgeSundu', 'beyan', 'degerlendirme', 'secenek', 'asama', 'olusturan', 'olusturma', 'guncelleme', 'guncelleyen', 'gecmis'])
+        && y.karar in ['', 'yazili', 'son_ihtar', 'sozlu', 'islem_yok', 'fesih']
+        && y.tutum in ['', 'kabul', 'kismi', 'inkar', 'vermedi', 'imtina']
+        && y.belgeSundu is bool && metin(y.beyan, 1500) && metin(y.degerlendirme, 3000)
+        && y.secenek in ['A', 'B', 'C'] && y.asama in ['karar', 'tamam']
+        && (y.asama == 'karar' || y.karar != '')
+        && (!('dosya' in y) || (svDosya(y.dosya) && svSonucTaramaVar(id, y.dosya)))
+        && (!('imtina' in y) || y.imtina is bool)
+        && y.guncelleme == request.time && y.guncelleyen == hesap().ad
+        && get(yol('savunmalar', id)).data.durum == 'kapandi';
+    }
+    match /savunmaSonuc/{id} {
+      allow get, list: if svIk();
+      allow create: if svIk() && svSonucGecerli(id, request.resource.data)
+        && request.resource.data.olusturma == request.time && request.resource.data.olusturan == hesap().ad
+        && request.resource.data.gecmis is list && request.resource.data.gecmis.size() == 1
+        && request.resource.data.gecmis[0] is map && request.resource.data.gecmis[0].keys().hasOnly(['z', 'ad', 'metin'])
+        && request.resource.data.gecmis[0].ad == hesap().ad && metin(request.resource.data.gecmis[0].metin, 300);
+      allow update: if svIk() && svSonucGecerli(id, request.resource.data)
+        && request.resource.data.olusturma == resource.data.olusturma && request.resource.data.olusturan == resource.data.olusturan
+        && svGecmis(request.resource.data, resource.data);
+      allow delete: if false;
+      // İmzalı uyarı bildirimi taraması (PDF, en çok 10 parça × 900.000 base64 ≈ 6,7 MB): YALNIZ İK, YALNIZ kapanmış talepte.
+      match /tarama/{p} {
+        allow get: if svIk();
+        allow create, update: if svIk() && p.matches('x_[0-9]')
+          && request.resource.data.keys().hasOnly(['veri']) && request.resource.data.keys().hasAll(['veri'])
+          && request.resource.data.veri is string && request.resource.data.veri.size() > 0 && request.resource.data.veri.size() <= 900000
+          && request.resource.data.veri.matches('[A-Za-z0-9+/=]+')
+          && get(yol('savunmalar', id)).data.durum == 'kapandi';
+        allow list: if false;
+        allow delete: if false;   // imzalı nüsha korunur; yeni nüsha aynı parçaların üzerine yazılır
       }
     }
 
