@@ -807,7 +807,10 @@ export function savunmaMetniAyikla(sayfalar, o = {}) {
   const satirlar = [];
   (sayfalar || []).forEach((m) => String(m || '').split(/\r?\n/).forEach((x) => { const s = x.replace(/\s+/g, ' ').trim(); if (s) satirlar.push(s); }));
   const f = (s) => adAnahtari(s);
-  const bas = satirlar.findIndex((s) => /calisanin yazili savunmasi/.test(f(s)));
+  /* Başlık = ifade TEK BAŞINA duran satır (en çok 4 ek sözcük, ör. "Sayfa 2/2"); 1. sayfadaki cümle içi geçiş (“… Çalışanın Yazılı
+     Savunması bölümüne yazabilirsiniz”) başlık sayılmaz. Birden çok aday varsa SONUNCUSU (savunma sayfası istem yazısından sonra gelir). */
+  let bas = -1;
+  satirlar.forEach((s, i) => { const k = f(s); if (/calisanin yazili savunmasi/.test(k) && k.replace('calisanin yazili savunmasi', ' ').trim().split(' ').filter(Boolean).length <= 4) bas = i; });
   const SON_RE = /^(tarih [0-9 ]*$|tarih$|calisan ad soyad|ad soyad|adi soyadi|imza|teblig alan|teblig eden|sahit|tanik beyani|olay tespit tutanagi|teblig tutanagi)\b/;
   /* Dilekçe başlığı / hitap / kapanış satırları satır düzeyinde atılır (yoksa alt satırla birleşip savunmaKisa'da içeriği de götürür). */
   const BASLIK_RE = /\b(mudurlugune|baskanligina)\b|^konu\b|^ilgi\b|^sayin\b|geregini arz|bilgilerinize arz|arz ederim|saygilarimla/;
@@ -816,7 +819,7 @@ export function savunmaMetniAyikla(sayfalar, o = {}) {
     for (let i = bas + 1; i < satirlar.length; i++) {
       const k = f(satirlar[i]);
       if (!k || /savunma talebine cevaben|bu sayfaya ya da ayri bir dilekce/.test(k) || BASLIK_RE.test(k)) continue;
-      if (SON_RE.test(k) || /^tarih\b/.test(k) && k.length < 30) { if (govde.length) break; continue; }
+      if (SON_RE.test(k) || /^tarih\b/.test(k) && (k.length < 30 || /\b(ad soyad|adi soyadi|imza)\b/.test(k))) { if (govde.length) break; continue; }
       govde.push(satirlar[i]);
     }
   } else {
@@ -870,14 +873,16 @@ export function epostaTahmin(ad) {
 }
 /** Çalışanın savunmasının değerlendirmesi (uyarı bildirimindeki savunma paragrafı). o: { tutum, beyan, belgeSundu, alinti, savunmaMetni }.
     10.12.2026 (kullanıcı kararı): alinti (çalışanın kısa beyanı) varsa paragraf “… şeklinde beyanda bulunmuştunuz.” cümlesiyle başlar;
-    tanınan mazeretler ayrıca hukuki dille değerlendirilir. savunmaMetni (taranan belgeden okunan tam metin) mazeret tanımada kullanılır.
+    tanınan mazeretler ayrıca hukuki dille değerlendirilir. Belgeye giren mazeret cümlesi YALNIZ İK'nın gördüğü kısa beyana / alıntıya
+    dayanır (denetçi 10.12: tam metindeki "trafik sigortası", "hasta değildim" gibi geçişler yanlış mazeret üretiyordu); savunmaMetni
+    (taranan belgeden okunan tam metin) yalnız tutum ÖNERİSİNDE kullanılır.
     Dönüş: { tutum, mazeretler, pisman, secenekler: [{ v, ad, paragraf }], uyarilar (İK'ya; belgeye girmez), oneri } */
 export function savunmaDegerlendirme(t, o = {}) {
   const b = bilgi(t), imtina = !!(t.kapanis && t.kapanis.tur === 'imtina');
   const beyan = String(o.beyan || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().replace(/[.\s]+$/, '');
   const tutum = imtina ? 'imtina' : (o.tutum || '');
   const alinti = ['kabul', 'kismi', 'inkar'].indexOf(tutum) >= 0 || (!tutum && beyan) ? savunmaKisa(o.alinti || '', 300) : '';
-  const k = katla([beyan, o.alinti || '', o.savunmaMetni || ''].join(' ')), y = olayYorumu(t), delil = delilIfadesi(t, y), no = t.no ? t.no + ' sayılı ' : '', belge = !!o.belgeSundu;
+  const k = katla([beyan, o.alinti || ''].join(' ')), y = olayYorumu(t), delil = delilIfadesi(t, y), no = t.no ? t.no + ' sayılı ' : '', belge = !!o.belgeSundu;
   const mz = MAZERET.filter((m) => m[1].test(k)), mzMetin = mz.length ? birlestir(mz.map((m) => m[2])) : '';
   const pisman = PISMAN_RE.test(k);
   const uzgun = pisman ? ' ve yaşanan durumdan dolayı üzüntü duyduğunuzu ifade ettiğiniz' : '';

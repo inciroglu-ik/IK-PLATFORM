@@ -609,7 +609,7 @@ html.sv-sahne-kilit { overflow: hidden; }
 import { doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp, writeBatch, arrayUnion } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { db, kimlikBaslat, cikisYap, adBasliklari } from "./ortak/kimlik.js";
 import * as O from "./pano/ortak.js";
-import * as S from "./ortak/savunma.js?v=20261210b";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
+import * as S from "./ortak/savunma.js?v=20261210c";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
 
 const $ = (id) => document.getElementById(id);
 const el = O.el;
@@ -1297,14 +1297,15 @@ function yeniSayfa(kok, duz) {
        alanlar çıkarılıp bir kez daha denenir (kural yayınlanınca yedek yol hiç çalışmaz) */
     /* 10.12.2026: bilgilendirme e-postaları (talepte; eski kural bu alanları tanımaz → yedek yolda çıkarılır) */
     const EP = { mudurEposta: String(mEposta.value || '').trim().toLowerCase(), direktorEposta: String(dEposta.value || '').trim().toLowerCase() };
-    const yeniAlanVar = true;
     const eskiKuralOlay = () => { const o2 = Object.assign({}, olay); delete o2.ogrenme; delete o2.ek; delete o2.yok; return o2; };
+    const izinHatasi = (e) => /permission/i.test(String((e && (e.code || e.message)) || ''));
+    /* Yedek İKİ AŞAMALI (denetçi 10.12): önce yalnız e-posta alanları çıkarılır (ogrenme / ek / yok'u tanıyan kural canlıysa öğrenme tarihi
+       ve eksik bilgi cevapları KORUNUR); o da reddedilirse daha eski kural için ek bilgiler de çıkarılır. */
     const yedekli = async (yaz) => {
-      try { await yaz(olay, EP); } catch (e) {
-        if (!yeniAlanVar || !/permission/i.test(String((e && (e.code || e.message)) || ''))) throw e;
-        console.warn('savunma: güvenlik kuralı yeni alanları kabul etmedi; ek bilgiler olmadan gönderiliyor');
-        await yaz(eskiKuralOlay(), {});
-      }
+      try { await yaz(olay, EP); return; } catch (e) { if (!izinHatasi(e)) throw e; }
+      try { await yaz(olay, {}); console.warn('savunma: güvenlik kuralı e-posta alanlarını kabul etmedi; e-postalar talebe yazılmadı'); return; } catch (e) { if (!izinHatasi(e)) throw e; }
+      console.warn('savunma: güvenlik kuralı yeni alanları kabul etmedi; ek bilgiler olmadan gönderiliyor');
+      await yaz(eskiKuralOlay(), {});
     };
     try {
       if (duz) {
