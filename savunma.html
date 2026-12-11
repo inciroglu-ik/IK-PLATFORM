@@ -609,7 +609,7 @@ html.sv-sahne-kilit { overflow: hidden; }
 import { doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp, writeBatch, arrayUnion } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { db, kimlikBaslat, cikisYap, adBasliklari } from "./ortak/kimlik.js";
 import * as O from "./pano/ortak.js";
-import * as S from "./ortak/savunma.js?v=20261210c";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
+import * as S from "./ortak/savunma.js?v=20261211a";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
 
 const $ = (id) => document.getElementById(id);
 const el = O.el;
@@ -2450,7 +2450,7 @@ function taslakPaneli(sag, t, sol) {
       };
       const acBtn = el('button', { class: 'btn btn-lacivert sv-yorum-ac', type: 'button', 'aria-haspopup': 'dialog', html: IKON.sutun + 'Seçenekleri yan yana incele',
         on: { click: (e) => secimSahnesi({ kaynak: e.currentTarget, etiket: 'Savunma talebi · ' + (t.no || ''), baslik: 'Olay anlatımı hangisi olsun?',
-          aciklama: 'Müdürün açıklaması savunma talebine aynen yazılmaz; olay, ana fikri korunarak 4857 sayılı İş Kanunu ve yerleşik Yargıtay uygulaması çerçevesinde hukuki dille yorumlanır. Seçtiğiniz metin belgedeki olay paragraflarının yerine geçer, sonra düzenleyebilirsiniz. Müdürün anlatımı olgu olarak olay tespit tutanağında kalır.',
+          aciklama: 'Müdürün açıklaması savunma talebine aynen yazılmaz; olay, ana fikri korunarak 4857 sayılı İş Kanunu ve yerleşik Yargıtay uygulaması çerçevesinde hukuki dille yorumlanır. Seçtiğiniz metin belgedeki olay paragraflarının yerine geçer, sonra düzenleyebilirsiniz. Olay tespit tutanağı da aynı tespit diliyle (üçüncü şahıs) kurulur; müdürün yazdıkları hiçbir belgeye aynen girmez.',
           uyari: y.tanindi ? '' : 'Açıklamada belirgin bir eylem tanınamadı: seçtiğiniz metindeki teyit işaretini somut bilgiyle doldurun ya da müdürden eksik bilgi isteyin.',
           secenekler: y.secenekler.map((s) => Object.assign({ v: s.v, paragraflar: s.paragraflar, oneri: s.v === 'B', belgede: s === kul }, secenekAdAyir(s.ad))),
           sec: secildi, odak: () => alan.querySelector('.sv-yorum-ac') }) } });
@@ -2462,7 +2462,7 @@ function taslakPaneli(sag, t, sol) {
           el('div', { style: { minWidth: '0' } }, el('div', { class: 'sv-yorum-ad', text: kul ? ad.ad : 'Belgede özel metin' }),
             el('div', { class: 'sv-yorum-alt', text: kul ? 'Belgede kullanılıyor' + (ad.altAd ? ' · ' + ad.altAd : '') : 'Olay paragrafı Hukukçu ya da İK tarafından yazılmış; seçeneklerden biriyle değiştirebilirsiniz.' }))),
         kul ? el('p', { class: 'sv-yorum-onizleme', text: kul.paragraflar[0] || '' }) : null,
-        y.tanindi ? null : el('div', { class: 'sv-uyari-not', text: 'Açıklamada belirgin bir eylem tanınamadı: tespit edilen uygunsuz durum belgede somut yazılmadıkça onaylanamaz (olay paragrafındaki teyit işareti). Olay paragrafını düzenleyin ya da “Müdürden eksik bilgi iste” ile somut anlatım isteyin.' }),
+        y.tanindi ? null : el('div', { class: 'sv-uyari-not', text: 'Açıklamada belirgin bir eylem tanınamadı: tespit edilen uygunsuz durum belgede somut yazılmadıkça onaylanamaz (savunma talebinin olay paragrafındaki ve olay tespit tutanağındaki teyit işaretleri). Bu paragrafları müdürün yazdıklarını aynen kopyalamadan, tespit diliyle düzenleyin ya da “Müdürden eksik bilgi iste” ile somut anlatım isteyin.' }),
         acBtn);
       return kutu;
     };

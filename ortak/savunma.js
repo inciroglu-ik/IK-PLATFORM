@@ -225,7 +225,12 @@ const zamanMetni = (b) => b.tarih + (b.saat ? ' tarihinde saat ' + b.saat + ' su
    ana fikirden sapmadan hukuki dille yeniden yazılır. Girdide olmayan olgu (kamera kaydı, zarar tutarı, yaralanma …) EKLENMEZ.
    Üç seçenek: B fesih yönelimli (varsayılan) · A ölçülü (tespit ve yükümlülük) · C kısa. Eylem tanınamazsa paragraf ayrıntı için olay
    tespit tutanağına gönderme yapar ve İK Kontrol Notu uyarır (tanindi:false). Yargıtay kararı NUMARASI yazılmaz (yalnız yerleşik ilke);
-   emsal kararları Hukukçu (Ajan Ofisi) ayrıca ekler. Olay tespit tutanağı olgu belgesidir: müdürün anlatımı orada yazım düzeltilerek kalır. */
+   emsal kararları Hukukçu (Ajan Ofisi) ayrıca ekler.
+   11.12.2026 KULLANICI KARARI: müdürün anlatımı ve eksik bilgi cevapları (olumsuz sonuç, kural, kayıt) OLAY TESPİT TUTANAĞINA da aynen
+   girmez. Tutanak aynı tanıma motoruyla 3. şahıs tespit diliyle kurulur ("… isimli çalışanın … bağırdığı … tespit edilmiştir"); sonuç
+   tanınan kalemlerle, kural yalnız düzenlemenin adıyla, kayıt yalnız numara / kayıt türüyle yazılır. Tanınamayan anlatım ya da sonuç
+   belgeye yazılmaz: yerine teyit işareti konur (İK tespit diliyle yazar; işaret kalan belge onaylanamaz) — tutanakta tanınamayan sonuç
+   yalnız imzada doldurulacak boş satırdır. */
 const katla = (s) => ' ' + adAnahtari(s) + ' ';
 /* [anahtar, desen (katlanmış metin), "-dığınız" biçimi, ağır mı] — sıra metindeki mantıksal sıradır */
 const EYLEMLER = [
@@ -248,6 +253,8 @@ const EYLEMLER = [
   ['kontrol', /\b(kontrol\w*|onay\w*|denetim\w*|denetle\w*|gozetim\w*|takib\w*)( \w+){0,4} (yerine getirmeme\w*|yerine getirmedi\w*|yerine getirmemis\w*|yapmadan|yapilmadan|yapmadi\w*|yapilmadi\w*|yapmamis\w*|yapilmamis\w*|etmeden|edilmeden|etmedi\w*|edilmedi\w*|etmemis\w*|edilmemis\w*|ihmal\w*)/, 'işlemin kontrol ve onay sorumluluğunu yerine getirmediğiniz', false],
   ['talimat', /\b(talimat\w*|emr\w*)( \w+){0,3} (uyma\w*|yerine getirme\w*|yapma\w*|redd\w*|itiraz\w*)/, 'verilen talimata uymadığınız', false],
   ['gorevRed', /\b(gorev\w*|is\w*)( \w+){0,3} (yapmadi\w*|yapmayacag\w*|reddet\w*|yerine getirme\w*|yapmay\w*)/, 'size verilen görevi yerine getirmediğiniz', false],
+  /* 11.12.2026: "Görevin ihmali veya özensiz yapılması" konusunun en sık anlatımı (tanınmazsa tutanak da teyit işareti alır) */
+  ['ozensiz', /\b(ozensiz\w*|dikkatsiz\w*|savsakla\w*|gelisiguzel\w*|bastan savma\w*|ozen goster(me|mi)\w*)/, 'işinizi gereken özen ve dikkatle yapmadığınız', false],
   ['telefon', /\b(telefon\w*|cep\w*)( \w+){0,2} (kullan\w*|oyna\w*|mesgul\w*|ilgilen\w*|konus\w*)/, 'çalışma süresi içinde kişisel telefonla meşgul olduğunuz', false],
   ['kkd', /\b(kask\w*|baret\w*|eldiven\w*|koruyucu\w*|kkd|emniyet kemer\w*|is guvenligi\w*)/, 'iş sağlığı ve güvenliği kurallarına ve kişisel koruyucu donanım kullanma yükümlülüğüne uymadığınız', false],
   ['sigara', /\bsigara\w*/, 'sigara içilmesi yasak olan alanda sigara içtiğiniz', false],
@@ -389,7 +396,7 @@ function islemDurumu(kc, re) {
   return sonuc;
 }
 /* "zarar yoktur", "hasar oluşmadı", "araç çizilmedi" gibi OLUMSUZ yan cümleler sonuç sayılmaz (yalnız o yan cümle düşer) */
-const OLUMSUZ_RE = /\b((zarar|hasar|masraf|maliyet|kayip|sikayet|tahribat|cizik|gocuk|kirik)\w*( \w+){0,3} (yok|yoktur|bulunmuyor\w*|bulunmamaktadir|tespit edilemedi\w*|\w+(medi|madi|memis|mamis)\w*)|\w*(cizil|kiril|hasarlan|gocu)\w*(medi|madi|memis|mamis)\w*)\b/;
+const OLUMSUZ_RE = /\b((zarar|hasar|masraf|maliyet|kayip|sikayet|tahribat|cizik|gocuk|kirik|yaralan|huzursuz|gerginlik|rahatsiz)\w*( \w+){0,3} (yok|yoktur|bulunmuyor\w*|bulunmamaktadir|tespit edilemedi\w*|\w+(medi|madi|memis|mamis)\w*)|\w*(cizil|kiril|hasarlan|gocu|beklet|ertelen|aksa|gecik|yaralan|zedelen|bozul|etkilen)\w*(medi|madi|memis|mamis)\w*)\b/;
 /* cümlelere böl: kısaltma noktaları ve sayı içindeki noktalar (60.176,68 · 12.03.2026) bölmez (lookbehind YOK: eski Safari) */
 const cumleler = (s) => String(s || '').replace(/(^|[^\p{L}])(vb|vs|bkz|no|No|NO|ör|Ör|örn|Sn|sn)\./gu, '$1$2').replace(/(\d)\.(?=\d)/g, '$1\u0001')
   .split(/[.;!?\n]/).map((x) => x.replace(/\u0001/g, '.').trim()).filter(Boolean);
@@ -438,8 +445,26 @@ export function sonucKalemleri(t) {
   if (/\bsikayet\w*/.test(k) && /\bmusteri\w*/.test(k)) l.push('müşteri şikâyetine yol açılması');
   else if (/\bmusteri\w* (iliski\w*|memnuniyet\w*|sadakat\w*|kayb\w*|kaybet\w*|magdur\w*)/.test(k) || (/\bmusteri\w*/.test(k) && /\bolumsuz\w*/.test(k) && l.length)) l.push('müşteri ilişkisinin olumsuz etkilenmesi');
   if (/\b(ticari itibar\w*|itibar\w* (zede\w*|zarar\w*|kayb\w*|olumsuz\w*)|itibarin\w*|imaj\w*|prestij\w*)/.test(k)) l.push('Şirketimizin ticari itibarının zedelenmesi');
-  if (/\b(is akis\w*|aksadi\w*|aksamasi\w*|aksatt\w*)/.test(k)) l.push('iş akışının aksaması');
+  if (/\b(is akis\w*|aksadi\w*|aksamasi\w*|aksatt\w*|is durdu\w*|isler durdu\w*|hizmet durdu\w*)/.test(k)) l.push('iş akışının aksaması');
   else if (/\b(teslim\w*( \w+){0,3} gecik\w*|gec teslim\w*|gecikmeye (yol|neden|sebep)\w*)/.test(k)) l.push('işin / teslimatın gecikmesi');
+  /* 11.12.2026: sonuç belgeye yalnız tanınan kalemlerle girer (müdürün cümlesi aynen yazılmaz) → davranış olaylarında sık bildirilen
+     sonuçlar da tanınır. Girdide olmayan sonuç EKLENMEZ: her kalem açıklamada ya da müdürün sonuç cevabında geçen sözcüğe dayanır. */
+  if (/\bmusteri\w*( \w+){0,3} (beklet\w*|bekle(di|mek|mis|yerek|mek zorunda)\w*)/.test(k)) l.push('müşterinin bekletilmesi');
+  if (/\brandevu\w*( \w+){0,3} (ertelen\w*|iptal\w*|aksa\w*|kacir\w*|gecik\w*|kayd\w*)/.test(k)) l.push('müşteri randevusunun aksaması');
+  if (/\bmusteri\w*( \w+){0,3} rahatsiz\w*/.test(k)) l.push('müşterilerin rahatsız olması');
+  else if (/\b(calisan\w*|personel\w*|ekip\w*|arkadas\w*)( \w+){0,3} rahatsiz\w*/.test(k)) l.push('diğer çalışanların rahatsız olması');
+  if (/\b(huzursuz\w*|gerginli\w*|gerildi\w*|gerilmis\w*|is barisi\w*|calisma barisi\w*)/.test(k)) l.push('işyerinde huzursuzluk oluşması');
+  if (/\bmotivasyon\w*/.test(k)) l.push('ekip motivasyonunun olumsuz etkilenmesi');
+  if (/\b(kotu ornek\w*|olumsuz ornek\w*)/.test(k)) l.push('diğer çalışanlara olumsuz örnek oluşturulması');
+  if (/\b(is yuku\w*|isleri\w*|isini\w*|gorevi\w*)( \w+){0,4} (diger|baska) (calisan|personel|arkadas)\w*/.test(k) || /\b(diger|baska) (calisan|personel|arkadas)\w*( \w+){0,4} (ustlen\w*|yapmak zorunda\w*|devral\w*)/.test(k)) l.push('iş yükünün diğer çalışanlara aktarılması');
+  if (/\b(zaman kayb\w*|vakit kayb\w*|is gucu kayb\w*)/.test(k)) l.push('iş gücü ve zaman kaybı yaşanması');
+  if (/\bsatis\w* (kayb\w*|kaybet\w*|kacir\w*|iptal\w*)/.test(k)) l.push('satış kaybı yaşanması');
+  if (/\bguven\w* (sars\w*|zedelen\w*|kayb\w*|azal\w*)/.test(k)) l.push('güven ilişkisinin zedelenmesi');
+  if (/\bdisiplin\w*( \w+){0,2} (bozul\w*|zayifla\w*|zedelen\w*)/.test(k)) l.push('işyeri disiplininin zedelenmesi');
+  if (/\bhizmet kalite\w*/.test(k)) l.push('hizmet kalitesinin olumsuz etkilenmesi');
+  if (/\byaralan\w*/.test(k)) l.push('yaralanma meydana gelmesi');
+  else if (/\b(kaza riski\w*|kaza tehlike\w*|ramak kala\w*|can guvenlig\w*|tehlikeye at\w*|tehlike olustur\w*|tehlikeli durum\w*)/.test(k)) l.push('iş kazası tehlikesinin doğması');
+  if (!l.some((x) => /şikâyet/.test(x)) && /\bsikayet\w*/.test(k)) l.push('şikâyete konu olunması');
   return { kalemler: l, tutar, planli, zarar: alacak || masraf.length > 0 || /\b(zarar\w*|ek maliyet\w*|masraf\w*|mali kayip|maddi kayip)/.test(k) || hasarRe.test(k) };
 }
 /* Uygunsuzluğun riskleri ve işyeri düzenine etkisi: [uzun, kısa]. Fesih sözü YOK (A ölçülü seçenekte de kullanılır). */
@@ -557,10 +582,17 @@ export const YORUM_SECENEK = [
   { v: 'A', ad: 'Ölçülü (tespit ve yükümlülük)' },
   { v: 'C', ad: 'Kısa ve öz' }
 ];
-/** Olayın hukuki yorumu: { tanindi, isaret, secenekler: [{ v, ad, paragraflar }] }. Paragraflar savunma talebinde fiil cümlesinin
-    ardından gelir; müdürün metni içlerinde AYNEN yer almaz. */
-export function olayYorumu(t) {
-  const b = bilgi(t), i = olayIsaretleri(t), asil = KONU_ASIL[b.konu] || [];
+/* 2. şahıs ("-dığınız", "amirinize") → 3. şahıs ("-dığı", "amirine"): olay tespit tutanağı için (11.12.2026). Yalnız bu modülün ürettiği
+   kalıplara (EYLEMLER, isnat, tahsilat, geç gelme, kıyafet, üslup, karşı taraf) uygulanır; serbest metne uygulanmaz. */
+const UCUNCU_SOZ = { 'amirinize': 'amirine', 'kaydınızın': 'kaydının', 'size': 'kendisine', 'mesainizin': 'mesaisinin', 'tanımınıza': 'tanımına',
+  'arkadaşınıza': 'arkadaşına', 'yöneticinize': 'yöneticisine', 'durumunuza': 'durumuna', 'işinizi': 'işini' };
+export function ucuncuSahis(s) {
+  return String(s == null ? '' : s).replace(/\p{L}+/gu, (w) => UCUNCU_SOZ[w] || w.replace(/ğ(ınız|iniz|unuz|ünüz)$/u, (m, e) => 'ğ' + e[0]));
+}
+/* Olayın eylem bileşenleri (2. şahıs): savunma talebindeki hukuki yorum (olayYorumu) ve olay tespit tutanağı (tespitParagrafi, 3. şahsa
+   çevrilerek) ortak kullanır. asilDahil: konunun fiil cümlesinde söylenen asıl eylem de listeye girer (tutanakta fiil cümlesi yoktur). */
+function eylemBilesenleri(t, asilDahil) {
+  const b = bilgi(t), i = olayIsaretleri(t), asil = KONU_ASIL[b.konu] || [], dislanan = asilDahil ? [] : asil;
   const kk = katla(kendiMetni(t)), isnat = isnatMetni(t), tutar = tutarBul(kendiMetni(t));
   /* "müşterilerin de bulunduğu ortamda" yalnız davranış eylemlerinde (tahsilat / prosedür olayında müşteri sözcüğü ortam bildirmez) */
   const davranis = i.uslup || i.eylem.some((e) => ['bagirma', 'kufur', 'hakaret', 'tehdit', 'saldiri', 'kavga', 'telefon', 'uyuma', 'sigara', 'alkol', 'kiyafet'].indexOf(e) >= 0);
@@ -574,7 +606,14 @@ export function olayYorumu(t) {
   const tahsil = i.eylem.indexOf('tahsilat') >= 0, pros = i.eylem.indexOf('prosedur') >= 0;
   const tamam = /\b(tamamla\w*|teslim et\w*|teslim edil\w*|sonuclandir\w*)/.test(kk);
   const tahsilOn = (pros ? 'Şirket prosedürü ve talimatları gereği ' : '') + 'işlem sırasında ' + (i.musteri ? 'müşteriden ' : '') + 'tahsil edilmesi gereken ' + (tutar ? tutar + ' tutarındaki ' : '');
-  let eylemler = EYLEMLER.filter((e) => i.eylem.indexOf(e[0]) >= 0 && asil.indexOf(e[0]) < 0 && !(e[0] === 'prosedur' && tahsil))
+  /* konuya özgü ayrıntılı eylem (geç gelme süresi, kıyafetin adı): aynı asıl eylemin genel biçimi ayrıca yazılmaz */
+  const ozel = [];
+  if (b.konu === 'İşe geç gelme / erken ayrılma' && (i.sure || i.saat) && i.eylem.indexOf('erken') < 0)
+    ozel.push(['gec', i.sure ? 'mesainizin başlamasından yaklaşık ' + i.sure + ' sonra' + (i.saat ? ' (saat ' + i.saat + ')' : '') + ' işbaşı yaptığınız' : 'saat ' + i.saat + ' itibarıyla işbaşı yaptığınız']);
+  const giysi = KIYAFETLER.filter((x) => x[0].test(katla((t.olay || {}).aciklama))).map((x) => x[1]);
+  if (b.konu === 'Kılık kıyafet kurallarına aykırılık' && giysi.length)
+    ozel.push(['kiyafet', 'görev tanımınıza ve işyeri kurallarına uygun olmayan bir kıyafetle (' + birlestir(giysi) + ' ile) işyerinde bulunduğunuz']);
+  let eylemler = EYLEMLER.filter((e) => i.eylem.indexOf(e[0]) >= 0 && dislanan.indexOf(e[0]) < 0 && !(e[0] === 'prosedur' && tahsil) && !ozel.some((o) => o[0] === e[0]))
     .map((e) => (e[0] === 'tahsilat' ? tahsilOn + (tamam ? 'ödemeyi tahsil etmeden işlemi tamamladığınız' : 'ödemeyi tahsil etmediğiniz') : e[2]));
   /* kişi bazlı sorumluluk satırı: olay edilgen anlatılır, çalışana yalnız kendi satırı isnat edilir */
   if (isnat) {
@@ -582,17 +621,103 @@ export function olayYorumu(t) {
       : pros && !isnat.prosedur ? 'Şirket prosedürlerine ve talimatlarına aykırı işlem yapıldığı' : '';
     eylemler = [(baglam ? baglam + '; bu uygunsuzlukta ' : '') + isnat.metin];
   }
-  if (b.konu === 'İşe geç gelme / erken ayrılma' && (i.sure || i.saat) && i.eylem.indexOf('erken') < 0)
-    eylemler.unshift(i.sure ? 'mesainizin başlamasından yaklaşık ' + i.sure + ' sonra' + (i.saat ? ' (saat ' + i.saat + ')' : '') + ' işbaşı yaptığınız' : 'saat ' + i.saat + ' itibarıyla işbaşı yaptığınız');
-  const giysi = KIYAFETLER.filter((x) => x[0].test(katla((t.olay || {}).aciklama))).map((x) => x[1]);
-  if (b.konu === 'Kılık kıyafet kurallarına aykırılık' && giysi.length)
-    eylemler.unshift('görev tanımınıza ve işyeri kurallarına uygun olmayan bir kıyafetle (' + birlestir(giysi) + ' ile) işyerinde bulunduğunuz');
+  eylemler = ozel.map((o) => o[1]).concat(eylemler);
   const uslup = i.uslup ? 'işyeri ciddiyetiyle bağdaşmayan, kaba ve saygısız bir üslupla ' : '';
   if (!eylemler.length && i.uslup) eylemler.push('işyeri ciddiyetiyle bağdaşmayan, kaba ve saygısız bir üslup kullandığınız');
+  return { b, i, asil, isnat, ortam, hedef, eylemler, uslup: !isnat && i.uslup && eylemler.length && eylemler[0].indexOf('üslup') < 0 ? uslup : '' };
+}
+/* Teyit işaretleri: tanınamayan anlatım / sonuç belgeye aynen yazılmaz; İK tespit diliyle yazar (işaret kalan belge onaylanamaz) */
+const TESPIT_TEYIT = 'tespit edilen davranışın somut tanımı — ne yapıldı ya da yapılmadı; yöneticinin anlatımı aynen değil, tespit diliyle yazılır (ör. “müşteriye yüksek sesle bağırdığı”)';
+const SONUC_TEYIT = 'uygunsuzluğun doğurduğu olumsuz sonuç — yöneticinin bildirimi aynen değil, hukuki dille yazılır (ör. “müşterinin bekletilmesi”, “iş akışının aksaması”)';
+/** Olay tespit tutanağının tespit paragrafı (3. şahıs; 11.12.2026 kullanıcı kararı). Eylem tanınamazsa konunun kendisi (devamsızlık,
+    geç gelme, kıyafet: konu müdürün listeden seçtiği yapısal bilgidir) ya da teyit işareti — müdürün cümlesi hiçbir durumda yazılmaz. */
+export function tespitParagrafi(t) {
+  const e = eylemBilesenleri(t, true), b = e.b;
+  const kim = 'Şirketimizde ' + (b.unvan ? b.unvan + ' olarak ' : '') + 'görev yapan ' + (b.ad || 'ilgili') + ' isimli çalışanın';
+  const parca = [kim, zamanMetni(b), e.ortam, ucuncuSahis(e.hedef)].filter(Boolean);
+  /* "… Satış salonu konumunda, Şirket prosedürü …": yer adı eylemle karışmasın */
+  const on = parca.join(', ') + (/konumunda$/.test(parca[parca.length - 1]) ? ', ' : ' ');
+  let eylem = e.eylemler.map(ucuncuSahis);
+  if (!eylem.length && b.konu === 'Devamsızlık (izinsiz işe gelmeme)') eylem = ['yetkili amirinden izin almaksızın ve herhangi bir mazeret bildirmeksizin işe gelmediği'];
+  else if (!eylem.length && b.konu === 'İşe geç gelme / erken ayrılma') eylem = ['yetkili amirinden izin almaksızın çalışma saatlerine uymadığı (işe geç gelme / işten erken ayrılma)'];
+  else if (!eylem.length && b.konu === 'Kılık kıyafet kurallarına aykırılık') eylem = ['Şirket kılık kıyafet kurallarına uygun olmayan bir kıyafetle işyerinde bulunduğu'];
+  if (eylem.length) return on + e.uslup + birlestir(eylem) + ' tespit edilmiştir.';
+  return on + (b.konu && b.konu !== 'Diğer' ? '“' + b.konu + '” niteliğinde' : 'işyeri kurallarına aykırı') + ' bir davranışta bulunduğu tespit edilmiştir. ' + teyit(TESPIT_TEYIT);
+}
+/* Müdürün "aykırı davranılan kural / talimat" cevabından YALNIZ düzenlemenin adı (+ madde no): "araç teslim talimatına uyulmadı" →
+   "Araç Teslim Talimatı". Ad çıkarılamazsa konuya göre genel ad. Müdürün cümlesi belgeye girmez (11.12.2026). */
+/* sözcükler katlanmış (ASCII) biçimde sınanır: müdür Türkçe karakter kullanmasa da tanınır */
+const KURAL_TUR = [
+  [/^prosedur/, 'Prosedürü', 'Prosedürleri', 'ilgili Şirket prosedürü'], [/^talimat/, 'Talimatı', 'Talimatları', 'ilgili Şirket talimatı'],
+  [/^yonerge/, 'Yönergesi', 'Yönergeleri', 'ilgili Şirket yönergesi'], [/^yonetmeli/, 'Yönetmeliği', 'Yönetmelikleri', 'ilgili Şirket yönetmeliği'],
+  [/^genelge/, 'Genelgesi', 'Genelgeleri', 'ilgili Şirket genelgesi'], [/^politika/, 'Politikası', 'Politikaları', 'ilgili Şirket politikası'],
+  [/^kilavuz/, 'Kılavuzu', 'Kılavuzları', 'ilgili Şirket kılavuzu'], [/^standar/, 'Standardı', 'Standartları', 'ilgili Şirket standardı'],
+  [/^kural/, 'Kuralları', 'Kuralları', 'ilgili işyeri kuralları']
+];
+/* adın önündeki sözcüklerde durulacak yer: bağlaç / gösterme / genel sözcük, fiil ya da hal eki almış sözcük (yalnız uzun, ayırt edici ekler) */
+const KURAL_DUR = /^(ve|ile|bu|su|o|bir|her|ilgili|mevcut|yazili|sozlu|sirket\w*|firma\w*|isyeri\w*|kurum\w*|tum|butun|geregi|gore|uyarinca|olan|icin|dair|iliskin|hakkinda|kapsaminda|belirtilen|gecerli|aykiri|uygun|gibi|olarak|vb|vs)$/;
+const KURAL_FIIL = /(madan|meden|arak|erek|inca|ince|unca|unce|ken|mis|mus|maz|mez|mak|mek|yor|mali|meli|digi|dugu|tigi|tugu|daki|deki|taki|teki|nda|nde|ndan|nden|nin|nun)$/;
+const KISALTMA = { isg: 'İSG', kkd: 'KKD', pdks: 'PDKS', dms: 'DMS', kvkk: 'KVKK' };
+/* Türkçe karakter kullanılmadan yazılan sık sözcükler ("kilik kiyafet" → "kılık kıyafet"); yalnız sözcük ASCII ise uygulanır */
+const TR_YAZIM = { kilik: 'kılık', kiyafet: 'kıyafet', arac: 'araç', odeme: 'ödeme', satis: 'satış', musteri: 'müşteri', calisma: 'çalışma', gorev: 'görev',
+  is: 'iş', saglik: 'sağlık', sagligi: 'sağlığı', guvenlik: 'güvenlik', guvenligi: 'güvenliği', iscilik: 'işçilik', parca: 'parça', yikama: 'yıkama',
+  kullanim: 'kullanım', bakim: 'bakım', kisisel: 'kişisel', donanim: 'donanım', giris: 'giriş', cikis: 'çıkış', uniforma: 'üniforma', degisim: 'değişim', islem: 'işlem', islemleri: 'işlemleri' };
+const buyukBas = (w0) => {
+  const a = adAnahtari(w0), w = /^[a-z0-9]+$/.test(w0) && TR_YAZIM[a] ? TR_YAZIM[a] : w0;
+  return KISALTMA[a] || (w === 've' || w === 'ile' ? w : (w[0] === 'i' ? 'İ' : w[0] === 'ı' ? 'I' : w[0].toUpperCase()) + w.slice(1));
+};
+const KURAL_GENEL = {
+  'Devamsızlık (izinsiz işe gelmeme)': 'çalışma düzeni ve izin kuralları', 'İşe geç gelme / erken ayrılma': 'çalışma saatlerine ilişkin kurallar',
+  'Kılık kıyafet kurallarına aykırılık': 'kılık kıyafet kuralları', 'İş sağlığı ve güvenliği kurallarına aykırılık': 'iş sağlığı ve güvenliği kuralları ve talimatları',
+  'Müşteriye karşı uygunsuz davranış': 'müşteri ilişkilerine ilişkin davranış kuralları', [KONU_IS_ARKADASI]: 'işyeri davranış kuralları'
+};
+export function kuralReferansi(t) {
+  const ham = ekBilgi(t, 'kural');
+  if (!ham) return '';
+  const low = trKucuk(ham).replace(/[^\p{L}\d.\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const mm = /(\d{1,3})\s*\.?\s*madde|madde\s*(?:no\.?\s*)?(\d{1,3})|(?:^|\s)m\.\s*(\d{1,3})/u.exec(low);
+  const madde = mm ? ' (' + (mm[1] || mm[2] || mm[3]) + '. madde)' : '';
+  const sozler = low.replace(/\./g, ' ').split(' ').filter(Boolean), kat = sozler.map(adAnahtari);
+  if (kat.join(' ').indexOf('disiplin yonetmeli') >= 0) return 'İşyeri Çalışma ve Disiplin Yönetmeliği' + madde;
+  for (let k = 0; k < kat.length; k++) {
+    if (/^tanim/.test(kat[k]) && /^(gorev|is)$/.test(kat[k - 1] || '')) return 'görev tanımı' + madde;
+    const tur = KURAL_TUR.find((x) => x[0].test(kat[k]));
+    if (!tur) continue;
+    const once = [];
+    for (let j = k - 1; j >= 0 && once.length < 4; j--) {
+      const p = kat[j];
+      if ((KURAL_DUR.test(p) && p !== 've') || KURAL_FIIL.test(p) || (p.length >= 6 && /(ilan|ulan|ilen|ulen|nan|nen)$/.test(p)) || /\d/.test(p) || p.length < 2) break;
+      once.unshift(sozler[j]);
+    }
+    while (once.length && /^(ve|ile)$/.test(once[0])) once.shift();
+    if (!once.length) return tur[3] + madde;
+    return once.map(buyukBas).join(' ') + ' ' + (/(ler|lar)/.test(kat[k]) ? tur[2] : tur[1]) + madde;
+  }
+  /* düzenleme adı yok: cevaptaki konu sözcüğüne, o da yoksa olayın konusuna göre genel ad */
+  const kk = ' ' + kat.join(' ') + ' ';
+  const genel = /\b(mesai\w*|vardiya\w*|calisma saat\w*|giris saat\w*|cikis saat\w*)/.test(kk) ? 'çalışma saatlerine ilişkin kurallar'
+    : /\b(kiyafet\w*|kilik\w*|uniforma\w*)/.test(kk) ? 'kılık kıyafet kuralları'
+      : /\b(isg|kkd|is guvenlig\w*|is sagligi\w*|koruyucu\w*)/.test(kk) ? 'iş sağlığı ve güvenliği kuralları ve talimatları'
+        : /\b(tahsilat\w*|odeme\w*|kasa\w*)/.test(kk) ? 'tahsilat ve ödeme kuralları' : /\bizin\w*/.test(kk) ? 'izin kuralları' : '';
+  return (genel || KURAL_GENEL[bilgi(t).konu] || 'ilgili Şirket prosedürü ve talimatları') + madde;
+}
+/* Olaya ilişkin kayıtlar: numaralı kayıtlar (iş emri / fatura / icra dosyası …; açıklama + eksik bilgi cevapları) ve müdürün kayıt
+   cevabında geçen kayıt türleri (kamera, PDKS, e-posta …). Müdürün cümlesi belgeye girmez (11.12.2026). */
+export function kayitReferansi(t) {
+  const ekKayit = ekBilgi(t, 'kayit');
+  const nolar = kayitNolari([kendiMetni(t), ekKayit, ekBilgi(t, 'sonuc')].filter(Boolean).join('\n'));
+  const turler = ekKayit ? DELIL_TANI.filter((x) => x[0].test(katla(ekKayit)) && x[1] !== 'yazılı prosedür / talimat'
+    && !nolar.some((n) => n.split(' ')[0] === x[1].split(' ')[0])).map((x) => x[1]) : [];
+  return { nolar, turler, ek: !!ekKayit, liste: nolar.concat(turler) };
+}
+/** Olayın hukuki yorumu: { tanindi, isaret, secenekler: [{ v, ad, paragraflar }] }. Paragraflar savunma talebinde fiil cümlesinin
+    ardından gelir; müdürün metni içlerinde AYNEN yer almaz. */
+export function olayYorumu(t) {
+  const { b, i, asil, isnat, ortam, hedef, eylemler, uslup } = eylemBilesenleri(t, false);
   const tanindi = eylemler.length > 0 || asil.some((a) => i.eylem.indexOf(a) >= 0);
   const on = [zamanMetni(b), ortam, hedef].filter(Boolean).join(', ');
   let olay;
-  if (eylemler.length) olay = 'Yöneticinizin bildirimine ve olay tespit tutanağına göre ' + on + ' ' + (!isnat && i.uslup && eylemler[0].indexOf('üslup') < 0 ? uslup : '') + birlestir(eylemler) + ' bildirilmiştir.';
+  if (eylemler.length) olay = 'Yöneticinizin bildirimine ve olay tespit tutanağına göre ' + on + ' ' + uslup + birlestir(eylemler) + ' bildirilmiştir.';
   else if (asil.length && tanindi) olay = '';
   else olay = 'Yöneticinizin bildirimine ve olay tespit tutanağına göre ' + on + ' “' + b.konu + '” niteliğinde bir davranışta bulunduğunuz bildirilmiş olup olayın ayrıntıları ekteki olay tespit tutanağında yer almaktadır.';
   /* 08.12.2026: savunma talebinde uygunsuz durum somut yazılmadan belge gönderilmez — eylem tanınamadıysa teyit işareti (onay/PDF kilidi).
@@ -603,23 +728,18 @@ export function olayYorumu(t) {
   const sk = sonucKalemleri(t), rk = RISK[riskAnahtari(b.konu, i, isnat)];
   const tazmin = sk.zarar && b.konu !== 'Şirket varlığına zarar / kayıp';
   /* 09.12.2026 kullanıcı kararı: müdürün "uygunsuz durumun oluşturduğu olumsuz sonuç" cevabı (zorunlu alan, olay.ek.sonuc) savunma
-     talebinde HER ZAMAN yer alır: anahtar sözcükle tanınan kalemler hukuki dille, müdürün bildirimi tırnak içinde (çalışan neye cevap
-     vereceğini somut görür; tanınmayan sonuç kaybolmaz). Uyarı bildirimi de aynı cümleyi kullanır (sonucMetni). */
-  const ekSonucM = ekBilgi(t, 'sonuc'), sonucBildirim = ekSonucM ? cumleDuzeni(ekSonucM).replace(/[.\s]+$/, '') : '';
-  const sonuc = sk.kalemler.length
-    ? 'Bildirime göre söz konusu uygunsuzluk; ' + birlestir(sk.kalemler) + ' sonuçlarını doğurmuştur.' + (sonucBildirim ? ' Yöneticinizin bildirdiği olumsuz sonuç: “' + sonucBildirim + '”.' : '')
-    : sonucBildirim ? 'Yöneticinizin bildirimine göre söz konusu uygunsuzluk şu olumsuz sonucu doğurmuştur: “' + sonucBildirim + '”.' : '';
+     talebinde HER ZAMAN yer alır. 11.12.2026 kullanıcı kararı: AYNEN (tırnak içinde) yazılmaz — tanınan kalemler hukuki dille; cevap var
+     ama hiçbir kalem tanınamadıysa teyit işareti (İK hukuki dille yazar, onay / PDF kilidi). Uyarı bildirimi aynı cümleyi kullanır. */
+  const sonuc = sk.kalemler.length ? 'Bildirime göre söz konusu uygunsuzluk; ' + birlestir(sk.kalemler) + (sk.kalemler.length > 1 ? ' sonuçlarını' : ' sonucunu') + ' doğurmuştur.'
+    : ekBilgi(t, 'sonuc') ? 'Bildirime göre söz konusu uygunsuzluk; ' + teyit(SONUC_TEYIT) + ' sonucunu doğurmuştur.' : '';
   const riskP = [rk[0], tazmin ? TAZMIN : ''].filter(Boolean).join(' ');
   const riskK = [sonuc, rk[1], tazmin ? 'Zararın tazminine ilişkin yasal haklarımız saklıdır.' : ''].filter(Boolean).join(' ');
   const n = nitelendirme(b.konu, i, b.onceki, sk);
-  /* iş emri / fatura / icra dosyası no (08.12.2026 hukuk talimatı: kayıt no savunma talebinde yazılı) */
-  /* 08.12.2026 hukuk talimatı (2. metin): müdürün eksik bilgi listesinde bildirdiği kural / talimat ve kayıt referansı (kısa ise; uzunsa
-     yalnız olay tespit tutanağına girer). Müdürün olay anlatımı AYNEN yazılmaz kuralı korunur: bunlar olgu anlatımı değil, referanstır. */
-  const ekKayit = ekBilgi(t, 'kayit'), ekKural = ekBilgi(t, 'kural');
-  const kayitlar = kayitNolari([kendiMetni(t), ekKayit, ekBilgi(t, 'sonuc')].filter(Boolean).join('\n'));
-  const kayit = kayitlar.length ? 'Olaya ilişkin kayıt: ' + kayitlar.join('; ') + '.'
-    : ekKayit && ekKayit.length <= 160 ? 'Olaya ilişkin bildirilen kayıt / belge: ' + ekKayit.replace(/[.\s]+$/, '') + '.' : '';
-  const kural = ekKural && ekKural.length <= 160 ? 'Bildirime göre aykırı davranıldığı belirtilen kural / talimat: “' + ekKural.replace(/[.\s]+$/, '') + '”.' : '';
+  /* iş emri / fatura / icra dosyası no (08.12.2026 hukuk talimatı: kayıt no savunma talebinde yazılı) ve müdürün eksik bilgi listesinde
+     bildirdiği kural / kayıt — 11.12.2026: yalnız referans olarak (düzenlemenin adı, kayıt numarası / türü); müdürün cümlesi yazılmaz. */
+  const kr = kayitReferansi(t), kuralAd = kuralReferansi(t), kayitlar = kr.nolar;
+  const kayit = !kr.liste.length ? '' : (kr.turler.length ? 'Olaya ilişkin kayıt / belge: ' : 'Olaya ilişkin kayıt: ') + kr.liste.join('; ') + '.';
+  const kural = kuralAd ? 'Bildirime göre davranışın aykırı olduğu düzenleme: ' + kuralAd + '.' : '';
   const kisa = (eylemler.length
     ? olay.replace(/^Yöneticinizin bildirimine ve olay tespit tutanağına göre /, 'Bildirime göre ').replace(/ bildirilmiştir\.$/, ' bildirilmiş olup bu davranış ') + n[2] + ' kapsamında değerlendirilmektedir.'
     : (olayIstem ? olayIstem + ' ' : '') + 'Bildirilen davranış ' + n[2] + ' kapsamında değerlendirilmektedir.') + (kural ? ' ' + kural : '') + (kayit ? ' ' + kayit : '') + ' ' + riskK;
@@ -652,7 +772,8 @@ export function yorumUygula(paragraflar, t, secenek, yerine) {
   const yer = ilk >= 0 ? ilk : Math.min(1, kalan.length);
   return kalan.slice(0, yer).concat(yeni, kalan.slice(yer)).slice(0, SINIR.paragrafSay);
 }
-/** Olay tespit tutanağı için: müdürün anlatımı (olgu) korunur, yalnız yazımı düzeltilir (TAMAMI BÜYÜK HARF → cümle düzeni) */
+/** Yazım düzeni (TAMAMI BÜYÜK HARF → cümle düzeni). 11.12.2026'dan beri müdürün metni hiçbir belgeye girmediğinden belge üretiminde
+    kullanılmaz; yalnız ekranda gösterim için yardımcıdır. */
 export function cumleDuzeni(s) {
   const t = String(s || '').replace(/\s+/g, ' ').trim();
   const harf = t.replace(/[^\p{L}]/gu, ''), buyuk = harf.replace(/[^\p{Lu}]/gu, '');
@@ -944,6 +1065,7 @@ export function tespitDili(s, onEk) {
     .replace(/Bildirilen davranış/g, 'Söz konusu davranışınız').replace(/Bildirilen olay/g, 'Söz konusu olay')
     .replace(/Bildirime göre söz konusu uygunsuzluk;/g, 'Söz konusu uygunsuzluk;')
     .replace(/Bildirime göre aykırı davranıldığı belirtilen kural \/ talimat:/g, 'Davranışınızın aykırı olduğu kural / talimat:')
+    .replace(/Bildirime göre davranışın aykırı olduğu düzenleme:/g, 'Davranışınızın aykırı olduğu düzenleme:')
     .replace(/ bildirilmektedir\./g, ' tespit edilmiştir.').replace(/ekteki olay tespit tutanağında/g, 'olay tespit tutanağında');
 }
 /* Savunma talebinde olay anlatımı OLMAYAN paragraflar (taraflar, tekrar, süre, vazgeçme, giriş, sonuç) */
@@ -962,7 +1084,10 @@ export function uyariOlayKaynak(t, istem, onEk) {
   if (!sablonMu) metin = tespitDili(aday, onEk);
   else if (y.olay) metin = tespitDili([y.olay, ekler].filter(Boolean).join(' '), onEk);
   else metin = (onEk || '') + 'söz konusu davranışınızın bildirildiği şekilde gerçekleştiği sabit görülmüştür.' + (ekler ? ' ' + tespitDili(ekler) : '');
-  const sp = p.find((x) => SONUC_P_RE.test(x));
+  /* 11.12.2026 öncesi onaylanan taslakta müdürün sonuç bildirimi tırnak içinde yer alabilir: uyarıya taşınmaz (yalnız tanınan kalemler) */
+  let sp = p.find((x) => SONUC_P_RE.test(x)) || '';
+  sp = sp.replace(/\s*Yöneticinizin bildirdiği olumsuz sonuç: “[^”]*”\.?/g, '').trim();
+  if (/^Yöneticinizin bildirimine göre söz konusu uygunsuzluk şu olumsuz sonucu doğurmuştur: “/.test(sp)) sp = '';
   return { metin, sonuc: tespitDili(sp || y.sonucMetni), kaynak: sablonMu ? 'sablon' : 'talep' };
 }
 /** UYARI BİLDİRİMİ (hukuk birimi formu; talep kapandıktan sonra). o: { tur, beyan, tutum, belgeSundu, secenek, karar, onceki, istem, alinti, savunmaMetni }
@@ -1005,21 +1130,21 @@ export function uyariSablonu(t, o) {
     imzalar: [{ baslik: 'İŞVEREN', ad: SIRKET, unvan: '' }]
   };
 }
-/** Olay tespit tutanağı */
+/** Olay tespit tutanağı. 11.12.2026 kullanıcı kararı: müdürün anlatımı ve altına yazdıkları (olumsuz sonuç, kural, kayıt) AYNEN girmez —
+    tespit paragrafı 3. şahıs hukuki dille (tespitParagrafi), sonuç tanınan kalemlerle, kural düzenlemenin adıyla, kayıt numara / türüyle.
+    Tanınamayan anlatım için teyit işareti (İK yazar), tanınamayan sonuç için doldurulacak boş satır. */
 export function tutanakSablonu(t) {
-  const b = bilgi(t), sk = sonucKalemleri(t), ekKayit = ekBilgi(t, 'kayit'), ekSonuc = ekBilgi(t, 'sonuc'), ekKural = ekBilgi(t, 'kural');
-  const kayitlar = kayitNolari([kendiMetni(t), ekKayit, ekSonuc].filter(Boolean).join('\n'));
-  /* 08.12.2026 hukuk talimatı: tutanakta uygunsuzluğun sonucu / hasar bulgusu (bildirimden) ya da doldurulacak boş satır.
-     Müdür eksik bilgi listesinde sonucu / kaydı yazdıysa olgu olarak aynen (yazımı düzeltilerek) girer; "yok" dediyse boş satır konmaz. */
+  const b = bilgi(t), sk = sonucKalemleri(t), kr = kayitReferansi(t), kural = kuralReferansi(t), ekSonuc = ekBilgi(t, 'sonuc');
+  /* 08.12.2026 hukuk talimatı: tutanakta uygunsuzluğun sonucu / hasar bulgusu ya da doldurulacak boş satır; "yok" denince boş satır konmaz */
   const hasarBeklenir = ['Şirket varlığına zarar / kayıp', 'İş sağlığı ve güvenliği kurallarına aykırılık', 'Görevin ihmali veya özensiz yapılması'].indexOf(b.konu) >= 0
     || olayIsaretleri(t).eylem.indexOf('hasar') >= 0;
-  const nokta = (s) => cumleDuzeni(s).replace(/[.\s]+$/, '') + '.';
-  const sonucSatiri = ekSonuc ? 'Bildirilen sonuç / etki: ' + nokta(ekSonuc)
-    : sk.kalemler.length ? 'Bildirilen sonuç / etki: ' + birlestir(sk.kalemler) + '.'
+  /* sonuç tanınamadıysa tutanakta imza sırasında doldurulacak boş satır (savunma talebinde ise teyit işareti: orada İK hukuki dille yazar) */
+  const sonucSatiri = sk.kalemler.length ? 'Olayın sonucu / etkisi: ' + birlestir(sk.kalemler) + '.'
+    : ekSonuc ? 'Olayın sonucu / etkisi: ………………………………………………………………………………'
       : hasarBeklenir && !yokMu(t, 'sonuc') ? 'Tespit edilen hasar / tahribat / mali kayıp ya da etki (varsa tutar, parça / bölge): ………………………………………………………………………………' : '';
-  const kayitSatiri = ekKayit ? 'İlgili kayıt / belge: ' + nokta(ekKayit)
-    : kayitlar.length ? 'İlgili kayıt: ' + kayitlar.join('; ') + '.' : (hasarBeklenir || sk.kalemler.length) && !yokMu(t, 'kayit') ? 'İlgili iş emri / kayıt no: ……………………………' : '';
-  const kuralSatiri = ekKural ? 'Aykırı davranıldığı bildirilen kural / talimat: ' + nokta(ekKural) : '';
+  const kayitSatiri = kr.liste.length ? (kr.turler.length ? 'İlgili kayıt / belge: ' : 'İlgili kayıt: ') + kr.liste.join('; ') + '.'
+    : (kr.ek || hasarBeklenir || sk.kalemler.length) && !yokMu(t, 'kayit') ? 'İlgili iş emri / kayıt no: ……………………………' : '';
+  const kuralSatiri = kural ? 'Aykırı davranılan düzenleme: ' + kural + '.' : '';
   const tanik = b.taniklar.length ? b.taniklar : ['', ''];
   while (tanik.length < 2) tanik.push('');
   return {
@@ -1029,13 +1154,12 @@ export function tutanakSablonu(t) {
       .concat(b.konu === KONU_IS_ARKADASI ? [['Olayın diğer tarafı', b.karsiTaraf || teyit('olayın diğer tarafı')], ['Karşılıklı eylem', b.karsilikli === 'tek' ? 'Hayır, tek taraflı' : b.karsilikli === 'karsilikli' ? 'Evet, karşılıklı' : teyit('karşılıklı mı')]] : [])
       .concat([['Tutanak tarihi / saati', '……/……/20……   saat ……:……']]),
     paragraflar: [
-      zamanMetni(b) + ' aşağıda açıklanan olay tarafımızca görülmüş ve tespit edilmiştir:',
-      cumleDuzeni(b.aciklama),   /* tutanak olgu belgesidir: anlatım korunur, yalnız yazım düzeltilir */
+      tespitParagrafi(t),   /* 3. şahıs tespit dili: müdürün anlatımı AYNEN girmez (11.12.2026) */
       kuralSatiri,
       sonucSatiri,
       kayitSatiri,
       b.konu === KONU_IS_ARKADASI ? 'Olay sırasında sarf edilen sözler (tanıkların duyduğu şekliyle): “………………………………………………………………………………………………”' : '',
-      'İşbu tutanak, olayın aynen tespiti amacıyla düzenlenmiş; okunarak aşağıda adı ve imzası bulunan kişilerce birlikte imza altına alınmıştır. Tutanak konusu çalışanın imzadan imtina etmesi halinde bu durum tutanağa ayrıca yazılır. Tanıkların ayrıntılı beyanları ekteki “Tanık Beyanı” sayfalarındadır.'
+      'İşbu tutanak, olayın tespiti amacıyla düzenlenmiş; okunarak aşağıda adı ve imzası bulunan kişilerce birlikte imza altına alınmıştır. Tutanak konusu çalışanın imzadan imtina etmesi halinde bu durum tutanağa ayrıca yazılır. Tanıkların ayrıntılı beyanları ekteki “Tanık Beyanı” sayfalarındadır.'
     ].filter(Boolean),
     ozel: null,
     imzalar: [{ baslik: 'Tutanağı Düzenleyen', ad: b.mudur, unvan: b.mudurUnvan }].concat(tanik.slice(0, 3).map((a, i) => ({ baslik: (i + 1) + '. Tanık', ad: a, unvan: '' })))
