@@ -624,7 +624,7 @@ const HESAP = OTURUM.hesap, HID = OTURUM.hid, HAM_AD = String(HESAP.ad || ''), A
 const KURUCU = HESAP.olusturan === 'kurulum' && (HESAP.roller || []).indexOf('ik') >= 0;
 const DIREKTOR = (HESAP.roller || []).indexOf('direktor') >= 0;
 const ROL_AD = ROL_ADI[ROLLER.find((r) => (HESAP.roller || []).indexOf(r) >= 0)] || '';
-const UNVAN = ROL_ADI[['satis_mudur', 'servis_mudur', 'idari_mudur', 'mudur', 'direktor'].find((r) => (HESAP.roller || []).indexOf(r) >= 0)] || 'Yönetici';
+const UNVAN = ROL_ADI[['satis_mudur', 'servis_mudur', 'idari_mudur', 'mudur', 'direktor', 'ik'].find((r) => (HESAP.roller || []).indexOf(r) >= 0)] || 'Yönetici';   /* 10.12.2026: yalnız İK rolündeki tam yetkili talep açarsa "İnsan Kaynakları" */
 acilisMetni('Yetki denetleniyor…');
 
 /* (08.12.2026) TAM YETKİLİ (savunmaAyar/erisim.tam, listeyi yalnız kurucu değiştirir): İK ekibinin tüm yetkileri + ekip listesi
@@ -2656,7 +2656,7 @@ async function ayarSayfasi(kok) {
     const veri = { hidler: sira, guncelleme: serverTimestamp(), guncelleyen: HAM_AD };
     if (tamSet.size) veri.tam = Array.from(tamSet).slice(0, 5);
     await setDoc(doc(db, 'savunmaAyar', 'erisim'), veri);
-    ERISIM = { hidler: veri.hidler, tam: veri.tam || [] }; ekipCiz(); tamCiz();
+    ERISIM = { hidler: veri.hidler, tam: veri.tam || [] }; TAM = ERISIM.tam.indexOf(HID) >= 0; ekipCiz(); tamCiz();
   }
   const tamKart = el('section', { class: 'sv-kart' }, el('h3', { text: 'Tam yetkili' }),
     el('div', { class: 'sv-kart-alt', text: 'İK ekibinin tüm yetkilerine ek olarak TÜM aktif çalışanlar için savunma talebi açar (ekip listesi = tüm çalışanlar). Eklenen kişi İK ekibine de eklenir; kaydedince ekip listeleri otomatik güncellenir. Tam yetkiden çıkarılan kişi İK ekibinde kalır (İK ekibinden de çıkarmak için yukarıdaki ×). Listeyi yalnız kurulum İK hesabı değiştirir (en çok 5 kişi, yalnız yönetim rolündeki hesaplar).' }));
@@ -2669,8 +2669,9 @@ async function ayarSayfasi(kok) {
   }
   tamCiz();
   if (KURUCU) {
-    /* yalnız sayfaya girebilen (yönetim rolü) aktif hesaplar: başka rol svIk yetkisini sayfa dışından kullanmasın (denetçi bulgusu) */
-    const tsec = el('select', { class: 'secim', id: 'svTamSec' }, el('option', { value: '', text: 'Kişi ekle…' }), ...hesaplar.filter((h) => h.aktif !== false && h.hid !== HID && (h.roller || []).some((r) => ROLLER.indexOf(r) >= 0)).sort((a, b) => String(a.ad).localeCompare(String(b.ad), 'tr')).map((h) => el('option', { value: h.hid, text: kisiAd(h.ad) })));
+    /* yalnız sayfaya girebilen (yönetim rolü) aktif hesaplar: başka rol svIk yetkisini sayfa dışından kullanmasın (denetçi bulgusu).
+       10.12.2026 (kullanıcı): kurucu KENDİNİ de ekleyebilir — müdür olmadığı için ekip listesi yoktu; tam yetkiyle tüm çalışanlar için talep açar. */
+    const tsec = el('select', { class: 'secim', id: 'svTamSec' }, el('option', { value: '', text: 'Kişi ekle…' }), ...hesaplar.filter((h) => h.aktif !== false && (h.roller || []).some((r) => ROLLER.indexOf(r) >= 0)).sort((a, b) => String(a.ad).localeCompare(String(b.ad), 'tr')).map((h) => el('option', { value: h.hid, text: kisiAd(h.ad) + (h.hid === HID ? ' (siz)' : '') })));
     tsec.addEventListener('change', () => { if (tsec.value) {
       if (tamSet.size >= 5) O.bildirim('En çok 5 kişi.');
       else if (!ekip.has(tsec.value) && ekip.size >= 10) O.bildirim('İK ekibi dolu (10 kişi); önce İK ekibinden birini çıkarın.');
@@ -2722,6 +2723,9 @@ async function ayarSayfasi(kok) {
       const bagli = new Set(); Object.values(K).forEach((x) => x.liste.forEach((p) => bagli.add(S.adAnahtari(p.ad))));
       const sahipsiz = personel.filter((p) => p.mudurluk && !bagli.has(S.adAnahtari(p.ad))).length;
       kadroSonuc.textContent = Object.keys(K).length + ' yönetici için ekip listesi yazıldı (' + kisi + ' çalışan). Müdürlüğündeki kişinin portal hesabı olmayan ' + sahipsiz + ' çalışan listede yok.';
+      /* 10.12.2026: kendi ekip listesi de değişmiş olabilir (kurucu kendini tam yetkiliye ekledi / çıkardı) → sayfa yenilenmeden
+         "Yeni savunma talebi" açılsın ya da kapansın (KADRO yalnız açılışta okunuyordu) */
+      KADRO = K[HID] ? Object.assign({}, K[HID]) : null;
       O.bildirim('Ekip listeleri güncellendi.');
     } catch (e) { hataPenceresi('Güncellenemedi', 'Ekip listelerini güncelle › ' + adim, e); }
     kadroBtn.disabled = false; kadroBtn.textContent = 'Ekip listelerini güncelle';
@@ -2773,7 +2777,7 @@ async function eslemeKaydet(eposta, ekMudurluk) {
 
 if (TALEP_HAZIR) ciz();
 setTimeout(() => { if (!TALEP_HAZIR) { acilisGizle(); ciz(); } }, 8000);
-if (TEST_KANCA()) window.__SV = { S, TALEP, ciz, rota, pdfYukle: () => pdfHazir(), okumaModu, IKEKIP: () => IKEKIP, KADRO: () => KADRO, TAM: () => TAM };
+if (TEST_KANCA()) window.__SV = { S, TALEP, ciz, rota, pdfYukle: () => pdfHazir(), okumaModu, IKEKIP: () => IKEKIP, KADRO: () => KADRO, TAM: () => TAM, UNVAN: () => UNVAN };
 function TEST_KANCA() { return !!window.__TEST; }
 </script>
 </body>
