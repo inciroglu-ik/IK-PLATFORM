@@ -150,6 +150,10 @@ service cloud.firestore {
     function listeKorumasi(h) { return primKorumasi(h) && gorusmeKorumasi(h) && svKorumasi(h); }
     // Savunma Talepleri İK ekibi = kurucu hesap + savunmaAyar/erisim listesi (kullanımı: SAVUNMA TALEPLERİ bölümü ve svEposta)
     function svIk() { return kurucuHesap() || (gecerli() && exists(yol('savunmaAyar', 'erisim')) && (benimHid() in svListe() || benimHid() in svTamListe())); }
+    // (12.12.2026) SİLME YETKİSİ (savunmaAyar/erisim.silme, isteğe bağlı, en çok 5, İK ekibinin alt kümesi; listeyi yalnız kurucu
+    // değiştirir): talebi TÜM kayıtlarıyla (taslaklar, onaylı PDF'ler, taramalar, sonuçlandırma) kalıcı siler. Kurucu her zaman silebilir.
+    function svSilmeListe() { return get(yol('savunmaAyar', 'erisim')).data.get('silme', []); }
+    function svSilme() { return kurucuHesap() || (gecerli() && exists(yol('savunmaAyar', 'erisim')) && benimHid() in svSilmeListe()); }
     match /hesaplar/{h} {
       allow get: if ik() || (gecerli() && benimHid() == h);
       allow list: if ik();
@@ -1088,10 +1092,12 @@ service cloud.firestore {
     // personel listesindeki "Müdürlük" alanından üretir). Direktörler TÜM talepleri görür; Hukukçu taslaklarını (ik/taslak) ve
     // onaylanmış PDF'leri (ekler) GÖREMEZ. İK ekibi = kurucu hesap + savunmaAyar/erisim listesi (en çok 10 kişi; listeyi yalnız kurucu
     // değiştirir). Durum akışı: ik_onayinda → (İK) onaylandi | reddedildi · (müdür) iptal; onaylandi → (müdür ya da İK) kapandi.
+    // (12.12.2026) Talep yalnız svSilme ile (kurucu + erisim.silme) TÜM alt kayıtlarıyla silinir; başka hiçbir yolla silinmez.
     function svErisimGecerli(y) {
-      return y.keys().hasOnly(['hidler', 'tam', 'guncelleme', 'guncelleyen']) && y.keys().hasAll(['hidler', 'guncelleme', 'guncelleyen'])
+      return y.keys().hasOnly(['hidler', 'tam', 'silme', 'guncelleme', 'guncelleyen']) && y.keys().hasAll(['hidler', 'guncelleme', 'guncelleyen'])
         && y.hidler is list && y.hidler.size() >= 1 && y.hidler.size() <= 10
         && (!('tam' in y) || (y.tam is list && y.tam.size() <= 5 && y.hidler.hasAll(y.tam)))
+        && (!('silme' in y) || (y.silme is list && y.silme.size() <= 5 && y.hidler.hasAll(y.silme)))
         && benimHid() in y.hidler
         && y.guncelleme == request.time && y.guncelleyen == hesap().ad;
     }
@@ -1283,12 +1289,15 @@ service cloud.firestore {
       allow create: if otomatikKimlik(id) && svYeni(request.resource.data);
       allow update: if request.resource.data.guncelleme == request.time && request.resource.data.olusturma == resource.data.olusturma
         && svGecis(id, request.resource.data, resource.data);
-      allow delete: if false;
+      // (12.12.2026) yalnız silme yetkilisi ve YALNIZ silme kaydıyla (savunmaSilinen) aynı istekte: kayıt bırakmadan silinemez (denetçi).
+      // Sayfa önce alt kayıtları (ik, ekler, tarama, savunmaSonuc) siler, talebi EN SON — kayıtla birlikte toplu yazımda.
+      allow delete: if svSilme() && !exists(yol('savunmaSilinen', id)) && existsAfter(yol('savunmaSilinen', id));
       // Hukukçu taslakları (savunma talebi, tutanak, imtina tutanağı) ve uyarı bildirimi taslağı (27.11.2026; YALNIZ talep kapandıktan
       // sonra yazılır): YALNIZ İK ekibi (direktör ve müdür göremez). Her dal önce belge adını denetler (öteki dal kısa devre yapar).
+      // (12.12.2026) taslak yalnız VAR OLAN talebe yazılır: silinmiş talebin altında sahipsiz taslak kalmasın.
       match /ik/{b} {
         allow get: if (b == 'taslak' || b == 'uyari') && svIk();
-        allow create, update: if (b == 'taslak' && svIk()
+        allow create, update: if (b == 'taslak' && svIk() && exists(yol('savunmalar', id))
             && request.resource.data.keys().hasOnly(['istem', 'tutanak', 'imtina', 'kaynak', 'hukukcu', 'guncelleme', 'guncelleyen'])
             && request.resource.data.kaynak in ['sablon', 'hukukcu', 'ik']
             && request.resource.data.guncelleme == request.time)
@@ -1303,7 +1312,8 @@ service cloud.firestore {
             && request.resource.data.istek is bool
             && request.resource.data.guncelleme == request.time
             && get(yol('savunmalar', id)).data.durum == 'kapandi');
-        allow list, delete: if false;
+        allow list: if false;
+        allow delete: if (b == 'taslak' || b == 'uyari') && svSilme();
       }
       // Onaylanmış PDF'ler (e-postaya eklenir): İK yazar (YALNIZ talep İK onayındayken; onaydan sonra değişmez);
       // İK ve talebi açan müdür okur (direktör okuyamaz).
@@ -1313,7 +1323,8 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['veri', 'ad', 'boyut']) && request.resource.data.keys().hasAll(['veri', 'ad', 'boyut'])
           && request.resource.data.veri is string && request.resource.data.veri.size() > 0 && request.resource.data.veri.size() <= 900000
           && request.resource.data.veri.matches('[A-Za-z0-9+/=]+') && metin(request.resource.data.ad, 200) && request.resource.data.boyut is int;
-        allow list, delete: if false;
+        allow list: if false;
+        allow delete: if b in ['istem', 'tutanak'] && svSilme();
       }
       // Taranmış imzalı belge (PDF, en çok 10 parça × 900.000 base64 karakter ≈ 6,7 MB): YALNIZ talep "onaylandi" iken yazılır
       // (talebi açan müdür ya da İK ekibi); kapanmış talebin belgesi değişmez. Okuyan: talebi açan müdür, direktörler ve İK ekibi.
@@ -1326,14 +1337,16 @@ service cloud.firestore {
           && get(yol('savunmalar', id)).data.durum == 'onaylandi'
           && (svIk() || (gecerli() && get(yol('savunmalar', id)).data.mudur.hid == benimHid()));
         allow list: if false;
-        allow delete: if svIk();
+        // (12.12.2026, denetçi) taranmış imzalı savunma da YALNIZ talep tümüyle silinirken silinir (eskiden İK ekibi tek başına silebiliyordu)
+        allow delete: if svSilme();
       }
     }
 
     // ====================================================== SAVUNMA SONUÇLANDIRMA (10.12.2026)
     // Kapanmış (savunması alınmış / süresi dolmuş / imtina edilmiş) talep için İK'nın kararı: savunmanın tutumu ve özeti, karar
     // (ortak/savunma.js SONUC_KARARLARI), uyarı metni seçeneği, değerlendirme notu, imzalı uyarı bildiriminin taraması. YALNIZ İK ekibi
-    // okur ve yazar (müdür ve direktör göremez; talebe yalnız "uyari" tebliğ işareti düşer). Belge silinmez; geçmiş yalnız sona eklenir.
+    // okur ve yazar (müdür ve direktör göremez; talebe yalnız "uyari" tebliğ işareti düşer). Belge yalnız talep tümüyle silinirken
+    // (svSilme, 12.12.2026) silinir; geçmiş yalnız sona eklenir.
     // Her alan sabit listeden; isteğe bağlı alanlar (dosya, imtina) "in" ile denetlenmeden okunmaz. Taramanın ilk ve son parçası
     // GERÇEKTEN yüklenmiş olmalı (kapanış kuralıyla aynı kalıp).
     function svSonucTaramaYol(id, p) { return /databases/$(database)/documents/savunmaSonuc/$(id)/tarama/$(p); }
@@ -1365,7 +1378,7 @@ service cloud.firestore {
       allow update: if svIk() && svSonucGecerli(id, request.resource.data)
         && request.resource.data.olusturma == resource.data.olusturma && request.resource.data.olusturan == resource.data.olusturan
         && svGecmis(request.resource.data, resource.data);
-      allow delete: if false;
+      allow delete: if svSilme();   // (12.12.2026) yalnız talebin tümüyle silinmesinde (silme yetkilisi)
       // İmzalı uyarı bildirimi taraması (PDF, en çok 10 parça × 900.000 base64 ≈ 6,7 MB): YALNIZ İK, YALNIZ kapanmış talepte.
       match /tarama/{p} {
         allow get: if svIk();
@@ -1375,8 +1388,22 @@ service cloud.firestore {
           && request.resource.data.veri.matches('[A-Za-z0-9+/=]+')
           && get(yol('savunmalar', id)).data.durum == 'kapandi';
         allow list: if false;
-        allow delete: if false;   // imzalı nüsha korunur; yeni nüsha aynı parçaların üzerine yazılır
+        allow delete: if svSilme();   // imzalı nüsha korunur (yeni nüsha aynı parçaların üzerine yazılır); yalnız talep tümüyle silinirken (12.12.2026)
       }
+    }
+
+    // ====================================================== SAVUNMA SİLME KAYDI (12.12.2026)
+    // Talep tümüyle silinirken talebin silinmesiyle AYNI toplu yazımda iz kalır: talep no, son durum, silen hesap, zaman (KVKK silme
+    // yönetmeliği m.7/3: silme işlemleri kayda alınır). Çalışan adı ya da başka kişisel veri YOK. Yalnız eklenir — talep bu istekte
+    // siliniyor olmalı (önceden var, sonra yok: sahte kayıt yazılamaz); değiştirilemez, silinemez. Yalnız kurucu okur (denetim için).
+    match /savunmaSilinen/{id} {
+      allow get, list: if kurucuHesap();
+      allow create: if svSilme()
+        && request.resource.data.keys().hasOnly(['no', 'durum', 'silen', 'zaman']) && request.resource.data.keys().hasAll(['no', 'durum', 'silen', 'zaman'])
+        && metin(request.resource.data.no, 40) && metin(request.resource.data.durum, 40)
+        && request.resource.data.silen == hesap().ad && request.resource.data.zaman == request.time
+        && exists(yol('savunmalar', id)) && !existsAfter(yol('savunmalar', id));
+      allow update, delete: if false;
     }
 
     // ====================================================== ERİŞİM GÖZDEN GEÇİRME (30.11.2026) — YALNIZ KURUCU, YALNIZ SAYI

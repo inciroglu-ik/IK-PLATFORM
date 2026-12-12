@@ -566,6 +566,81 @@ html.sv-sahne-kilit { overflow: hidden; }
   .sv-sahne, .sv-sahne-ust, .sv-sahne-ipucu, .sv-paragraf.sv-vurgu { animation: none; }
   .sv-sahne-kart, .sv-sahne-kart.geri, .sv-sahne-kart.secilen, .sv-sahne-nokta { transition: none; transform: none; }
 }
+/* ==========================================================================
+   TALEBİ SİL (12.12.2026) — yalnız silme yetkilileri (kurulum İK hesabı + Ayarlar › Silme yetkisi). Listede her satırın sonunda,
+   arşivde her talebin yanında çöp kutusu; talep sayfasında "Talebi sil". Onay: tam ekran bulanık zemin + ortada kırmızı vurgulu
+   kart (seçim sahnesiyle aynı dil). Önek .sv-sil- */
+.sv-ekran-okuyucu { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.sv-tablo th.sv-sil-th, .sv-tablo td.sv-sil-td { width: 1%; padding-left: 2px; padding-right: 10px; text-align: right; white-space: nowrap; }
+.sv-tablo td.sv-sil-td { vertical-align: middle; }
+/* çöp kutusu sütunu sağa yapışık: dar ekranda tablo yatay kaysa da simge görünür. Yapışık başlık, ekran okuyucu metninin kapsayıcısı da olur —
+   konumlu atası olmayan gizli metin belgeyi genişletiyor, telefonda sabit pencereyi (silme kartı) ekrandan taşırıyordu */
+.sv-tablo th.sv-sil-th, .sv-tablo td.sv-sil-td { position: sticky; right: 0; z-index: 1; }
+.sv-tablo td.sv-sil-td { background: var(--yuzey-kart, #fff); }
+.sv-satir:hover td.sv-sil-td { background: var(--n-25); }
+@media (max-width: 640px) {
+  .sv-tablo td.sv-sil-td::before, .sv-tablo th.sv-sil-th::before { content: ''; position: absolute; top: 0; bottom: 0; left: -14px; width: 14px; pointer-events: none; background: linear-gradient(90deg, rgba(255, 255, 255, 0), var(--yuzey-kart, #fff)); }
+  .sv-tablo th.sv-sil-th::before { background: linear-gradient(90deg, rgba(255, 255, 255, 0), var(--n-25)); }
+}
+.sv-sil-btn { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--metin-3); cursor: pointer; transition: background .15s, color .15s, border-color .15s, transform .15s; }
+.sv-sil-btn svg { width: 17px; height: 17px; }
+.sv-satir:hover .sv-sil-btn { color: var(--metin-2); }
+.sv-sil-btn:hover, .sv-satir:hover .sv-sil-btn:hover { background: var(--ht-50); border-color: var(--ht-200); color: var(--ht-700); }
+.sv-sil-btn:active { transform: scale(.92); }
+.sv-sil-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(180, 35, 24, .3); color: var(--ht-700); }
+.sv-sil-btn.kucuk { width: 28px; height: 28px; border-radius: 8px; margin-left: 6px; vertical-align: middle; }
+.sv-sil-btn.kucuk svg { width: 15px; height: 15px; }
+.sv-arac-uc { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.btn.sv-sil-ana { display: inline-flex; align-items: center; gap: 7px; color: var(--ht-700); border-color: var(--ht-200); background: #fff; }
+.btn.sv-sil-ana svg { width: 15px; height: 15px; }
+.btn.sv-sil-ana:hover { background: var(--ht-50); border-color: var(--ht-500, #d03b3b); }
+.sv-sil-ort { position: fixed; inset: 0; z-index: 1100; display: flex; padding: 16px; overflow-y: auto; overscroll-behavior: contain;
+  background: linear-gradient(180deg, rgba(10, 20, 36, .5) 0%, rgba(10, 20, 36, .62) 100%); -webkit-backdrop-filter: blur(12px) saturate(1.1); backdrop-filter: blur(12px) saturate(1.1); animation: svSahneAc .24s ease-out both; }
+.sv-sil-ort.kapaniyor { animation: svSahneKapa .2s ease-in both; pointer-events: none; }
+.sv-sil-kart { position: relative; margin: auto; width: min(500px, 100%); background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 30px 80px rgba(4, 10, 22, .42), 0 0 0 1px rgba(255, 255, 255, .5); animation: svSilAc .38s cubic-bezier(.16, .84, .3, 1) both; }
+.sv-sil-kart::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, #b42318, #e0563f); }
+@keyframes svSilAc { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+.sv-sil-ust { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; align-items: center; padding: 26px 24px 6px; }
+.sv-sil-ikon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--ht-50); color: var(--ht-700); box-shadow: inset 0 0 0 1px var(--ht-200); transition: background .25s, color .25s; }
+.sv-sil-ikon svg { width: 25px; height: 25px; }
+.sv-sil-ust h2 { margin: 0; font: 600 21px/1.25 'Source Serif 4', Georgia, serif; color: var(--metin-marka); letter-spacing: -.005em; }
+.sv-sil-ust p { margin: 3px 0 0; font-size: 13px; color: var(--metin-3); }
+.sv-sil-govde { padding: 12px 24px 2px; display: grid; gap: 12px; }
+.sv-sil-ozet { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--cizgi-1); border-radius: 14px; background: var(--n-25); }
+.sv-sil-ozet b { font-size: 14.5px; color: var(--metin-1); overflow-wrap: anywhere; }
+.sv-sil-ozet .sv-no { font-size: 12.5px; }
+.sv-sil-ozet small { grid-column: 1 / -1; font-size: 12.5px; color: var(--metin-3); overflow-wrap: anywhere; }
+.sv-sil-liste-bas { margin-bottom: 6px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--metin-3); }
+.sv-sil-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.45; color: var(--metin-2); }
+.sv-sil-liste li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 6px; align-items: start; }
+.sv-sil-liste li::before { content: ''; width: 6px; height: 6px; margin: 7px 0 0 4px; border-radius: 50%; background: #e0563f; }
+.sv-sil-uyari { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--ht-50); border: 1px solid var(--ht-200); color: var(--ht-700); font-size: 13px; line-height: 1.5; }
+.sv-sil-uyari > span:first-child { flex: none; display: inline-grid; margin-top: 1px; }
+.sv-sil-uyari svg { width: 18px; height: 18px; }
+.sv-sil-not { font-size: 12px; line-height: 1.5; color: var(--metin-3); }
+.sv-sil-cubuk { height: 4px; border-radius: 999px; background: var(--n-100); overflow: hidden; }
+.sv-sil-cubuk[hidden] { display: none; }
+.sv-sil-cubuk > i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #b42318, #e0563f); transition: width .2s; }
+.sv-sil-alt { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 16px 24px 22px; }
+.sv-sil-alt .btn { min-height: 40px; }
+.btn.sv-sil-onay { display: inline-flex; align-items: center; gap: 8px; background: #b42318; border-color: #b42318; color: #fff; }
+.btn.sv-sil-onay:hover { background: #912018; border-color: #912018; }
+.btn.sv-sil-onay:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(180, 35, 24, .35); }
+.btn.sv-sil-onay svg { width: 16px; height: 16px; }
+.sv-sil-alt .btn[disabled] { opacity: .72; cursor: progress; }
+.sv-sil-kart.bitti .sv-sil-ikon { background: var(--ok-50); color: var(--ok-700); box-shadow: inset 0 0 0 1px var(--ok-200, #bfe3c7); }
+.sv-sil-kart.bitti .btn.sv-sil-onay { background: var(--ok-700, #1d6b3f); border-color: var(--ok-700, #1d6b3f); }
+html.sv-sil-kilit { overflow: hidden; }
+@media (max-width: 560px) {
+  .sv-sil-ort { padding: 10px; }
+  .sv-sil-ust { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 22px 18px 4px; }
+  .sv-sil-ikon { width: 44px; height: 44px; border-radius: 13px; }
+  .sv-sil-ust h2 { font-size: 19px; }
+  .sv-sil-govde { padding: 10px 18px 2px; }
+  .sv-sil-alt { padding: 14px 18px 18px; }
+  .sv-sil-alt .btn { flex: 1 1 auto; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .sv-sil-ort, .sv-sil-kart { animation: none; } .sv-sil-btn, .sv-sil-ikon, .sv-sil-cubuk > i { transition: none; } }
 </style>
 </head>
 <!--
@@ -606,7 +681,7 @@ html.sv-sahne-kilit { overflow: hidden; }
 </div>
 
 <script type="module">
-import { doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp, writeBatch, arrayUnion } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, serverTimestamp, writeBatch, arrayUnion } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { db, kimlikBaslat, cikisYap, adBasliklari } from "./ortak/kimlik.js";
 import * as O from "./pano/ortak.js";
 import * as S from "./ortak/savunma.js?v=20261211a";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
@@ -629,11 +704,14 @@ acilisMetni('Yetki denetleniyor…');
 
 /* (08.12.2026) TAM YETKİLİ (savunmaAyar/erisim.tam, listeyi yalnız kurucu değiştirir): İK ekibinin tüm yetkileri + ekip listesi
    TÜM aktif çalışanlar (her çalışan için talep açar). Kural: svIk() tam listesini de sayar. Kişi adı kodda yok. */
-let IKEKIP = KURUCU, ERISIM = null, TAM = false;
+/* (12.12.2026) SİLME YETKİSİ (kullanıcı isteği: kurucu + Ayarlar'da seçilen İK yöneticileri): kurulum İK hesabı + savunmaAyar/erisim.silme (≤5, İK ekibinin
+   alt kümesi; listeyi yalnız kurucu değiştirir). Her talebin yanında çöp kutusu; talep TÜM kayıtlarıyla kalıcı silinir (kural svSilme). */
+let IKEKIP = KURUCU, ERISIM = null, TAM = false, SILME = KURUCU;
 try {
   const s = await getDoc(doc(db, 'savunmaAyar', 'erisim')); ERISIM = s.exists() ? s.data() : null;
   TAM = !!(ERISIM && Array.isArray(ERISIM.tam) && ERISIM.tam.indexOf(HID) >= 0);
   IKEKIP = KURUCU || TAM || !!(ERISIM && Array.isArray(ERISIM.hidler) && ERISIM.hidler.indexOf(HID) >= 0);
+  SILME = KURUCU || !!(IKEKIP && ERISIM && Array.isArray(ERISIM.silme) && ERISIM.silme.indexOf(HID) >= 0);
 }
 catch (e) { /* erişim listesi yalnız İK ekibine okunur: okunamıyorsa İK ekibi değil */ }
 let KADRO = null;
@@ -828,6 +906,124 @@ function paragrafVurgula(kok, metinler) {
   [...kok.querySelectorAll('textarea.sv-paragraf')].filter((ta) => metinler.indexOf(ta.value) >= 0).forEach((ta) => { ta.classList.remove('sv-vurgu'); void ta.offsetWidth; ta.classList.add('sv-vurgu'); setTimeout(() => ta.classList.remove('sv-vurgu'), 2000); });
 }
 
+/* ============================================================== TALEBİ SİL (12.12.2026)
+   Kullanıcı isteği: tüm taleplerin yanında yalnız yetkililerin göreceği silme simgesi, silme oradan yapılsın. Yetki SILME
+   (kurulum İK hesabı + savunmaAyar/erisim.silme; kural svSilme). Talep TÜM kayıtlarıyla silinir: önce alt kayıtlar (Hukukçu / İK
+   taslakları, onaylı PDF'ler, taranmış belge parçaları, sonuçlandırma kaydı ve imzalı uyarı nüshası), EN SON talebin kendisi —
+   yarıda kalırsa talep listede kalır ve yeniden silinebilir. Her silme ayrı istek (toplu yazımda kuralın belge okuma sınırı aşılabilir);
+   var olmayan alt kaydı silmek hata değildir. Islak imzalı evrak ve gönderilmiş e-postalar etkilenmez.
+   Denetçi (12.12.2026): (1) önce TEK kayıt yoklanır (İK taslağı; yalnız silme yetkisi açar) — kural yayınlanmamışsa ya da yetki bu arada
+   geri alınmışsa burada durur, HİÇBİR şey silinmez (taranmış imzalı belge yarım silmede kaybolmasın); (2) talep, silme kaydıyla
+   (savunmaSilinen: no, durum, silen, zaman — çalışan adı yok; KVKK silme yönetmeliği m.7/3) aynı toplu yazımda silinir; (3) arada yazılmış
+   olabilecek alt kayıt kalmasın diye ikinci tur (talep artık yok; kurallar yeni alt kayıt yazımını reddeder). */
+const SV_PARCA = Array.from({ length: 10 }, (_, i) => 'x_' + i);
+const SV_SILME_SURE = 45000;   /* bağlantı koparsa pencere sonsuza dek "Siliniyor…" kalmasın */
+async function talepSil(t, ilerleme) {
+  const yoklama = doc(db, 'savunmalar', t.id, 'ik', 'taslak');
+  const alt = [['ik', 'uyari'], ['ekler', 'istem'], ['ekler', 'tutanak']].map((p) => doc(db, 'savunmalar', t.id, p[0], p[1]))
+    .concat(SV_PARCA.map((p) => doc(db, 'savunmalar', t.id, 'tarama', p)), SV_PARCA.map((p) => doc(db, 'savunmaSonuc', t.id, 'tarama', p)));
+  const sonuc = doc(db, 'savunmaSonuc', t.id);
+  const toplam = alt.length + 3;
+  let biten = 0;
+  const say = () => { biten++; if (ilerleme) ilerleme(biten / toplam); };
+  await deleteDoc(yoklama); say();
+  try {
+    await Promise.all(alt.map((r) => deleteDoc(r).then(say)));
+    await deleteDoc(sonuc); say();
+    const b = writeBatch(db);
+    b.delete(doc(db, 'savunmalar', t.id));
+    b.set(doc(db, 'savunmaSilinen', t.id), { no: String(t.no || t.id).slice(0, 40), durum: String(t.durum || '').slice(0, 40), silen: HAM_AD, zaman: serverTimestamp() });
+    await b.commit(); say();
+  } catch (e) { if (e && typeof e === 'object') e.kismi = true; throw e; }   /* yoklamadan sonra: bazı alt kayıtlar silinmiş olabilir */
+  /* ikinci tur arka planda (talep silindi; sonucu beklenmez — bağlantı koparsa "silinemedi" denmesin) */
+  [yoklama, sonuc].concat(alt).forEach((r) => deleteDoc(r).catch((e) => { try { console.warn('[savunma] ikinci silme turu', e && e.code); } catch (x) { /* yok say */ } }));
+  [...TASLAK.keys()].forEach((k) => { if (String(k).indexOf(t.id + ':') === 0) TASLAK.delete(k); });
+  UYARI_TASLAK.delete(t.id); SONUC.delete(t.id); SN_DURUM.delete(t.id); SN_VERI.delete(t.id);
+}
+function silDugme(t, kucuk) {
+  return el('button', { type: 'button', class: 'sv-sil-btn' + (kucuk ? ' kucuk' : ''), title: 'Talebi sil', 'aria-label': (t.no || 'Talep') + ' talebini sil', 'data-sil': t.id, html: IKON.cop,
+    on: { click: (e) => { e.preventDefault(); e.stopPropagation(); silmeOnayi(t, e.currentTarget); }, keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); } } });
+}
+let SIL_ACIK = false;
+function silmeOnayi(t, kaynak) {
+  if (!SILME || !t || SIL_ACIK) return null;
+  SIL_ACIK = true;
+  const azHareket = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const oncekiOdak = kaynak && kaynak.isConnected ? kaynak : document.activeElement;
+  const c = t.calisan || {}, o = t.olay || {};
+  const baslik = el('h2', { id: 'svSilBas', text: 'Talebi kalıcı olarak sil' });
+  const altYazi = el('p', { id: 'svSilAcik', text: 'Bu işlem geri alınamaz.' });
+  const ikon = el('div', { class: 'sv-sil-ikon', html: IKON.cop });
+  const cubuk = el('div', { class: 'sv-sil-cubuk', hidden: true, role: 'progressbar', 'aria-label': 'Silme ilerlemesi', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, el('i'));
+  const vazgec = el('button', { type: 'button', class: 'btn btn-hayalet', text: 'Vazgeç' });
+  const sil = el('button', { type: 'button', class: 'btn sv-sil-onay', html: IKON.cop + '<span>Kalıcı olarak sil</span>' });
+  const kart = el('div', { class: 'sv-sil-kart' },
+    el('div', { class: 'sv-sil-ust' }, ikon, el('div', null, baslik, altYazi)),
+    el('div', { class: 'sv-sil-govde' },
+      el('div', { class: 'sv-sil-ozet' }, el('b', { text: kisiAd(c.ad) || 'Çalışan' }), el('span', { class: 'sv-no', text: t.no || '' }),
+        el('small', { text: [o.konu, S.tarihTr(o.tarih), (S.DURUM[t.durum] || {}).ad].filter(Boolean).join(' · ') })),
+      el('div', null, el('div', { class: 'sv-sil-liste-bas', text: 'Silinecek kayıtlar' }),
+        el('ul', { class: 'sv-sil-liste' }, ...['Talep kaydı ve işlem geçmişi', 'Hukukçu ve İK taslakları (savunma talebi, tutanaklar, uyarı bildirimi)',
+          'Onaylı PDF’ler ve taranmış imzalı belgeler', 'Sonuçlandırma kaydı ve imzalı uyarı nüshası (varsa)'].map((x) => el('li', { text: x })))),
+      el('div', { class: 'sv-sil-uyari', role: 'note' }, el('span', { html: IKON.dikkat }), el('span', { text: 'Silinen talep geri getirilemez; arşivden ve çalışanın önceki savunmaları listesinden de kalkar.' })),
+      el('div', { class: 'sv-sil-not', text: 'Islak imzalı fiziki evrak ve daha önce gönderilmiş e-postalar bu işlemden etkilenmez.' }),
+      cubuk),
+    el('div', { class: 'sv-sil-alt' }, vazgec, sil));
+  const ort = el('div', { class: 'sv-sil-ort', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'svSilBas', 'aria-describedby': 'svSilAcik' }, kart);
+  let mesgul = false, kapandi = false;
+  const kapat = (sonra) => {
+    if (kapandi) return; kapandi = true;
+    document.removeEventListener('keydown', tus, true);
+    const son = () => {
+      ort.remove(); document.documentElement.classList.remove('sv-sil-kilit'); SIL_ACIK = false;
+      if (sonra) sonra(); else if (oncekiOdak && oncekiOdak.isConnected) { try { oncekiOdak.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+    };
+    if (azHareket) son(); else { ort.classList.add('kapaniyor'); setTimeout(son, 200); }
+  };
+  /* Esc: vazgeç (silme sürerken kapanmaz) · Tab: iki düğme arasında döner (pencere dışına odak kaçmaz) */
+  const tus = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!mesgul) kapat(); return; }
+    if (e.key === 'Tab') { e.preventDefault(); const odak = [vazgec, sil].filter((b) => !b.disabled); if (odak.length) odak[(odak.indexOf(document.activeElement) + (e.shiftKey ? odak.length - 1 : 1)) % odak.length].focus(); }
+  };
+  vazgec.addEventListener('click', () => { if (!mesgul) kapat(); });
+  ort.addEventListener('click', (e) => { if (e.target === ort && !mesgul) kapat(); });
+  sil.addEventListener('click', async () => {
+    if (mesgul || kapandi) return;
+    mesgul = true; vazgec.disabled = true; sil.disabled = true; sil.lastChild.textContent = 'Siliniyor…';
+    cubuk.hidden = false;
+    const dolgu = cubuk.firstChild;
+    let saat = null;
+    try {
+      await Promise.race([talepSil(t, (oran) => { const y = Math.round(oran * 100); dolgu.style.width = y + '%'; cubuk.setAttribute('aria-valuenow', String(y)); }),
+        new Promise((_, red) => { saat = setTimeout(() => red(Object.assign(new Error('Silme zaman aşımına uğradı'), { code: 'deadline-exceeded' })), SV_SILME_SURE); })]);
+    } catch (e) { clearTimeout(saat); mesgul = false; kapat(() => silmeHatasi(t, e)); return; }
+    clearTimeout(saat);
+    kart.classList.add('bitti'); ikon.innerHTML = IKON.tik; baslik.textContent = 'Talep silindi';
+    altYazi.textContent = (t.no || 'Talep') + ' ve tüm kayıtları kaldırıldı.'; sil.lastChild.textContent = 'Silindi';
+    const r = rota();
+    if (r.sayfa === 't' || r.sayfa === 'duzelt') { if (r.id === t.id) git('#/talepler'); }
+    O.bildirim((t.no || 'Talep') + ' silindi.');
+    setTimeout(() => { mesgul = false; kapat(() => {}); }, azHareket ? 300 : 900);
+  });
+  document.addEventListener('keydown', tus, true);
+  document.documentElement.classList.add('sv-sil-kilit');
+  document.body.append(ort);
+  setTimeout(() => { if (!kapandi) vazgec.focus({ preventScroll: true }); }, azHareket ? 0 : 60);
+  return { kapat, kok: ort };
+}
+function silmeHatasi(t, e) {
+  try { console.warn('[savunma] talep silme', e && e.code, e && e.message); } catch (x) { /* yok say */ }
+  const yetki = e && e.code === 'permission-denied', sure = e && e.code === 'deadline-exceeded', kismi = !!(e && e.kismi);
+  /* başka bir yetkili aynı talebi az önce sildiyse (son adım bu yüzden reddedilir) */
+  if (!TALEP.has(t.id)) { modal({ baslik: 'Talep zaten silinmiş', govde: el('div', { text: 'Talep (' + (t.no || t.id) + ') başka bir yetkili tarafından silinmiş görünüyor; listede yer almıyor.' }), dugmeler: [{ metin: 'Tamam', sinif: 'btn-lacivert' }] }); return; }
+  modal({ baslik: 'Talep silinemedi', govde: el('div', null,
+    el('div', { text: sure ? 'Sunucudan yanıt alınamadı; silme tamamlanmadı. Bağlantı geri gelince işlem kendiliğinden tamamlanabilir. Sayfayı yenileyip talebin durumunu kontrol edin.'
+      : kismi ? 'Silme yarıda kaldı: talebin bazı ek kayıtları silinmiş olabilir, talebin kendisi duruyor. Yeniden silerek tamamlayabilirsiniz. ' + (yetki ? 'Güvenlik kuralı adımlardan birine izin vermedi.' : hataMetni(e))
+      : yetki ? 'Güvenlik kuralı bu silmeye izin vermedi; hiçbir kayıt silinmedi. Silmek için yeni güvenlik kuralının yayınlanmış olması ve hesabınızın kurulum İK hesabı ya da Ayarlar › Silme yetkisi listesinde olması gerekir.' : hataMetni(e) }),
+    el('div', { class: 'sv-alt', style: { marginTop: '8px' }, text: 'Talep (' + (t.no || t.id) + ') listede ' + (sure ? 'duruyorsa' : 'duruyor;') + ' sorun giderilince yeniden silebilirsiniz.' })),
+    dugmeler: [{ metin: 'Tamam', sinif: 'btn-lacivert' }] });
+}
+
 /* ============================================================== VERİ */
 const tq = IKEKIP || DIREKTOR ? collection(db, 'savunmalar') : query(collection(db, 'savunmalar'), where('mudur.hid', '==', HID));
 let ZAMANLAYICI = null;
@@ -938,10 +1134,12 @@ function listeSayfasi(kok) {
       el('td', { class: 'sv-gizle-dar sv-no', text: S.tarihTr((t.olay || {}).tarih) }),
       el('td', { class: 'sv-gizle-dar', text: kisiAd((t.mudur || {}).ad) }),
       el('td', null, durumCip(t.durum), t.fiziki ? el('span', { class: 'sv-alt', text: 'Fiziki evrak İK’da' }) : null, t.uyari && !(IKEKIP && SONUC.get(t.id)) ? el('span', { class: 'sv-alt', text: 'Uyarı bildirimi tebliğ edildi' }) : null, kararSatiri(t)),
-      el('td', { class: 'sv-gizle-dar sv-no', text: zamanMetni(t.guncelleme) }));
+      el('td', { class: 'sv-gizle-dar sv-no', text: zamanMetni(t.guncelleme) }),
+      SILME ? el('td', { class: 'sv-sil-td' }, silDugme(t)) : null);   /* 12.12.2026: yalnız silme yetkilisi; dar ekranda da görünür */
     tb.append(tr);
   });
-  kap.append(el('table', { class: 'sv-tablo' }, el('thead', null, el('tr', null, ...['No', 'Çalışan', 'Konu', 'Olay tarihi', 'Talep eden', 'Durum', 'Son işlem'].map((h, i) => el('th', { class: [2, 3, 4, 6].indexOf(i) >= 0 ? 'sv-gizle-dar' : null, text: h })))), tb));
+  kap.append(el('table', { class: 'sv-tablo' }, el('thead', null, el('tr', null, ...['No', 'Çalışan', 'Konu', 'Olay tarihi', 'Talep eden', 'Durum', 'Son işlem'].map((h, i) => el('th', { class: [2, 3, 4, 6].indexOf(i) >= 0 ? 'sv-gizle-dar' : null, text: h })),
+    SILME ? el('th', { class: 'sv-sil-th' }, el('span', { class: 'sv-ekran-okuyucu', text: 'Sil' })) : null)), tb));
   kok.append(kap);
 }
 
@@ -1428,7 +1626,9 @@ function talepSayfasi(kok, id) {
   const c = t.calisan || {}, o = t.olay || {};
   const BENIM = (t.mudur || {}).hid === HID;
   kaput(kisiAd(c.ad) + ' · ' + (t.no || ''), (S.DURUM[t.durum] || {}).ad ? '<b>' + O.esc(S.DURUM[t.durum].ad) + '</b> · ' + O.esc(o.konu || '') : '');
-  kok.append(el('div', { class: 'sv-arac' }, el('a', { class: 'btn btn-hayalet', href: '#/talepler', text: '← Tüm talepler' }), durumCip(t.durum)));
+  kok.append(el('div', { class: 'sv-arac' }, el('a', { class: 'btn btn-hayalet', href: '#/talepler', text: '← Tüm talepler' }),
+    SILME ? el('div', { class: 'sv-arac-uc' }, durumCip(t.durum), el('button', { type: 'button', class: 'btn sv-sil-ana', 'data-sil': t.id, html: IKON.cop + '<span>Talebi sil</span>', on: { click: (e) => silmeOnayi(t, e.currentTarget) } }))
+      : durumCip(t.durum)));
   /* 10.12.2026: kapanmış talepte İK için tam genişlik SONUÇLANDIRMA çalışma alanı (savunma → karar → uyarı / fesih → tebliğ ve arşiv);
      altta talep bilgileri (sol) ve sadeleşmiş "Belgeler ve takip" kartı (sağ). Müdür ve direktör ekranı değişmez. */
   const SN = IKEKIP && t.durum === 'kapandi';
@@ -1614,7 +1814,10 @@ const IKON = {
   bilgi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".7" fill="currentColor"/></svg>',
   onay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-4.9"/></svg>',
   kapat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-  sutun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="5" height="14" rx="1.5"/><rect x="9.5" y="5" width="5" height="14" rx="1.5"/><rect x="15.5" y="5" width="5" height="14" rx="1.5"/></svg>'
+  sutun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="5" height="14" rx="1.5"/><rect x="9.5" y="5" width="5" height="14" rx="1.5"/><rect x="15.5" y="5" width="5" height="14" rx="1.5"/></svg>',
+  /* 12.12.2026 talebi sil */
+  cop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15"/><path d="M9.5 7V5.3c0-.7.5-1.3 1.2-1.3h2.6c.7 0 1.2.6 1.2 1.3V7"/><path d="m6.5 7 .8 11.5c.1 1.1.9 2 2 2h5.4c1.1 0 1.9-.9 2-2L17.5 7"/><path d="M10.2 11v5.5M13.8 11v5.5"/></svg>',
+  dikkat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.6 2.9 17.4A2 2 0 0 0 4.6 20.4h14.8a2 2 0 0 0 1.7-3L13.7 4.6a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg>'
 };
 /* ikon öğesi (doğrudan çocuk olarak gereken yerler: .sv-sn-olgu > svg, .sv-sn-onay > svg) */
 const ikonEl = (ad) => { const s = document.createElement('template'); s.innerHTML = IKON[ad]; return s.content.firstElementChild; };
@@ -2599,6 +2802,7 @@ function arsivSayfasi(kok) {
           const konu = (t.olay || {}).konu || ''; const sav = t.durum === 'onaylandi' || t.durum === 'kapandi';
           if (sav) sayac[konu] = (sayac[konu] || 0) + 1;
           return el('li', null, el('a', { href: '#/t/' + t.id, text: S.tarihTr((t.olay || {}).tarih) + ' · ' + konu + ' · ' + (t.no || '') }),
+            SILME ? silDugme(t, true) : null,
             el('span', { class: 'sv-alt', text: ((S.DURUM[t.durum] || {}).kisa || t.durum) + (t.kapanis && t.kapanis.tur === 'imtina' ? ' · imtina' : '') + (t.uyari ? ' · uyarı: ' + S.uyariTurAdi(t.uyari.tur) : '') + arsivKarar(t) + (sav && sayac[konu] > 1 ? ' · TEKRAR (' + sayac[konu] + '. savunma)' : '') }));
         }))));
     });
@@ -2633,7 +2837,8 @@ async function ayarSayfasi(kok) {
   const ekipListe = el('div'); ekipKart.append(ekipListe);
   /* "Kod": hesap kimliğinin ilk 6 hanesi — Erişim Gözden Geçirme sayfasındaki kısa kodla aynı (ortak/erisim-gozden.js kisaKod) */
   /* tam yetkili İK ekibinden çıkarılırsa tam yetkisi de kalkar (tam ⊆ İK ekibi; kural da bunu arar) */
-  const ekipCiz = () => { ekipListe.textContent = ''; ekip.forEach((h) => ekipListe.append(el('span', { class: 'sv-etiket', title: 'Kod ' + String(h).slice(0, 6).toUpperCase() }, (hAd.has(h) ? kisiAd(hAd.get(h)) : 'Hesap bulunamadı') + ' · ' + String(h).slice(0, 6).toUpperCase(), KURUCU && h !== HID ? el('button', { type: 'button', 'aria-label': 'Çıkar', text: '×', on: { click: () => { ekip.delete(h); if (tamSet.delete(h)) tamCiz(); ekipCiz(); } } }) : null))); };
+  /* İK ekibinden çıkarılan kişinin silme yetkisi de kalkar (silme ⊆ İK ekibi; 12.12.2026) */
+  const ekipCiz = () => { ekipListe.textContent = ''; ekip.forEach((h) => ekipListe.append(el('span', { class: 'sv-etiket', title: 'Kod ' + String(h).slice(0, 6).toUpperCase() }, (hAd.has(h) ? kisiAd(hAd.get(h)) : 'Hesap bulunamadı') + ' · ' + String(h).slice(0, 6).toUpperCase(), KURUCU && h !== HID ? el('button', { type: 'button', 'aria-label': 'Çıkar', text: '×', on: { click: () => { ekip.delete(h); if (tamSet.delete(h)) tamCiz(); silSet.delete(h); silCiz(); ekipCiz(); } } }) : null))); };
   ekipCiz();
   if (KURUCU) {
     const sec = el('select', { class: 'secim' }, el('option', { value: '', text: 'Kişi ekle…' }), ...hesaplar.filter((h) => h.aktif !== false).sort((a, b) => String(a.ad).localeCompare(String(b.ad), 'tr')).map((h) => el('option', { value: h.hid, text: kisiAd(h.ad) })));
@@ -2648,15 +2853,28 @@ async function ayarSayfasi(kok) {
   /* (a2) Tam yetkili (08.12.2026): İK ekibinin tüm yetkileri + tüm aktif çalışanlar için talep açma. Tam yetkili İK ekibinde de tutulur
      (aynı belge, tek yazım: "tam" ⊆ "hidler"). Listeyi yalnız kurucu değiştirir; en çok 5 kişi. */
   const tamSet = new Set(ERISIM && Array.isArray(ERISIM.tam) ? ERISIM.tam : []);
-  async function erisimKaydet() {
+  /* (12.12.2026) silme yetkilileri: erisim.silme (≤5, İK ekibinin alt kümesi). Aynı belgeye her kayıtta birlikte yazılır — İK ekibi ya da
+     tam yetkili kaydı silme listesini SİLMEZ. */
+  const silSet = new Set(ERISIM && Array.isArray(ERISIM.silme) ? ERISIM.silme : []);
+  async function erisimKaydet(silmeDahil) {
     ekip.add(HID); tamSet.forEach((h) => ekip.add(h));
-    /* önce kurucu ve tam yetkililer: 10 sınırında tam yetkili İK ekibinden düşmesin (kural tam ⊆ hidler arar) */
-    const sira = [HID].concat(Array.from(tamSet), Array.from(ekip)).filter((h, i, a) => a.indexOf(h) === i);
+    /* silme listesi YALNIZ kendi düğmesiyle değişir (denetçi 12.12.2026): İK ekibi / tam yetkili kaydı KAYITLI listeyi (ERISIM.silme) yazar —
+       kaydedilmemiş silme seçimi fark edilmeden yetkiye dönüşmesin; İK ekibinden çıkarılan yine düşer */
+    const silKaynak = silmeDahil ? Array.from(silSet) : (ERISIM && Array.isArray(ERISIM.silme) ? ERISIM.silme.slice() : []);
+    /* önce kurucu, tam yetkililer ve silme yetkilileri: 10 sınırında İK ekibinden düşmesinler (kural tam ⊆ hidler, silme ⊆ hidler arar) */
+    const sira = [HID].concat(Array.from(tamSet), silKaynak.filter((h) => ekip.has(h)), Array.from(ekip)).filter((h, i, a) => a.indexOf(h) === i);
     if (sira.length > 10) throw new Error('İK ekibi 10 kişiyi aşıyor; önce İK ekibinden birini çıkarın.');
     const veri = { hidler: sira, guncelleme: serverTimestamp(), guncelleyen: HAM_AD };
     if (tamSet.size) veri.tam = Array.from(tamSet).slice(0, 5);
+    /* boşsa alan yazılmaz: yeni kural yayınlanmadan da İK ekibi / tam yetkili kaydedilebilsin */
+    const silme = silKaynak.filter((h) => sira.indexOf(h) >= 0).slice(0, 5);
+    if (silme.length) veri.silme = silme;
     await setDoc(doc(db, 'savunmaAyar', 'erisim'), veri);
-    ERISIM = { hidler: veri.hidler, tam: veri.tam || [] }; TAM = ERISIM.tam.indexOf(HID) >= 0; ekipCiz(); tamCiz();
+    ERISIM = { hidler: veri.hidler, tam: veri.tam || [], silme: veri.silme || [] }; TAM = ERISIM.tam.indexOf(HID) >= 0;
+    SILME = KURUCU || ERISIM.silme.indexOf(HID) >= 0;
+    if (silmeDahil) { silSet.clear(); silme.forEach((h) => silSet.add(h)); }
+    else Array.from(silSet).forEach((h) => { if (sira.indexOf(h) < 0) silSet.delete(h); });   /* kaydedilmemiş seçim ekranda kalır (kendi düğmesiyle kaydedilir) */
+    ekipCiz(); tamCiz(); silCiz();
   }
   const tamKart = el('section', { class: 'sv-kart' }, el('h3', { text: 'Tam yetkili' }),
     el('div', { class: 'sv-kart-alt', text: 'İK ekibinin tüm yetkilerine ek olarak TÜM aktif çalışanlar için savunma talebi açar (ekip listesi = tüm çalışanlar). Eklenen kişi İK ekibine de eklenir; kaydedince ekip listeleri otomatik güncellenir. Tam yetkiden çıkarılan kişi İK ekibinde kalır (İK ekibinden de çıkarmak için yukarıdaki ×). Listeyi yalnız kurulum İK hesabı değiştirir (en çok 5 kişi, yalnız yönetim rolündeki hesaplar).' }));
@@ -2686,6 +2904,44 @@ async function ayarSayfasi(kok) {
     } } })));
   }
   form.append(tamKart);
+
+  /* (a3) Silme yetkisi (12.12.2026, kullanıcı isteği): listedekiler her talebin yanında çöp kutusunu görür ve talebi
+     tüm kayıtlarıyla kalıcı siler (kural svSilme). Kurulum İK hesabı her zaman silebilir. Yalnız İK ekibindekiler eklenebilir (silme ⊆
+     hidler, en çok 5); İK ekibinden çıkarılanın silme yetkisi de kalkar. Listeyi yalnız kurucu değiştirir; diğer İK ekibi yalnız görür. */
+  const silKart = el('section', { class: 'sv-kart', id: 'svSilKart' }, el('h3', { text: 'Silme yetkisi' }),
+    el('div', { class: 'sv-kart-alt', text: 'Listedeki kişiler her talebin yanında çöp kutusu simgesini görür ve talebi tüm kayıtlarıyla (taslaklar, PDF’ler, taranmış belgeler, sonuçlandırma) kalıcı olarak siler; silinen talep geri getirilemez. Kurulum İK hesabı her zaman silebilir. Yalnız İK ekibindeki kişiler eklenebilir; listeyi yalnız kurulum İK hesabı değiştirir (en çok 5 kişi).' }));
+  const silListe = el('div'); silKart.append(silListe);
+  const silSec = KURUCU ? el('select', { class: 'secim', id: 'svSilSec', 'aria-label': 'Silme yetkisi verilecek kişi' }) : null;
+  function silSecDoldur() {
+    if (!silSec) return;
+    const aday = Array.from(ekip).filter((h) => h !== HID && !silSet.has(h)).map((h) => ({ h, ad: hAd.has(h) ? kisiAd(hAd.get(h)) : 'Hesap bulunamadı · ' + String(h).slice(0, 6).toUpperCase() }))
+      .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+    silSec.textContent = '';
+    silSec.append(el('option', { value: '', text: aday.length ? 'İK ekibinden kişi ekle…' : 'Eklenecek İK ekibi üyesi yok' }), ...aday.map((x) => el('option', { value: x.h, text: x.ad })));
+  }
+  function silCiz() {
+    silListe.textContent = '';
+    if (!silSet.size) silListe.append(el('div', { class: 'sv-alt', text: 'Listede kimse yok; şu an yalnız kurulum İK hesabı silebilir.' }));
+    silSet.forEach((h) => silListe.append(el('span', { class: 'sv-etiket', title: 'Kod ' + String(h).slice(0, 6).toUpperCase() }, (hAd.has(h) ? kisiAd(hAd.get(h)) : 'Hesap bulunamadı') + ' · ' + String(h).slice(0, 6).toUpperCase(),
+      KURUCU ? el('button', { type: 'button', 'aria-label': 'Çıkar', text: '×', on: { click: () => { silSet.delete(h); silCiz(); } } }) : null)));
+    silSecDoldur();
+  }
+  silCiz();
+  if (KURUCU) {
+    silSec.addEventListener('focus', silSecDoldur);   /* İK ekibine yeni eklenen kişi de seçilebilsin */
+    silSec.addEventListener('change', () => { if (silSec.value) { if (silSet.size >= 5) O.bildirim('En çok 5 kişi.'); else silSet.add(silSec.value); silSec.value = ''; silCiz(); } });
+    silKart.append(el('div', { class: 'sv-dugmeler' }, silSec, el('button', { class: 'btn btn-lacivert', type: 'button', text: 'Silme yetkililerini kaydet', on: { click: async () => {
+      try { await erisimKaydet(true); O.bildirim('Silme yetkisi kaydedildi.'); }
+      catch (e) {
+        const secilen = silSet.size;
+        /* kaydedilemeyen seçim ekranda yetki gibi durmasın: kayıtlı listeye dön */
+        silSet.clear(); ((ERISIM && ERISIM.silme) || []).forEach((h) => silSet.add(h)); silCiz();
+        if (e && e.code === 'permission-denied' && secilen) modal({ baslik: 'Silme yetkisi kaydedilemedi', govde: el('div', { text: 'Silme yetkisi alanını yeni güvenlik kuralı tanır; kural henüz yayınlanmamış olabilir (Firebase › Firestore Database › Kurallar). Kural yayınlandıktan sonra kişileri yeniden seçip kaydedin.' }), dugmeler: [{ metin: 'Tamam', sinif: 'btn-lacivert' }] });
+        else hataPenceresi('Kaydedilemedi', 'Silme yetkisi listesi (' + Math.min(secilen, 5) + ' kişi)', e);
+      }
+    } } })));
+  }
+  form.append(silKart);
 
   /* (b) ekip listeleri */
   const kadroKart = el('section', { class: 'sv-kart' }, el('h3', { text: 'Ekip listeleri' }),
@@ -2777,7 +3033,7 @@ async function eslemeKaydet(eposta, ekMudurluk) {
 
 if (TALEP_HAZIR) ciz();
 setTimeout(() => { if (!TALEP_HAZIR) { acilisGizle(); ciz(); } }, 8000);
-if (TEST_KANCA()) window.__SV = { S, TALEP, ciz, rota, pdfYukle: () => pdfHazir(), okumaModu, IKEKIP: () => IKEKIP, KADRO: () => KADRO, TAM: () => TAM, UNVAN: () => UNVAN };
+if (TEST_KANCA()) window.__SV = { S, TALEP, ciz, rota, pdfYukle: () => pdfHazir(), okumaModu, IKEKIP: () => IKEKIP, KADRO: () => KADRO, TAM: () => TAM, UNVAN: () => UNVAN, SILME: () => SILME };
 function TEST_KANCA() { return !!window.__TEST; }
 </script>
 </body>
