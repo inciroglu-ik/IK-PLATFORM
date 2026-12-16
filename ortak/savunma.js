@@ -634,7 +634,7 @@ const UCUNCU_SOZ = { 'amirinize': 'amirine', 'kaydınızın': 'kaydının', 'siz
   'arkadaşınıza': 'arkadaşına', 'yöneticinize': 'yöneticisine', 'durumunuza': 'durumuna', 'işinizi': 'işini',
   /* 15.12.2026 araç / gözetim kalıpları */
   'gözetiminizde': 'gözetiminde', 'denetiminizde': 'denetiminde', 'yükümlülüğünüzü': 'yükümlülüğünü', 'görevlendirmeniz': 'görevlendirmesi', 'yetkiniz': 'yetkisi',
-  'amirinizden': 'amirinden', 'belgeniz': 'belgesi' };
+  'amirinizden': 'amirinden', 'belgeniz': 'belgesi', 'yönetiminiz': 'yönetimi' };
 export function ucuncuSahis(s) {
   return String(s == null ? '' : s).replace(/\p{L}+/gu, (w) => UCUNCU_SOZ[w] || w.replace(/ğ(ınız|iniz|unuz|ünüz)$/u, (m, e) => 'ğ' + e[0]));
 }
@@ -651,6 +651,17 @@ export function ucuncuSahis(s) {
    Plaka, araç sahibi, yer, manevra, çarpılan araç / engel yalnız açıklamadan alınır; tanınmayan ayrıntı EKLENMEZ, müdürün cümlesi
    aynen yazılmaz. Kural cümlesi yalnız olumlu yasak yan cümlesinden ("… araç kullanması yasaktır"; yürürlük tarihi aynı yan cümleden). */
 const AKTOR_RE = /\b(stajyer\w*|cirak\w*|cirag\w*|ogrenci\w*|mesem\w*)/;
+/* 16.12.2026 (kullanıcı): yönetici unvanlı çalışan (müdür, şef, direktör, amir, formen …). Olayı stajyer / çırak / öğrenci gerçekleştirdiyse
+   ve açıklama çalışanı ayrıca anmıyorsa da isnat, unvanının gereği olan YÖNETİM, GÖZETİM VE DENETİM yükümlülüğüdür (mod 'yonetim');
+   stajyerin eylemi yine çalışana yüklenmez. Başka bir sorumlunun anılması ("stajyerden sorumlu formen", "formenin gözetiminde")
+   yöneticinin sorumluluğunu kaldırmaz: yalnız unvanıyla anılır, adı ve kusuru yazılmaz. Yönetici olmayan çalışanda bağ yazılı değilse
+   kilit kalır, kilit metni olayı stajyerin gerçekleştirdiğini söyler (kim yaptı belirsiz denmez). */
+const YONETSEL_RE = /\b(mudur\w*|yonetici\w*|sef|sefi|direktor\w*|amir\w*|koordinator\w*|formen\w*|ustabasi\w*|supervizor\w*)\b/;
+const sorumluRol = (s) => (/\bformen\w*/.test(s) ? 'formen' : /\bustabasi\w*/.test(s) ? 'ustabaşı' : /\busta(si|nin|ya|dan|lar\w*)?\b/.test(s) ? 'usta'
+  : /\bteknisyen\w*/.test(s) ? 'teknisyen' : /\bsef(i|in|e|ten)?\b/.test(s) ? 'şef' : '');
+/* olayı yapanın (stajyer / çırak / öğrenci) ad biçimleri */
+const aktorBicim = (ok) => (/\bstajyer\w*/.test(ok) ? { yalin: 'stajyer', ile: 'stajyerle', ad: 'stajyerin' }
+  : /\b(cirak|cirag)\w*/.test(ok) ? { yalin: 'çırak', ile: 'çırakla', ad: 'çırağın' } : { yalin: 'öğrenci', ile: 'öğrenciyle', ad: 'öğrencinin' });
 /* yan cümleler (özgün yazım korunur): cümle + "rağmen / ancak / fakat / ama / olup / oysa / halbuki" */
 const YAN_BOL = /\s(?:rağmen|ragmen|ancak|fakat|ama|olup|oysa|halbuki|halbukİ)\s/iu;
 const yanCumleleri = (ham) => cumleler(ham).reduce((l, c) => l.concat(c.split(YAN_BOL).map((x) => x.trim()).filter(Boolean)), []);
@@ -703,7 +714,7 @@ function adGruplari(orig) {
 function yanOznesi(orig, k, z) {
   const tok = k.trim().split(' ').filter(Boolean);
   const KISI = new RegExp('^(' + KISI_KOK + (z.kok ? '|' + z.kok : '') + ')(ler|lar)?(imiz|umuz|miz|muz|i|u|si|su|leri|lari)?(in|un|nin|nun)?$');
-  const r = { aktor: 0, calisan: 0, diger: 0, ettirgen: /\b(kullandir\w*|(kullanmasina|surmesine) (izin|musaade|goz yum|ses cikarma)\w*)/.test(k) };
+  const r = { aktor: 0, calisan: 0, diger: 0, gozDiger: 0, ettirgen: /\b(kullandir\w*|(kullanmasina|surmesine) (izin|musaade|goz yum|ses cikarma)\w*)/.test(k) };
   const adlar = adGruplari(orig), ilkAd = {};
   adlar.forEach((g) => { ilkAd[g.k[0]] = g; });
   const ben = (g) => z.adlar.length > 0 && g.k.every((x) => z.adlar.indexOf(x) >= 0);
@@ -722,7 +733,8 @@ function yanOznesi(orig, k, z) {
       if (sinif === 'calisan') r.ettirgen = true; else if (sinif === 'diger') r.diger++;
       return;
     }
-    if (GOZ_SOZ.test(nx)) { if (sinif === 'diger') r.diger++; return; }
+    /* başkasının gözetimi ("formenin gözetiminde", "formen Ad Soyad'ın gözetiminde"): yönetici çalışanda olayın yapanı sayılmaz */
+    if (GOZ_SOZ.test(nx) || (ad && GOZ_SOZ.test(ad.sonraki || ''))) { if (sinif === 'diger') r.gozDiger++; return; }
     if (NOTR_SOZ.test(nx)) {
       /* "stajyer aracı kullanmış" / "stajyerin aracı kullandığı": özne; "müşteri aracını" / "müşterinin aracını": tamlama */
       if (/^arac(i|ini)$/.test(nx) && (gen ? nx === 'araci' : !/^(musteri|personel|sahib|sahip)$/.test(kok))) r[sinif]++;
@@ -743,7 +755,7 @@ function yanOznesi(orig, k, z) {
     if (NOTR_SOZ.test(g.sonraki) || GOZ_SOZ.test(g.sonraki)) return;
     if (ben(g)) r.calisan++; else r.diger++;
   });
-  return r.ettirgen ? 'ettirgen' : r.diger ? 'diger' : r.aktor && r.calisan ? 'karisik' : r.aktor ? 'aktor' : r.calisan ? 'calisan' : '';
+  return r.ettirgen ? 'ettirgen' : r.diger || (r.gozDiger && !z.yonetici) ? 'diger' : r.aktor && r.calisan ? 'karisik' : r.aktor ? 'aktor' : r.calisan ? 'calisan' : r.gozDiger ? 'diger' : '';
 }
 /* plaka ile araç sözcüğü arasında (kullanılan araç) en çok 6, (çarpılan araç) en çok 2 sözcük; araya başka plaka ya da araç sözcüğü girmez */
 const PLAKA = '(0[1-9]|[1-7]\\d|8[01]) ([a-z]{1,3}) (\\d{2,5}) plakali';
@@ -778,6 +790,7 @@ function aracAnaliz(t) {
   if (!olaylar.length) return null;
   const c = t.calisan || {};
   const z = { kok: unvanKoku(c.unvan), adlar: adAnahtari(c.ad).split(' ').filter((w) => w.length >= 3), stajyerCalisan: AKTOR_RE.test(' ' + adAnahtari(c.unvan) + ' ') };
+  z.yonetici = !z.stajyerCalisan && YONETSEL_RE.test(adAnahtari(c.unvan));
   /* örtük özneli olay yan cümlesi bir önceki özneli yan cümlenin öznesini alır; hiç yoksa çalışan */
   let onceki = '';
   const siniflar = [];
@@ -785,18 +798,25 @@ function aracAnaliz(t) {
   const benVar = (s) => (z.kok && new RegExp('\\b' + z.kok + '\\w*').test(s)) || z.adlar.some((a) => new RegExp('\\b' + a + '\\b').test(s)) || /\b(calisan|calisanimiz|personel|personelimiz)\b/.test(s);
   const bag = yanlar.some((y) => BAG_RE.test(y.k) && !BAG_DISI.test(y.k) && benVar(y.k));
   const has = (s) => siniflar.indexOf(s) >= 0;
-  const mod = has('diger') || has('karisik') || has('ettirgen') || (has('aktor') && has('calisan')) ? 'baskasi' : has('aktor') ? (bag ? 'gozetim' : 'baskasi') : 'dogrudan';
+  const mod = has('diger') || has('karisik') || has('ettirgen') || (has('aktor') && has('calisan')) ? 'baskasi' : has('aktor') ? (bag ? 'gozetim' : z.yonetici ? 'yonetim' : 'baskasi') : 'dogrudan';
+  /* olayı yalnız stajyer / çırak / öğrenci gerçekleştirdi (kilitte "kim yaptı belirsiz" denmez) */
+  const aktorYalniz = has('aktor') && !has('diger') && !has('karisik') && !has('ettirgen') && !has('calisan');
+  /* başka sorumlu (yalnız unvanı): "stajyerden sorumlu formen" / "formenin gözetiminde" */
+  const sorumluBaska = mod !== 'yonetim' ? '' : yanlar.filter((y) => !y.kural && !BAG_DISI.test(y.k) && !benVar(y.k)
+    && (BAG_RE.test(y.k) || /\b(formen|usta|ustabasi|teknisyen|sef)\w*( \S+){0,3} (gozetim|denetim|sorumlulug|nezaret)\w*/.test(y.k))).map((y) => sorumluRol(y.k)).find(Boolean) || '';
   const ok = ' ' + olaylar.map((y) => y.k.trim()).join(' ') + ' ';
-  return { b, k, yanlar, ok, mod, uygunsuz: CARPMA_RE.test(ok) || YETKISIZ_RE.test(ok) };
+  return { b, k, yanlar, ok, mod, aktorYalniz, sorumluBaska, uygunsuz: CARPMA_RE.test(ok) || YETKISIZ_RE.test(ok) };
 }
 /** Araç olayını başka biri yapmış ya da eylemin kime ait olduğu netleşmiyor (olay paragrafı teyit işaretiyle bırakılır) */
 function aracBaskasi(t) { const z = aracAnaliz(t); return !!(z && z.uygunsuz && z.mod === 'baskasi'); }
+/** Kilitli araç olayını yalnız stajyer / çırak / öğrenci gerçekleştirdiyse ad biçimleri (kilit metni bunu söyler), değilse null */
+function aracBaskasiAktor(t) { const z = aracAnaliz(t); return z && z.uygunsuz && z.mod === 'baskasi' && z.aktorYalniz ? aktorBicim(z.ok) : null; }
 /** Araç olayı: { metin (2. şahıs isnat), gozetim, yetkisiz, yetkiTur, izinKim, carpma, aktor, aktorAd, aktorAbl, sahip, yasak, talimat, ayri }
     ya da null. ayri: olay yan cümleleri dışında ayrıca anlatılan somut eylemler (doğrudan olayda korunur). */
 export function aracOlayi(t) {
   const z = aracAnaliz(t);
   if (!z || !z.uygunsuz || z.mod === 'baskasi') return null;   /* yalnız "aracı kullandı" uygunsuzluk değildir */
-  const { b, k, ok, yanlar } = z, gozetim = z.mod === 'gozetim';
+  const { b, k, ok, yanlar } = z, yonetim = z.mod === 'yonetim', gozetim = z.mod === 'gozetim' || yonetim;
   const kullanim = ARAC_KUL_RE.test(ok), carpma = CARPMA_RE.test(ok), yetkisiz = YETKISIZ_RE.test(ok);
   const ek = (iki, uc) => (gozetim ? uc : iki);
   const kulM = PLAKA_KUL_RE.exec(ok);
@@ -855,18 +875,24 @@ export function aracOlayi(t) {
     if (ozne) yasak = 'Şirketimizde ' + (yur ? yur[1] + '.' + yur[2] + '.' + yur[3] + ' tarihinde yürürlüğe giren ' : 'uygulanan ') + (ad ? '“' + ad + '”' : 'kurallar') + ' uyarınca ' + ozne + ' ' + araclar + ' kullanması yasaktır'
       + (denetle ? '; ' + tur + ', bu kurala aykırılıktan doğan sorumluluğun yalnız uygulayana değil denetlemekle yükümlü olana da ait olduğunu düzenlemektedir' : '') + '.';
   }
-  if (gozetim) metin = 'gözetiminizde bulunan ' + aktorTam + ', ' + metin + ' olayda, ' + aktorAbl + ' sorumlu ' + (b.unvan || 'çalışan') + ' sıfatıyla gözetim ve denetim yükümlülüğünüzü yerine getirmediğiniz';
+  /* yönetim (16.12.2026): "yönetiminiz altında bulunan … stajyer öğrencinin, … olayda, Servis Müdürü sıfatıyla stajyer öğrenci ve
+     stajyerden sorumlu formen üzerindeki yönetim, gözetim ve denetim yükümlülüğünüzü yerine getirmediğiniz" */
+  const aktorYalin = st ? (og ? 'stajyer öğrenci' : 'stajyer') : ci ? 'çırak' : 'öğrenci';
+  if (yonetim) metin = 'yönetiminiz altında bulunan ' + aktorTam + ', ' + metin + ' olayda, ' + (b.unvan || 'yönetici') + ' sıfatıyla ' + aktorYalin
+    + (z.sorumluBaska ? ' ve ' + aktorAbl + ' sorumlu ' + z.sorumluBaska : '') + ' üzerindeki yönetim, gözetim ve denetim yükümlülüğünüzü yerine getirmediğiniz';
+  else if (gozetim) metin = 'gözetiminizde bulunan ' + aktorTam + ', ' + metin + ' olayda, ' + aktorAbl + ' sorumlu ' + (b.unvan || 'çalışan') + ' sıfatıyla gözetim ve denetim yükümlülüğünüzü yerine getirmediğiniz';
   /* doğrudan olayda olay / kural yan cümleleri dışında ayrıca anlatılan somut eylem (ör. "ayrıca verilen işi yapmayı reddetmiştir") korunur */
   const ayri = gozetim ? [] : ['kontrol', 'gorevRed'].filter((a) => { const e = EYLEMLER.find((x) => x[0] === a); return yanlar.some((y) => !y.olay && !y.kural && e[1].test(y.k)); });
-  return { metin, gozetim, yetkisiz, yetkiTur, izinKim, carpma, aktor, aktorAd, aktorAbl, sahip: sahip ? (/müşteri/.test(sahip) ? 'musteri' : 'sirket') : '', yasak, talimat: !!(ad || yasak), ayri };
+  return { metin, gozetim, yonetim, sorumluBaska: yonetim ? z.sorumluBaska : '', yetkisiz, yetkiTur, izinKim, carpma, aktor, aktorAd, aktorAbl, sahip: sahip ? (/müşteri/.test(sahip) ? 'musteri' : 'sirket') : '', yasak, talimat: !!(ad || yasak), ayri };
 }
 /* Araç olayının riskleri: [uzun, kısa] (fesih sözü yok). Gözetim: stajyerin yetkisiz işe girişmesi; doğrudan: yetkisiz kullanım / kaza.
    "müşteriye karşı sorumluluk" yalnız müşteri aracında yazılır. */
 function riskArac(a) {
   const arac = a.sahip === 'musteri' ? 'müşteri araçlarında' : a.sahip === 'sirket' ? 'Şirket araçlarında' : 'araçlarda';
   const sorum = 'Şirketimizin ' + (a.sahip === 'musteri' ? 'maddi zarar, müşteriye karşı sorumluluk' : 'maddi zarar') + ' ve hukuki uyuşmazlık riskleriyle karşı karşıya kalmasına yol açabilecek nitelikte olup işyerindeki çalışma düzenini ve işçi ile işveren arasındaki güven ilişkisini zedelemektedir.';
-  if (a.gozetim) return ['Gözetim ve denetim görevinin yerine getirilmemesi; sorumluluk altındaki ' + a.aktorAd + ' yetkisi bulunmayan işlere girişmesine, ' + a.aktorAd + ' kendisinin, diğer çalışanların ve müşterilerin can ve mal güvenliğinin tehlikeye düşmesine, ' + arac + ' hasar oluşmasına ve ' + sorum,
-    'Gözetim ve denetim görevinin yerine getirilmemesi can ve mal güvenliğini tehlikeye atmakta ve Şirketimizi maddi ve hukuki risklerle karşı karşıya bırakmaktadır.'];
+  const gd = a.yonetim ? 'Yönetim, gözetim ve denetim' : 'Gözetim ve denetim';
+  if (a.gozetim) return [gd + ' görevinin yerine getirilmemesi; sorumluluk altındaki ' + a.aktorAd + ' yetkisi bulunmayan işlere girişmesine, ' + a.aktorAd + ' kendisinin, diğer çalışanların ve müşterilerin can ve mal güvenliğinin tehlikeye düşmesine, ' + arac + ' hasar oluşmasına ve ' + sorum,
+    gd + ' görevinin yerine getirilmemesi can ve mal güvenliğini tehlikeye atmakta ve Şirketimizi maddi ve hukuki risklerle karşı karşıya bırakmaktadır.'];
   const bas = a.yetkisiz ? (a.yetkiTur === 'izin' ? (a.izinKim === 'amir' ? 'Yetkili amirden izin alınmaksızın' : a.izinKim === 'sahip' ? 'Araç sahibinin izni olmaksızın' : 'İzin alınmaksızın') : a.yetkiTur === 'ehliyet' ? 'Sürücü belgesi bulunmaksızın' : 'Görevlendirme ve yetki bulunmaksızın')
     + ' araç kullanılması' + (a.carpma ? ' ve kazaya sebebiyet verilmesi' : '') : 'Araç kullanımında gereken özen ve dikkatin gösterilmemesi';
   return [bas + '; çalışanın kendisinin, diğer çalışanların ve müşterilerin can ve mal güvenliğini tehlikeye düşürebilecek, ' + arac + ' hasar oluşmasına ve ' + sorum,
@@ -880,6 +906,10 @@ const ARAC_GENEL = ['hasar', 'habersiz', 'ozensiz', 'kontrol', 'talimat', 'prose
 const ISG_M19 = '6331 sayılı İş Sağlığı ve Güvenliği Kanunu’nun 19. maddesi uyarınca çalışanlar, iş sağlığı ve güvenliği ile ilgili aldıkları eğitim ve işverenin bu konudaki talimatları doğrultusunda, kendilerinin ve hareketlerinden veya yaptıkları işten etkilenen diğer çalışanların sağlık ve güvenliklerini tehlikeye düşürmemekle yükümlüdür';
 /* araç olayını başka biri gerçekleştirmiş görünüyorsa olay paragrafı (savunma talebi ve tutanak) bu işaretle bırakılır — İK yazar */
 const BASKASI_TEYIT = 'olayı kimin gerçekleştirdiği ve çalışanın bu olaydaki kendi eylemi ya da sorumluluğu — açıklamaya göre araç olayını başka biri gerçekleştirmiş görünüyor ya da eylemin kime ait olduğu netleşmiyor; başkasının eylemi çalışana yüklenmez (ör. “gözetiminde bulunan stajyerin … olayda gözetim ve denetim yükümlülüğünü yerine getirmediği”)';
+/* 16.12.2026: olayı açıkça stajyer / çırak / öğrenci gerçekleştirdiyse kilit metni bunu söyler; eksik olan yalnız çalışanın onunla bağıdır */
+const baskasiTeyit = (a) => (!a ? BASKASI_TEYIT : 'çalışanın bu olaydaki kendi sorumluluğu — açıklamaya göre olayı ' + a.yalin + ' gerçekleştirmiştir; çalışanın '
+  + a.ile + ' bağı (ör. ' + a.ad + ' gözetiminden sorumlu olması) açıklamada yazılı olmadığından ve unvanı yönetici unvanı olmadığından ' + a.ad
+  + ' eylemi çalışana yüklenmedi; bağı yazın (ör. “gözetiminde bulunan ' + a.ad + ' … olayda gözetim ve denetim yükümlülüğünü yerine getirmediği”)');
 /* ---------------------------------------------------------------- 6331 SAYILI İSG KANUNU DEĞERLENDİRMESİ (16.12.2026 KULLANICI KURALI)
    Her disiplin soruşturmasında olayın 6331 sayılı Kanun'da karşılığı olup olmadığı değerlendirilir. Karşılığı varsa ihlal edilen yükümlülük
    (m.19/1 genel yükümlülük; m.19/2-a makine, araç, gereç ve güvenlik donanımları; 2-b kişisel koruyucu donanım; 2-c tehlikeyi bildirme)
@@ -952,8 +982,9 @@ function isgDegerlendirme(t, z) {
     kacinma: i.eylem.some((e) => e === 'gorevRed' || e === 'talimat') && cs.some((c) => ISG_KACINMA.test(c) && ISG_RED.test(c)) };
   if (baskasi || isnat) { d.durum = 'kisi'; return d; }
   if (arac && arac.gozetim) {
-    Object.assign(d, { durum: 'var', gozetim: true, atif: '6331 sayılı İSG Kanunu m.19', paragraf: konuIsg ? '' : ISG_M19 + ISG_GOZETIM });
-    d.kalemler.push('gözetimindeki stajyerin araç kullanımında gözetim ve denetim yükümlülüğünü yerine getirmeme (m.19/1; Kanun m.2 uyarınca stajyerleri de kapsar)');
+    Object.assign(d, { durum: 'var', gozetim: true, atif: '6331 sayılı İSG Kanunu m.19', paragraf: konuIsg ? '' : ISG_M19 + (arac.yonetim ? ISG_GOZETIM.replace('Bildirilen gözetim ve denetim', 'Bildirilen yönetim, gözetim ve denetim') : ISG_GOZETIM) });
+    d.kalemler.push(arac.yonetim ? 'yönetimindeki ' + arac.aktorAd + ' araç kullanımında yönetim, gözetim ve denetim yükümlülüğünü yerine getirmeme (m.19/1; Kanun m.2 uyarınca stajyerleri de kapsar)'
+      : 'gözetimindeki stajyerin araç kullanımında gözetim ve denetim yükümlülüğünü yerine getirmeme (m.19/1; Kanun m.2 uyarınca stajyerleri de kapsar)');
     return d;
   }
   const anahtar = [];
@@ -1048,6 +1079,7 @@ function eylemBilesenleri(t, asilDahil) {
   const arac = isnat ? null : aracOlayi(t);
   /* araç olayını başka biri gerçekleştirmiş görünüyorsa eylem çalışana yüklenmez: olay paragrafı teyit işaretiyle bırakılır */
   const baskasi = !isnat && !arac && aracBaskasi(t);
+  const baskasiAktor = baskasi ? aracBaskasiAktor(t) : null;
   /* yalnız kayıp anlatıldıysa (hasar / kaza / kırılma yok) "kaybına" */
   const kayipYalniz = /\b(kaybet\w*|kayb\w*)/.test(kk) && !/\b(hasar\w*|kaza\w*|carpt\w*|kirdi\w*|kirild\w*)/.test(kk);
   let eylemler = baskasi ? [] : EYLEMLER.filter((e) => i.eylem.indexOf(e[0]) >= 0 && dislanan.indexOf(e[0]) < 0 && !(e[0] === 'prosedur' && tahsil) && !(e[0] === 'isgKural' && i.eylem.indexOf('kkd') >= 0) && !ozel.some((o) => o[0] === e[0])
@@ -1067,7 +1099,7 @@ function eylemBilesenleri(t, asilDahil) {
   if (i.uslup && !baskasi && ((arac && !arac.gozetim) || !eylemler.length)) eylemler.push('işyeri ciddiyetiyle bağdaşmayan, kaba ve saygısız bir üslup kullandığınız');
   /* somut olmayan (genel) eylemlerle kalan olay: İK Kontrol Notu uyarır (belgeyi kilitlemez) */
   const genel = !isnat && !arac && !baskasi && !ozel.length && i.eylem.length > 0 && i.eylem.every((k) => GENEL_EYLEM.indexOf(k) >= 0);
-  return { b, i, asil, isnat, ortam, hedef, eylemler, arac, genel, baskasi, uslup: !isnat && !arac && !baskasi && i.uslup && eylemler.length && eylemler[0].indexOf('üslup') < 0 ? uslup : '' };
+  return { b, i, asil, isnat, ortam, hedef, eylemler, arac, genel, baskasi, baskasiAktor, uslup: !isnat && !arac && !baskasi && i.uslup && eylemler.length && eylemler[0].indexOf('üslup') < 0 ? uslup : '' };
 }
 /* Teyit işaretleri: tanınamayan anlatım / sonuç belgeye aynen yazılmaz; İK tespit diliyle yazar (işaret kalan belge onaylanamaz) */
 const TESPIT_TEYIT = 'tespit edilen davranışın somut tanımı — ne yapıldı ya da yapılmadı; yöneticinin anlatımı aynen değil, tespit diliyle yazılır (ör. “müşteriye yüksek sesle bağırdığı”)';
@@ -1085,7 +1117,7 @@ export function tespitParagrafi(t) {
   else if (!eylem.length && b.konu === 'İşe geç gelme / erken ayrılma') eylem = ['yetkili amirinden izin almaksızın çalışma saatlerine uymadığı (işe geç gelme / işten erken ayrılma)'];
   else if (!eylem.length && b.konu === 'Kılık kıyafet kurallarına aykırılık') eylem = ['Şirket kılık kıyafet kurallarına uygun olmayan bir kıyafetle işyerinde bulunduğu'];
   if (eylem.length) return on + e.uslup + birlestir(eylem) + ' tespit edilmiştir.';
-  return on + (b.konu && b.konu !== 'Diğer' ? '“' + b.konu + '” niteliğinde' : 'işyeri kurallarına aykırı') + ' bir davranışta bulunduğu tespit edilmiştir. ' + teyit(e.baskasi ? BASKASI_TEYIT : TESPIT_TEYIT);
+  return on + (b.konu && b.konu !== 'Diğer' ? '“' + b.konu + '” niteliğinde' : 'işyeri kurallarına aykırı') + ' bir davranışta bulunduğu tespit edilmiştir. ' + teyit(e.baskasi ? baskasiTeyit(e.baskasiAktor) : TESPIT_TEYIT);
 }
 /* Müdürün "aykırı davranılan kural / talimat" cevabından YALNIZ düzenlemenin adı (+ madde no): "araç teslim talimatına uyulmadı" →
    "Araç Teslim Talimatı". Ad çıkarılamazsa konuya göre genel ad. Müdürün cümlesi belgeye girmez (11.12.2026). */
@@ -1173,7 +1205,7 @@ function delilMetinden(t) {
 /** Olayın hukuki yorumu: { tanindi, isaret, secenekler: [{ v, ad, paragraflar }] }. Paragraflar savunma talebinde fiil cümlesinin
     ardından gelir; müdürün metni içlerinde AYNEN yer almaz. */
 export function olayYorumu(t) {
-  const { b, i, asil, isnat, ortam, hedef, eylemler, uslup, arac, genel, baskasi } = eylemBilesenleri(t, false);
+  const { b, i, asil, isnat, ortam, hedef, eylemler, uslup, arac, genel, baskasi, baskasiAktor } = eylemBilesenleri(t, false);
   const tanindi = !baskasi && (eylemler.length > 0 || asil.some((a) => i.eylem.indexOf(a) >= 0));
   const on = [zamanMetni(b), ortam, hedef].filter(Boolean).join(', ');
   /* araç olayının uzun cümlesinde yer adı eylemden virgülle ayrılır ("… PSA Servis konumunda, gözetiminizde bulunan …") */
@@ -1185,7 +1217,7 @@ export function olayYorumu(t) {
   /* 08.12.2026: savunma talebinde uygunsuz durum somut yazılmadan belge gönderilmez — eylem tanınamadıysa teyit işareti (onay/PDF kilidi).
      Uyarı bildirimi `olay`ı işaretsiz kullanır (o aşamada savunma talebindeki düzeltilmiş anlatım esas alınır). */
   const olayIstem = (!eylemler.length && !(asil.length && tanindi))
-    ? olay + ' ' + teyit(baskasi ? BASKASI_TEYIT : 'tespit edilen uygunsuz durumun somut tanımı — ne yapıldı ya da yapılmadı, hangi kurala aykırı, sonucu ne oldu') : olay;
+    ? olay + ' ' + teyit(baskasi ? baskasiTeyit(baskasiAktor) : 'tespit edilen uygunsuz durumun somut tanımı — ne yapıldı ya da yapılmadı, hangi kurala aykırı, sonucu ne oldu') : olay;
   /* sonuç + risk + işyeri düzeni (+ zarar varsa TBK m.400): A ve B'de ayrı paragraf, C'de kısa cümleler */
   const sk = sonucKalemleri(t), rk = arac ? riskArac(arac) : RISK[riskAnahtari(b.konu, i, isnat)];
   const tazmin = sk.zarar && b.konu !== 'Şirket varlığına zarar / kayıp';
@@ -1198,7 +1230,7 @@ export function olayYorumu(t) {
   const riskK = [sonuc, rk[1], tazmin ? 'Zararın tazminine ilişkin yasal haklarımız saklıdır.' : ''].filter(Boolean).join(' ');
   const n = nitelendirme(b.konu, i, b.onceki, sk).slice();
   /* gözetim olayında ölçülü (A) nitelendirme çalışanın kendi yükümlülüğünü yazar: gözetim ve denetim görevi (+ talimata uyma borcu) */
-  if (arac && arac.gozetim) n[0] = 'Bildirilen davranış, gözetim ve denetim görevinizi gereken özenle yerine getirme yükümlülüğünüze (6098 sayılı Türk Borçlar Kanunu m.396)'
+  if (arac && arac.gozetim) n[0] = 'Bildirilen davranış, ' + (arac.yonetim ? 'yönetim, gözetim ve denetim' : 'gözetim ve denetim') + ' görevinizi gereken özenle yerine getirme yükümlülüğünüze (6098 sayılı Türk Borçlar Kanunu m.396)'
     + (arac.talimat ? ', Şirket talimatlarına uyma borcunuza (6098 sayılı Türk Borçlar Kanunu m.399)' : '') + ' ve iş sözleşmenize aykırıdır.';
   /* 16.12.2026 kullanıcı kuralı: her olayda 6331 sayılı İş Sağlığı ve Güvenliği Kanunu karşılığı (isgDegerlendirme) — karşılığı varsa A ve
      B'de risk paragrafının ardından ayrı paragraf, C'de dayanak listesinde. Gözetimde Kanun'un stajyerleri de kapsadığı (m.2); doğrudan
@@ -1217,7 +1249,7 @@ export function olayYorumu(t) {
     : (olayIstem ? olayIstem + ' ' : '') + 'Bildirilen davranış ' + n[2] + ' kapsamında değerlendirilmektedir.') + (kural ? ' ' + kural : '') + (kayit ? ' ' + kayit : '') + ' ' + riskK;
   const olayK = [olayIstem, kural, kayit].filter(Boolean).join(' ');
   return {
-    tanindi, isaret: i, olay, sonuc: sk, sonucMetni: sonuc, kayit, kayitlar, kural, risk: riskP, arac, genelKaldi: genel, baskasi, isg: !!isgP, isgD,
+    tanindi, isaret: i, olay, sonuc: sk, sonucMetni: sonuc, kayit, kayitlar, kural, risk: riskP, arac, genelKaldi: genel, baskasi, baskasiAktor, isg: !!isgP, isgD,
     secenekler: YORUM_SECENEK.map((s) => ({ v: s.v, ad: s.ad, paragraflar: (s.v === 'C' ? [kisa] : [olayK, sonuc, riskP, isgP, s.v === 'A' ? n[0] : n[1]]).filter(Boolean) }))
   };
 }
@@ -1892,8 +1924,11 @@ export function kontrolNotu(t, o = {}) {
   /* 15.12.2026 (gerçek talep): olay yalnız genel ifadelerle yazıldıysa İK uyarılır (belge kilitlenmez); araç olayını başka biri yaptıysa
      olay paragrafı teyit işaretiyle bırakılır ve İK uyarılır */
   if (yz.genelKaldi) riskler.push('Olay paragrafı yalnız genel ifadelerle kuruldu (ör. “görevin özensiz yapılması”, “Şirket varlığının zarar görmesi”): çalışan neye savunma vereceğini somut olarak bilmelidir (4857 m.19). Ne yapıldığını (hangi işlem, araç / parça / kayıt), nerede ve nasıl olduğunu paragrafa ekleyin ya da müdürden somut anlatım isteyin.');
-  if (yz.baskasi) riskler.push('Açıklamaya göre araç olayını başka biri (stajyer / çırak / öğrenci, müşteri ya da başka bir çalışan) gerçekleştirmiş görünüyor ya da eylemin kime ait olduğu netleşmiyor: yanlış kişiye isnat olmaması için savunma talebinde eylem çalışana yüklenmedi, olay paragrafı teyit işaretiyle bırakıldı. Çalışanın bu olaydaki kendi eylemini ya da sorumluluğunu (ör. stajyerin gözetiminden sorumluysa gözetim ve denetim görevi) müdürden netleştirip paragrafı yazın.');
-  if (yz.arac && yz.arac.gozetim) riskler.push('Olayı ' + yz.arac.aktor + ' gerçekleştirdi: savunma talebinde eylem çalışana YÜKLENMEDİ, çalışana yalnız gözetim ve denetim yükümlülüğü isnat edildi (' + yz.arac.aktorAd + ' adı belgeye yazılmaz). Çalışanın olay anında ' + yz.arac.aktorAbl + ' sorumlu olduğunu gösteren görevlendirme kaydı dosyaya eklenmeli.');
+  const ba = yz.baskasiAktor;
+  if (yz.baskasi && ba) riskler.push('Açıklamaya göre araç olayını ' + ba.yalin + ' gerçekleştirdi; çalışanın ' + ba.ile + ' bağı (ör. ' + ba.ad + ' gözetiminden sorumlu olduğu) açıklamada yazılı değil ve unvanı yönetici unvanı değil: ' + ba.ad + ' eylemi çalışana yüklenmedi, olay paragrafı teyit işaretiyle bırakıldı. Bağı müdürden netleştirip paragrafı yazın; çalışan yöneticiyse personel kaydındaki unvanını düzeltin (müdür, şef, direktör, amir, formen unvanlarında yönetim, gözetim ve denetim yükümlülüğü kendiliğinden yazılır).');
+  else if (yz.baskasi) riskler.push('Açıklamaya göre araç olayını başka biri (stajyer / çırak / öğrenci, müşteri ya da başka bir çalışan) gerçekleştirmiş görünüyor ya da eylemin kime ait olduğu netleşmiyor: yanlış kişiye isnat olmaması için savunma talebinde eylem çalışana yüklenmedi, olay paragrafı teyit işaretiyle bırakıldı. Çalışanın bu olaydaki kendi eylemini ya da sorumluluğunu (ör. stajyerin gözetiminden sorumluysa gözetim ve denetim görevi) müdürden netleştirip paragrafı yazın.');
+  if (yz.arac && yz.arac.yonetim) riskler.push('Olayı ' + yz.arac.aktor + ' gerçekleştirdi: savunma talebinde eylem çalışana YÜKLENMEDİ; açıklama çalışanın kendi gözetim görevini ayrıca yazmadığından yönetici unvanı esas alınarak yalnız yönetim, gözetim ve denetim yükümlülüğü isnat edildi (' + yz.arac.aktorAd + ' adı ve başka çalışanların adı / kusuru belgeye yazılmaz). Çalışanın ' + yz.arac.aktor + (yz.arac.sorumluBaska ? ' ve ' + yz.arac.aktorAbl + ' sorumlu ' + yz.arac.sorumluBaska : '') + ' üzerindeki yönetim sorumluluğunu gösteren görev tanımı / organizasyon kaydı dosyaya eklenmeli; somut ihmal (denetim eksikliği, önleyici tedbir alınmaması, talimatın birime tebliğ edilmemesi) müdürden teyit edilmeli. Unvan personel kaydından alınır: güncel değilse İK Sistemi’nde düzeltin.');
+  else if (yz.arac && yz.arac.gozetim) riskler.push('Olayı ' + yz.arac.aktor + ' gerçekleştirdi: savunma talebinde eylem çalışana YÜKLENMEDİ, çalışana yalnız gözetim ve denetim yükümlülüğü isnat edildi (' + yz.arac.aktorAd + ' adı belgeye yazılmaz). Çalışanın olay anında ' + yz.arac.aktorAbl + ' sorumlu olduğunu gösteren görevlendirme kaydı dosyaya eklenmeli.');
   if (yz.arac) riskler.push('Araç olayının ayrıntıları (plaka, araç sahibi, yer, çarpılan araç / engel, tutar) açıklamadan alındı: belgedeki bilgileri iş emri, ekspertiz ve kamera kaydıyla birebir doğrulayın.');
   /* 16.12.2026 kullanıcı kuralı: 6331 değerlendirmesinin sonucu her talepte (var: ihlal edilen yükümlülükler + İSG eğitim kaydı; yok;
      olay kime ait netleşmedi) */

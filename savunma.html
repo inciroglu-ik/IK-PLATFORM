@@ -912,7 +912,7 @@ html.sv-ks-kilit { overflow: hidden; }
 import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, serverTimestamp, writeBatch, arrayUnion } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { db, kimlikBaslat, cikisYap, adBasliklari } from "./ortak/kimlik.js";
 import * as O from "./pano/ortak.js";
-import * as S from "./ortak/savunma.js?v=20261216b";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
+import * as S from "./ortak/savunma.js?v=20261216c";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
 
 const $ = (id) => document.getElementById(id);
 const el = O.el;
@@ -2076,7 +2076,7 @@ function pdfHazir() {
   return PDF_YUK;
 }
 /* tanikli: olay tespit tutanağının ardına her tanık için "Tanık Beyanı" sayfası (tanık alanı doluysa) */
-const pdfSecenek = (t, tanikli) => ({ no: t.no, tarih: S.tarihTr(S.bugunIso()), calisan: kisiAd((t.calisan || {}).ad), unvan: S.depGoster((t.calisan || {}).unvan),
+const pdfSecenek = (t, tanikli) => ({ no: t.no, tarih: S.tarihTr(S.bugunIso()), calisan: kisiAd((t.calisan || {}).ad), unvan: S.depGoster((zenginSenkron(t).calisan || {}).unvan),
   konu: (t.olay || {}).konu || '', olayTarihi: S.tarihTr((t.olay || {}).tarih), karsiTaraf: kisiAd((t.olay || {}).karsiTaraf || ''),
   tanikBeyani: tanikli ? ((t.olay || {}).taniklar || []).filter(Boolean).map(kisiAd) : [] });
 async function pdfBase64(belge, t, tanikli) { const pm = await pdfHazir(); return new Promise((ok, ret) => { try { pm.createPdf(S.pdfTanimi(belge, pdfSecenek(t, tanikli))).getBase64(ok); } catch (e) { ret(e); } }); }
@@ -2424,13 +2424,20 @@ function sureBilgisi(t) {
   const ig = S.isGunuFarki(esas, bugun); if (ig == null) return null;
   return { esas, son: S.isGunuEkle(esas, 6), gecen: Math.max(0, Math.min(6, ig)), kalan: 6 - ig, toplam: ig, doldu: ig > 6, ogrenme: esas !== o.tarih };
 }
-/* İşe giriş tarihi talepte yoksa personel listesinden (önceden yüklendiyse) tamamlar — yalnız şablon metni için */
+/* İşe giriş tarihi talepte yoksa personel listesinden (önceden yüklendiyse) tamamlar — yalnız şablon metni için.
+   16.12.2026 (kullanıcı: "artık direktör değil servis müdürü"): unvan talep açıldıktan sonra personel kaydında değiştiyse belgeler
+   (savunma talebi, tutanak, tebliğ satırı) GÜNCEL unvan, departman ve bölümle yazılır — yalnız listede o adda TEK kişi varsa
+   (aynı adlı iki çalışan karışmasın). Talep kaydının kendisi değişmez (kural: çalışan kaydı talep açılırken kadrodan kopyalanır). */
 function zenginSenkron(t) {
   const c = t.calisan || {};
-  if (c.giris || !PERSONEL_GIRIS) return t;
+  if (!PERSONEL_GIRIS) return t;
   const l = PERSONEL_GIRIS.get(S.adAnahtari(c.ad)) || [];
   const b = l.length === 1 ? l[0] : l.find((x) => x.unvan === S.adAnahtari(c.unvan));
-  return b && b.giris ? Object.assign({}, t, { calisan: Object.assign({}, c, { giris: b.giris }) }) : t;
+  if (!b) return t;
+  const yeni = {};
+  if (!c.giris && b.giris) yeni.giris = b.giris;
+  if (l.length === 1 && b.unvanAsil && b.unvan !== S.adAnahtari(c.unvan)) Object.assign(yeni, { unvan: b.unvanAsil, departman: b.departman || c.departman || '', bolum: b.bolum || '' });
+  return Object.keys(yeni).length ? Object.assign({}, t, { calisan: Object.assign({}, c, yeni) }) : t;
 }
 async function snVeriYukle(t) {
   await personelGirisYukle();
@@ -3089,7 +3096,7 @@ function personelGirisYukle() {
         const s = await getDoc(doc(db, 'satisVeri', 'mrPersonel'));
         (s.exists() && Array.isArray(s.data().aktif) ? s.data().aktif : []).forEach((p) => {
           const k = S.adAnahtari(p && p.ad); if (!k) return;
-          const l = m.get(k) || []; l.push({ unvan: S.adAnahtari(p.unvan), giris: S.girisTr(p.giris) }); m.set(k, l);
+          const l = m.get(k) || []; l.push({ unvan: S.adAnahtari(p.unvan), giris: S.girisTr(p.giris), unvanAsil: p.unvan || '', departman: p.departman || '', bolum: p.bolum || '' }); m.set(k, l);
         });
       } catch (e) { /* okunamadı: teyit işareti kalır */ }
     }
