@@ -865,6 +865,8 @@ function riskArac(a) {
 const GENEL_EYLEM = ['hasar', 'ozensiz', 'gorevRed', 'talimat', 'prosedur', 'kontrol'];
 /* araç olayı tanındığında yerini somut anlatıma bırakan genel eylemler ("yetkisiz" anlatımı habersiz / izinsiz eylemini de kapsar) */
 const ARAC_GENEL = ['hasar', 'habersiz', 'ozensiz', 'kontrol', 'talimat', 'prosedur', 'gorevRed'];
+/* 6331 sayılı İSG Kanunu m.19/1 (çalışanların yükümlülükleri), kanun metniyle */
+const ISG_M19 = '6331 sayılı İş Sağlığı ve Güvenliği Kanunu’nun 19. maddesi uyarınca çalışanlar, iş sağlığı ve güvenliği ile ilgili aldıkları eğitim ve işverenin bu konudaki talimatları doğrultusunda, kendilerinin ve hareketlerinden veya yaptıkları işten etkilenen diğer çalışanların sağlık ve güvenliklerini tehlikeye düşürmemekle yükümlüdür';
 /* araç olayını başka biri gerçekleştirmiş görünüyorsa olay paragrafı (savunma talebi ve tutanak) bu işaretle bırakılır — İK yazar */
 const BASKASI_TEYIT = 'olayı kimin gerçekleştirdiği ve çalışanın bu olaydaki kendi eylemi ya da sorumluluğu — açıklamaya göre araç olayını başka biri gerçekleştirmiş görünüyor ya da eylemin kime ait olduğu netleşmiyor; başkasının eylemi çalışana yüklenmez (ör. “gözetiminde bulunan stajyerin … olayda gözetim ve denetim yükümlülüğünü yerine getirmediği”)';
 /* Olayın eylem bileşenleri (2. şahıs): savunma talebindeki hukuki yorum (olayYorumu) ve olay tespit tutanağı (tespitParagrafi, 3. şahsa
@@ -1048,6 +1050,13 @@ export function olayYorumu(t) {
   /* gözetim olayında ölçülü (A) nitelendirme çalışanın kendi yükümlülüğünü yazar: gözetim ve denetim görevi (+ talimata uyma borcu) */
   if (arac && arac.gozetim) n[0] = 'Bildirilen davranış, gözetim ve denetim görevinizi gereken özenle yerine getirme yükümlülüğünüze (6098 sayılı Türk Borçlar Kanunu m.396)'
     + (arac.talimat ? ', Şirket talimatlarına uyma borcunuza (6098 sayılı Türk Borçlar Kanunu m.399)' : '') + ' ve iş sözleşmenize aykırıdır.';
+  /* 16.12.2026 kullanıcı isteği (gerçek talep): araç olayında 6331 sayılı İş Sağlığı ve Güvenliği Kanunu atfı — A ve B'de risk paragrafının
+     ardından ayrı paragraf, C'de dayanak listesinde. Gözetimde Kanun'un stajyerleri de kapsadığı (m.2); doğrudan olayda araç ve gereçleri
+     kurallara uygun kullanma (m.19/2-a). Konu zaten İSG ise nitelendirme 6331'i yazdığından eklenmez. */
+  const isgP = !arac || b.konu === 'İş sağlığı ve güvenliği kurallarına aykırılık' ? '' : ISG_M19 + (arac.gozetim
+    ? '; anılan Kanun, 2. maddesi uyarınca çırak ve stajyerler de dahil olmak üzere tüm çalışanlara uygulanmaktadır. Bildirilen gözetim ve denetim eksikliği bu yükümlülüğe aykırılık niteliği taşımaktadır.'
+    : '; aynı maddenin ikinci fıkrasının (a) bendi uyarınca işyerindeki makine, cihaz, araç ve gereçleri kurallara uygun şekilde kullanmak da çalışanların yükümlülükleri arasındadır. Bildirilen davranış bu yükümlülüklere aykırılık niteliği taşımaktadır.');
+  if (isgP) n[2] += ' ile 6331 sayılı İSG Kanunu m.19';
   /* iş emri / fatura / icra dosyası no (08.12.2026 hukuk talimatı: kayıt no savunma talebinde yazılı) ve müdürün eksik bilgi listesinde
      bildirdiği kural / kayıt — 11.12.2026: yalnız referans olarak (düzenlemenin adı, kayıt numarası / türü); müdürün cümlesi yazılmaz. */
   const kr = kayitReferansi(t), kuralAd = kuralReferansi(t), kayitlar = kr.nolar;
@@ -1059,8 +1068,8 @@ export function olayYorumu(t) {
     : (olayIstem ? olayIstem + ' ' : '') + 'Bildirilen davranış ' + n[2] + ' kapsamında değerlendirilmektedir.') + (kural ? ' ' + kural : '') + (kayit ? ' ' + kayit : '') + ' ' + riskK;
   const olayK = [olayIstem, kural, kayit].filter(Boolean).join(' ');
   return {
-    tanindi, isaret: i, olay, sonuc: sk, sonucMetni: sonuc, kayit, kayitlar, kural, risk: riskP, arac, genelKaldi: genel, baskasi,
-    secenekler: YORUM_SECENEK.map((s) => ({ v: s.v, ad: s.ad, paragraflar: (s.v === 'C' ? [kisa] : [olayK, sonuc, riskP, s.v === 'A' ? n[0] : n[1]]).filter(Boolean) }))
+    tanindi, isaret: i, olay, sonuc: sk, sonucMetni: sonuc, kayit, kayitlar, kural, risk: riskP, arac, genelKaldi: genel, baskasi, isg: !!isgP,
+    secenekler: YORUM_SECENEK.map((s) => ({ v: s.v, ad: s.ad, paragraflar: (s.v === 'C' ? [kisa] : [olayK, sonuc, riskP, isgP, s.v === 'A' ? n[0] : n[1]]).filter(Boolean) }))
   };
 }
 /** Seçilen yorum seçeneğinin paragrafları (bilinmeyen seçenek → B) */
@@ -1737,6 +1746,8 @@ export function kontrolNotu(t, o = {}) {
   if (yz.baskasi) riskler.push('Açıklamaya göre araç olayını başka biri (stajyer / çırak / öğrenci, müşteri ya da başka bir çalışan) gerçekleştirmiş görünüyor ya da eylemin kime ait olduğu netleşmiyor: yanlış kişiye isnat olmaması için savunma talebinde eylem çalışana yüklenmedi, olay paragrafı teyit işaretiyle bırakıldı. Çalışanın bu olaydaki kendi eylemini ya da sorumluluğunu (ör. stajyerin gözetiminden sorumluysa gözetim ve denetim görevi) müdürden netleştirip paragrafı yazın.');
   if (yz.arac && yz.arac.gozetim) riskler.push('Olayı ' + yz.arac.aktor + ' gerçekleştirdi: savunma talebinde eylem çalışana YÜKLENMEDİ, çalışana yalnız gözetim ve denetim yükümlülüğü isnat edildi (' + yz.arac.aktorAd + ' adı belgeye yazılmaz). Çalışanın olay anında ' + yz.arac.aktorAbl + ' sorumlu olduğunu gösteren görevlendirme kaydı dosyaya eklenmeli.');
   if (yz.arac) riskler.push('Araç olayının ayrıntıları (plaka, araç sahibi, yer, çarpılan araç / engel, tutar) açıklamadan alındı: belgedeki bilgileri iş emri, ekspertiz ve kamera kaydıyla birebir doğrulayın.');
+  /* 16.12.2026: 6331 m.19 yükümlülüğü "aldığı eğitim ve işverenin talimatları doğrultusunda" arandığından eğitim kaydı dosyada olmalı */
+  if (yz.isg) riskler.push('Savunma talebinde 6331 sayılı İSG Kanunu m.19 atfı yer alıyor: bu yükümlülük çalışanın “aldığı eğitim ve işverenin talimatları doğrultusunda” arandığından çalışanın İSG eğitim kaydını (ve varsa imzalı talimat tebliğini) dosyaya ekleyin.');
   /* düzenlemenin çalışana tebliğ edilmediği anlatılıyorsa: çalışan kuralı bilmediğini savunabilir */
   if (cumleler(b.aciklama).some((c) => /\b(teblig|tebellug)\w*( \S+){0,8} (ulastirilma\w*|ulasma(di|mis)\w*|iletilme\w*|yapilma(di|mis)\w*|edilme(di|mis)\w*|alinma(di|mis)\w*|imzalatilma\w*|imzalanma\w*|bulunma(makta|di|mis)\w*|yok\w*)|\b(talimat|prosedur|yonetmeli|yonerge)\w*( \S+){0,6} (imzalatilma\w*|teblig edilme\w*|ulastirilma\w*|iletilme\w*)/.test(katla(c))))
     riskler.push('Açıklamaya göre ilgili düzenleme çalışana tebliğ edilmemiş / tebliğ evrakı imzalatılmamış: çalışan düzenlemeyi bilmediğini savunabilir. İmzalı tebliğ evrakını (ya da eğitim / duyuru kaydını) temin edin; temin edilemezse talimata aykırılık yerine genel gözetim ve özen yükümlülüğüne dayanın (fesih yönelimli B seçeneğini dikkatli kullanın).');
