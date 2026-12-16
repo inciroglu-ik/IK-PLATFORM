@@ -232,6 +232,13 @@ const zamanMetni = (b) => b.tarih + (b.saat ? ' tarihinde saat ' + b.saat + ' su
    belgeye yazılmaz: yerine teyit işareti konur (İK tespit diliyle yazar; işaret kalan belge onaylanamaz) — tutanakta tanınamayan sonuç
    yalnız imzada doldurulacak boş satırdır. */
 const katla = (s) => ' ' + adAnahtari(s) + ' ';
+/* 6331 değerlendirmesi ve eylem tanıma ortak desenleri (16.12.2026): KKD yalnız kullanmama / çıkarma anlatımıyla ("kask takmıştı" sayılmaz),
+   İSG kuralı yalnız aykırılık fiiliyle ("iş güvenliği açısından" sayılmaz) */
+const ISG_KKD = /\b(kask|baret|eldiven|gozlu[gk]|maske|yuz siper|siper|kulaklik|kulak tikac|kulak koruyucu|is ayakkabi|celik burun|kkd|kisisel koruyucu|koruyucu (donanim|ekipman|malzeme|giysi|elbise|gozlu[gk]|eldiven|ayakkabi|maske)|reflektorlu yelek|ikaz yelek)\w*( \S+){0,4} (takma(dan|di|mis|yarak|maksizin)|takmay|takilma(dan|di|mis)|kullanma(dan|di|mis|yarak|maksizin)|kullanmay|kullanilma(dan|di|mis)|giyme(den|di|mis|yerek|ksizin)|giymey|giyilme(den|di|mis)|cikar(di|ar|mis|ip|tig)|cikartt|olmadan|olmaksizin|bulunmadan|bulunmaksizin|kullanim\w* (kurallar\w* )?(uyma|uymay|aykiri|ihlal))\w*|\b(kask|baret|eldiven|gozluk|maske|kkd|siper)(siz|suz)\w*/;
+/* emniyet kemeri: araçta güvenlik donanımı (m.19/2-a), yüksekte çalışmada kişisel koruyucu donanım (m.19/2-b) — bağlama göre isgDegerlendirme */
+const ISG_KEMER = /\bemniyet kemer\w*( \S+){0,4} (takma(dan|di|mis|yarak|maksizin)|takmay|takilma(dan|di|mis)|kullanma(dan|di|mis|yarak|maksizin)|kullanmay|cikar(di|ar|mis|ip|tig)|olmadan|olmaksizin|bulunmadan)\w*/;
+const ISG_HIZ = /\b(hiz (sinir|limit)\w*( \S+){0,2} (as|ust|uyma|uymay|ihlal|gec)\w*|asiri hiz\w*|yuksek hiz\w*)/;
+const ISG_KURAL = /\b(is guvenlig|isg|is sagligi ve guvenlig|guvenlik kural|guvenlik talimat|guvenlik tedbir|guvenlik onlem|emniyet kural|emniyet tedbir)\w*( \S+){0,3} (uyma(di|mis|yarak|dan|mak|dig)|uymay|uyulma(di|mis|dig)|aykiri|ihlal|hice say|riayet etme)\w*|\bis(in)? guvenligini tehlikeye\w*/;
 /* [anahtar, desen (katlanmış metin), "-dığınız" biçimi, ağır mı] — sıra metindeki mantıksal sıradır */
 const EYLEMLER = [
   ['gelmeme', /\b(ise gelme\w*|gelmedi\w*|devamsiz\w*|ise gelmey\w*)/, 'işe gelmediğiniz', false],
@@ -256,7 +263,11 @@ const EYLEMLER = [
   /* 11.12.2026: "Görevin ihmali veya özensiz yapılması" konusunun en sık anlatımı (tanınmazsa tutanak da teyit işareti alır) */
   ['ozensiz', /\b(ozensiz\w*|dikkatsiz\w*|savsakla\w*|gelisiguzel\w*|bastan savma\w*|ozen goster(me|mi)\w*)/, 'işinizi gereken özen ve dikkatle yapmadığınız', false],
   ['telefon', /\b(telefon\w*|cep\w*)( \w+){0,2} (kullan\w*|oyna\w*|mesgul\w*|ilgilen\w*|konus\w*)/, 'çalışma süresi içinde kişisel telefonla meşgul olduğunuz', false],
-  ['kkd', /\b(kask\w*|baret\w*|eldiven\w*|koruyucu\w*|kkd|emniyet kemer\w*|is guvenligi\w*)/, 'iş sağlığı ve güvenliği kurallarına ve kişisel koruyucu donanım kullanma yükümlülüğüne uymadığınız', false],
+  /* 16.12.2026: KKD yalnız kullanmama / çıkarma anlatımıyla; genel İSG kuralı aykırılığı ayrı kalem (KKD yoksa KKD yazılmaz) */
+  ['kkd', ISG_KKD, 'iş sağlığı ve güvenliği kurallarına ve kişisel koruyucu donanım kullanma yükümlülüğüne uymadığınız', false],
+  ['isgKural', ISG_KURAL, 'iş sağlığı ve güvenliği kurallarına uymadığınız', false],
+  ['kemer', ISG_KEMER, 'emniyet kemeri takma kuralına uymadığınız', false],
+  ['hiz', ISG_HIZ, 'hız sınırına uymadığınız', false],
   ['sigara', /\bsigara\w*/, 'sigara içilmesi yasak olan alanda sigara içtiğiniz', false],
   ['alkol', /\b(alkol\w*|sarhos\w*|ickili\w*)/, 'işyerine alkollü geldiğiniz', true],
   ['uyuma', /\b(uyudu\w*|uyurken|uyuyor\w*|uyuklu\w*)/, 'çalışma süresi içinde uyuduğunuz', false],
@@ -869,6 +880,145 @@ const ARAC_GENEL = ['hasar', 'habersiz', 'ozensiz', 'kontrol', 'talimat', 'prose
 const ISG_M19 = '6331 sayılı İş Sağlığı ve Güvenliği Kanunu’nun 19. maddesi uyarınca çalışanlar, iş sağlığı ve güvenliği ile ilgili aldıkları eğitim ve işverenin bu konudaki talimatları doğrultusunda, kendilerinin ve hareketlerinden veya yaptıkları işten etkilenen diğer çalışanların sağlık ve güvenliklerini tehlikeye düşürmemekle yükümlüdür';
 /* araç olayını başka biri gerçekleştirmiş görünüyorsa olay paragrafı (savunma talebi ve tutanak) bu işaretle bırakılır — İK yazar */
 const BASKASI_TEYIT = 'olayı kimin gerçekleştirdiği ve çalışanın bu olaydaki kendi eylemi ya da sorumluluğu — açıklamaya göre araç olayını başka biri gerçekleştirmiş görünüyor ya da eylemin kime ait olduğu netleşmiyor; başkasının eylemi çalışana yüklenmez (ör. “gözetiminde bulunan stajyerin … olayda gözetim ve denetim yükümlülüğünü yerine getirmediği”)';
+/* ---------------------------------------------------------------- 6331 SAYILI İSG KANUNU DEĞERLENDİRMESİ (16.12.2026 KULLANICI KURALI)
+   Her disiplin soruşturmasında olayın 6331 sayılı Kanun'da karşılığı olup olmadığı değerlendirilir. Karşılığı varsa ihlal edilen yükümlülük
+   (m.19/1 genel yükümlülük; m.19/2-a makine, araç, gereç ve güvenlik donanımları; 2-b kişisel koruyucu donanım; 2-c tehlikeyi bildirme)
+   savunma talebinde risk paragrafının ardından ayrı paragrafla, C seçeneğinde dayanak listesinde yazılır; İK Kontrol Notu sonucu (var /
+   yok) her durumda bildirir. Yalnız açıklamada AÇIKÇA anlatılan davranış sayılır: şüphe ("iddia") ya da başka kişiye (stajyer, ekip,
+   göz yumma) ait cümleye dayanılmaz, İK'ya bildirilir. Girdide olmayan olgu (yaralanma, kazanın gerçekleştiği) yazılmaz: tehlike niteliği
+   yalnız hukuki değerlendirme diliyle ("tehlikeye düşürebilecek"). Müşteriye yönelik saldırı m.19'un koruduğu "diğer çalışanlar"
+   kapsamında olmadığından atıf almaz. Olay tespit tutanağı olgusal kalır (hukuki nitelendirme yazılmaz). */
+const KONU_ISG = 'İş sağlığı ve güvenliği kurallarına aykırılık';
+const ISG_GOZETIM = '; anılan Kanun, 2. maddesi uyarınca çırak ve stajyerler de dahil olmak üzere tüm çalışanlara uygulanmaktadır. Bildirilen gözetim ve denetim eksikliği bu yükümlülüğe aykırılık niteliği taşımaktadır.';
+/* m.19/2 bentleri, kanun metniyle */
+const ISG_BENT = {
+  a: 'işyerindeki makine, cihaz, araç ve gereçleri kurallara uygun şekilde kullanmak',
+  aD: 'güvenlik donanımlarını doğru olarak kullanmak, keyfi olarak çıkarmamak ve değiştirmemek',
+  b: 'kendilerine sağlanan kişisel koruyucu donanımı doğru kullanmak ve korumak',
+  c: 'işyerinde sağlık ve güvenlik yönünden ciddi ve yakın bir tehlike ile karşılaştıklarında ve koruma tedbirlerinde bir eksiklik gördüklerinde işverene veya çalışan temsilcisine derhal haber vermek'
+};
+/* tanınan kalem → [bent (1: m.19/1), İK notu etiketi]; sıra İK notundaki sıradır */
+const ISG_KALEM = {
+  arac: ['a', 'araç ve gereçleri kurallara uygun kullanmama'],
+  makine: ['a', 'makine / ekipmanı kurallara aykırı kullanma'],
+  aracKural: ['a', 'tesis içi araç kullanım kurallarına (hız / telefon) aykırılık'],
+  donanim: ['aD', 'güvenlik donanımını çıkarma / devre dışı bırakma ya da kullanmama'],
+  kemer: ['aD', 'araçta emniyet kemeri kullanmama'],
+  kkd: ['b', 'kişisel koruyucu donanım kullanmama'],
+  bildirme: ['c', 'tehlikeyi / koruma eksikliğini bildirmeme'],
+  alkol: ['1', 'işyerinde alkollü bulunma'],
+  saldiri: ['1', 'iş arkadaşına fiili saldırı'],
+  sigara: ['1', 'yanıcı / parlayıcı madde bulunan alanda sigara içme'],
+  kural: ['1', 'İSG kurallarına aykırılık']
+};
+/* m.19/1 kalemlerinde tehlike niteliği (hukuki değerlendirme; olgu eklemez) */
+const ISG_GEREKCE = {
+  alkol: 'İşyerinde alkollü olarak bulunulması, çalışanın kendisinin ve diğer çalışanların sağlık ve güvenliğini tehlikeye düşürebilecek niteliktedir.',
+  saldiri: 'İş arkadaşına yönelik fiili saldırı, davranıştan etkilenen çalışanın sağlık ve beden bütünlüğünü doğrudan tehlikeye düşüren niteliktedir.',
+  sigara: 'Bildirilen alanda sigara içilmesi, yangın tehlikesi doğurabilecek ve çalışanın kendisinin ve diğer çalışanların sağlık ve güvenliğini tehlikeye düşürebilecek niteliktedir.'
+};
+/* tanıma desenleri (katlanmış cümle üzerinde) */
+const ISG_ALKOL = /\b(alkollu\w*|alkol (al|kullan|tuket|etki|icti|icmis|icer)\w*|alkol\w* kok\w*|alkol\w* test\w*( \S+){0,2} (pozitif|olumlu)\w*|alkol yasag\w*( \S+){0,2} (uyma|uymay|aykiri|ihlal)\w*|sarhos\w*|ickili\w*|icki ic\w*)/;
+const ISG_ALKOL_DEGIL = /\b(alkol|sarhos|ickili|icki)\w*( \S+){0,3} (degil|yok|olmadi|olmamis|bulunmadi|bulunmamak|tespit edilme|dogrulanma|saptanma|negatif|almadi|almamis|kullanmadi|kullanmamis|icmedi|icmemis)\w*/;
+const ISG_SALDIRI = /\b(vurdu|vurarak|vurmus|tokat|yumruk|darp|tekme|yaka paca|bogaz\w* sik|itip kak|itekle|(fiziki|fiziksel|fiili) (saldiri|mudahale|siddet|temas)|saldir(?!ma(di|mis|dan|z|yan|yacak)))\w*/;
+const ISG_SALDIRI_DEGIL = /\b(vur|tokat|yumruk|darp|tekme|saldir|siddet)\w*( \S+){0,2} (yok|olmadi|olmamis|degil|bulunmadi|bulunmamis|etmedi|etmemis|atmadi|atmamis|uygulanmadi|uygulamadi)\w*/;
+const ISG_SOZLU = /\b(sozlu|sozel|lafzi) (saldiri|siddet|taciz)\w*/g;
+/* eşyaya vurma ("kapıyı vurarak çıktı") kişiye saldırı değildir */
+const ISG_ESYA_VUR = /\b(kapi|masa|duvar|dolap|tezgah|arac|bariyer|kutu|kasa|telefon|bilgisayar|klavye|sandalye)\w*( \S+){0,1} (vur|tekme|yumruk)\w*/g;
+const ISG_SIGARA = /\bsigara\w*( \S+){0,3} (icti|icmis|icerken|icildi|icilmis|iciyor|icen|ictig|yakti|yakmis|yakarken|yakildi|yakiyor|yaktig)\w*/;
+const ISG_YANICI = /\b(yanici|parlayici|patlayici|boya kabin|boyahane|boya atolye|boya bolum|tiner|solvent|akaryakit|benzin|mazot|yakit|lpg|gaz tup|aku sarj|kimyasal|yag depo)\w*/;
+const ISG_DONANIM = /\b((guvenlik|emniyet)( \S+){0,1} (kapag|kapak|siper|sensor|kilid|kilit|donanim|sistem|salter|switch|muhafaza|izgara|takoz|pim|bariyer)|(koruyucu|koruma) (kapag|kapak|siper|muhafaza|izgara|bariyer))\w*( \S+){0,3} (sok(?!me)|cikar(di|ar|mis|ip|tig)|cikartt|devre disi|iptal|bypass|baypas|kopru|etkisiz|kes(ti|erek|mis)|kapat(ti|arak|mis)|takmadan|takmadi|takmamis|kullanmadan|kullanmadi|kullanmamis)\w*/;
+const ISG_MAKINE = /\b(lift|kriko|forklift|transpalet|vinc|caraskal|pres makine|pres tezgah|taslama|spiral|kaynak makine|kaynak ekipman|kompresor|torna|matkap|basincli|aku sarj|sehpa|seyyar merdiven|kaldirma ekipman)\w*/;
+const ISG_AYKIRI = /\b(izinsiz|yetkisiz|usulsuz|egitimsiz|ehliyetsiz|sertifikasiz|belgesiz)\w*|\b(yetki|egitim|ehliyet|sertifika|operator belge)\w* (olmadan|bulunmadan|olmaksizin|almadan|almaksizin|yokken)|\b(kural|talimat|prosedur|kullanim kilavuz|kullanim talimat)\w* (aykiri|uymadan|uymayarak|disinda|hice say)\w*|\bamaci disinda|\bkapasite\w* (uzerinde|ustunde|asan|asarak|asilarak|asmis|asti)\w*|\b(emniyet|guvenlik) (kilid|kilit|takoz|sehpa|pim|ayag)\w* (takmadan|kullanmadan|koymadan|olmadan|devreye almadan|kilitlemeden|yerlestirmeden)\w*|\bsehpa\w* (koymadan|kullanmadan|olmadan|yerlestirmeden)\w*/;
+const ISG_KULLANIM = /\b(kullan\w*|calistir\w*|kaldirdi\w*|kaldirirken|kaldirmis\w*|indirdi\w*|indirirken|isletti\w*|isletirken|altina gir\w*|altinda calis\w*|operat\w*)/;
+const ISG_ARAC = /\b(arac|forklift)\w*/;
+const ISG_ARAC_KULLANIM = /\b(kullan|surdu|surerken|surmus|manevra|park)\w*/;
+const ISG_TELEFON_SURUS = /\b(arac|forklift)\w*( \S+){0,3} (kullanirken|surerken|manevra yaparken)( \S+){0,4} (telefon|cep)\w*|\b(telefon|cep)\w*( \S+){0,4} (arac|forklift)\w*( \S+){0,2} (kullan|surdu|surmus)\w*/;
+const ISG_TEHLIKE = /\b(tehlike|is kaza|ramak kala|yaralan|kivilcim|yangin|elektrik kacag|gaz kacag|koruma tedbir|kaygan zemin|yag dokuntu|(guvenlik|emniyet) (acig|eksig|eksik|sorun)|(lift|kriko|ekipman|makine|kompresor|tesisat|elektrik|kablo|hortum|vinc|forklift|merdiven|sehpa)\w* (ariza|hasar|kacak|kacag|sizinti|kirik|catlak|sorun))\w*/;
+const ISG_BILDIRMEME = /\b(bildirme(di|mis|den|yerek|ksizin|mesi|dig)|bildirmey|haber verme(di|mis|den|yerek|ksizin|mesi|dig)|haber vermey|bilgi verme(di|mis|den|yerek|ksizin|mesi|dig)|bilgi vermey|gizle|sakla(di|mis|yarak|mak|dig)|ortbas|raporlama(di|mis|dan|dig)|iletme(di|mis|den|dig))\w*/;
+const ISG_SUPHE = /\b(iddia|suphe|kusku|duyum|soylenti|dedikodu)\w*/;
+const ISG_BASKA = /\b(stajyer\w*|cirak\w*|ogrenci\w*|ekibin\w*|ekibine|goz yum\w*|musamaha\w*|musaade\w*|izin verdi\w*|izin vermis\w*|izin vererek|engel olma\w*)/;
+/* görev / talimat reddi tehlike gerekçesiyle anlatılıyorsa: çalışmaktan kaçınma hakkı (m.13) — yalnız İK notunda uyarı */
+const ISG_KACINMA = /\b(tehlike\w*|riskli\w*|guvenli (degil|olmadig)\w*|can guvenlig\w*|guvenlik gerekce\w*)/;
+const ISG_RED = /\b(yapmadi|yapmamis|yapmayacag|yapmak istemedi|reddet|yerine getirme|calismadi|calismayacag|calismaktan kacin|girmedi|girmeyecek|kullanmayacag)\w*/;
+/* "da / de" bağlacı (ünlü uyumu) */
+const daDe = (s) => (/[aıou][^aeıioöuü]*$/i.test(String(s)) ? 'da' : 'de');
+/** Olayın 6331 sayılı Kanun karşılığı: durum 'var' | 'yok' | 'kisi' (olay kime ait netleşmedi / kişi bazlı isnat), ihlal edilen
+    bentler, savunma talebi paragrafı (konu İSG ise yalnız bent paragrafı; nitelendirme m.19'u zaten yazar) ve C dayanak atfı */
+function isgDegerlendirme(t, z) {
+  const { b, i, arac, baskasi, isnat } = z;
+  const konuIsg = b.konu === KONU_ISG, cs = cumleler(kendiMetni(t)).map(katla);
+  const d = { durum: 'yok', kalemler: [], bentler: [], genel: false, gozetim: false, paragraf: '', atif: '', kuskulu: false, konuIsg,
+    kacinma: i.eylem.some((e) => e === 'gorevRed' || e === 'talimat') && cs.some((c) => ISG_KACINMA.test(c) && ISG_RED.test(c)) };
+  if (baskasi || isnat) { d.durum = 'kisi'; return d; }
+  if (arac && arac.gozetim) {
+    Object.assign(d, { durum: 'var', gozetim: true, atif: '6331 sayılı İSG Kanunu m.19', paragraf: konuIsg ? '' : ISG_M19 + ISG_GOZETIM });
+    d.kalemler.push('gözetimindeki stajyerin araç kullanımında gözetim ve denetim yükümlülüğünü yerine getirmeme (m.19/1; Kanun m.2 uyarınca stajyerleri de kapsar)');
+    return d;
+  }
+  const anahtar = [];
+  const ekle = (k) => { if (anahtar.indexOf(k) < 0) anahtar.push(k); };
+  if (arac) ekle('arac');
+  const isArk = (b.konu === KONU_IS_ARKADASI || i.isArkadasi) && b.konu !== 'Müşteriye karşı uygunsuz davranış' && i.eylem.indexOf('saldiri') >= 0;
+  cs.forEach((c) => {
+    const s = c.replace(ISG_SOZLU, ' ').replace(ISG_ESYA_VUR, ' ');
+    const bul = {
+      kkd: ISG_KKD.test(c),
+      kemer: ISG_KEMER.test(c),
+      alkol: ISG_ALKOL.test(c) && !ISG_ALKOL_DEGIL.test(c),
+      saldiri: isArk && ISG_SALDIRI.test(s) && !ISG_SALDIRI_DEGIL.test(s),
+      sigara: ISG_SIGARA.test(c) && ISG_YANICI.test(c),
+      donanim: ISG_DONANIM.test(c),
+      makine: ISG_MAKINE.test(c) && ISG_AYKIRI.test(c) && ISG_KULLANIM.test(c),
+      aracKural: ISG_ARAC.test(c) && ((ISG_HIZ.test(c) && ISG_ARAC_KULLANIM.test(c)) || ISG_TELEFON_SURUS.test(c)),
+      bildirme: !/\bmusteri\w*/.test(c) && ISG_TEHLIKE.test(c) && ISG_BILDIRMEME.test(c),
+      kural: ISG_KURAL.test(c)
+    };
+    /* araç olayı tanındıysa araç anlatımı 2-a'yı zaten kapsar (lift / araç sözcükleri ayrı kalem sayılmaz) */
+    const ks = Object.keys(bul).filter((k) => bul[k] && !(arac && (k === 'makine' || k === 'aracKural')));
+    if (!ks.length) return;
+    if (ISG_SUPHE.test(c) || ISG_BASKA.test(c)) { d.kuskulu = true; return; }
+    /* emniyet kemeri araçta güvenlik donanımıdır (2-a), yüksekte çalışmada kişisel koruyucu donanım (2-b) */
+    ks.forEach((k) => ekle(k === 'kemer' && /\b(yuksek|yuksekte|iskele|cati|platform|merdiven)\w*/.test(c) && !/\b(arac|forklift|surus|direksiyon|manevra)\w*/.test(c) ? 'kkd' : k));
+  });
+  if (!anahtar.length) return d;
+  const sirali = Object.keys(ISG_KALEM).filter((k) => anahtar.indexOf(k) >= 0);
+  const bent = (k) => ISG_KALEM[k][0];
+  d.durum = 'var';
+  d.kalemler = sirali.map((k) => ISG_KALEM[k][1] + ' (m.19/' + (bent(k) === '1' ? '1' : '2-' + bent(k)[0]) + ')');
+  d.genel = sirali.some((k) => bent(k) === '1');
+  d.bentler = ['a', 'b', 'c'].filter((h) => sirali.some((k) => bent(k)[0] === h));
+  const aKul = sirali.some((k) => bent(k) === 'a'), aDon = sirali.some((k) => bent(k) === 'aD');
+  const ogeler = d.bentler.map((h) => [h, h === 'a' ? (aKul && aDon ? ISG_BENT.a + ', bunların ' + ISG_BENT.aD : aKul ? ISG_BENT.a : 'işyerindeki makine, cihaz, araç ve gereçlerin ' + ISG_BENT.aD) : ISG_BENT[h]]);
+  const son = ogeler.length ? ogeler[ogeler.length - 1][1] : '';
+  const liste = ogeler.map((x) => x[1] + ' (m.19/2-' + x[0] + ')').join(', ');
+  const hukum = 'Bildirilen davranış bu ' + (ogeler.length > 1 || (ogeler.length && !konuIsg) ? 'yükümlülüklere' : 'yükümlülüğe') + ' aykırılık niteliği taşımaktadır.';
+  if (konuIsg) {
+    /* konu İSG: nitelendirme m.19'u (genel yükümlülük) zaten yazar — yalnız ihlal edilen bent ayrıca yazılır, tekrar yok */
+    if (ogeler.length) d.paragraf = '6331 sayılı İş Sağlığı ve Güvenliği Kanunu’nun 19. maddesinin ikinci fıkrası'
+      + (ogeler.length === 1 ? 'nın (' + ogeler[0][0] + ') bendi uyarınca ' + son : ' uyarınca ' + liste) + ' çalışanların yükümlülükleri arasındadır. ' + hukum;
+    d.atif = ogeler.length ? '6331 sayılı İSG Kanunu ' + ['m.19/1'].concat(d.bentler.map((h) => 'm.19/2-' + h)).join(', ') : '';
+    return d;
+  }
+  const bentCumle = !ogeler.length ? '.' : ogeler.length === 1
+    ? '; aynı maddenin ikinci fıkrasının (' + ogeler[0][0] + ') bendi uyarınca ' + son + ' ' + daDe(son) + ' çalışanların yükümlülükleri arasındadır.'
+    : '; aynı maddenin ikinci fıkrası uyarınca ' + liste + ' ' + daDe(son) + ' çalışanların yükümlülükleri arasındadır.';
+  const gerekce = sirali.filter((k) => ISG_GEREKCE[k]).map((k) => ISG_GEREKCE[k]);
+  d.paragraf = ISG_M19 + bentCumle + (gerekce.length ? ' ' + gerekce.join(' ') : '') + ' ' + hukum;
+  d.atif = '6331 sayılı İSG Kanunu ' + birlestir((d.genel ? ['m.19/1'] : []).concat(d.bentler.map((h) => 'm.19/2-' + h)));
+  return d;
+}
+/** İK Kontrol Notu satırı: 6331 değerlendirmesinin sonucu (her talepte) */
+function isgNotu(d) {
+  const ek = (d.kuskulu ? ' Açıklamada İSG ile ilgili olabilecek, ancak şüphe / iddia olarak ya da başka bir kişiye (stajyer, ekip) ait anlatılan bir cümle var: bu cümleye dayanılarak atıf yapılmadı, İK değerlendirmeli.' : '')
+    + (d.kacinma ? ' Görevin / talimatın tehlike ya da güvenlik gerekçesiyle yerine getirilmediği anlatılıyorsa 6331 m.13 (çalışmaktan kaçınma hakkı) gündeme gelebilir: ciddi ve yakın tehlike iddiası incelenmeden yaptırım uygulanmamalıdır.' : '');
+  const egitim = ' Bu yükümlülük çalışanın “aldığı eğitim ve işverenin talimatları doğrultusunda” arandığından çalışanın İSG eğitim kaydını (ve varsa imzalı talimat tebliğini) dosyaya ekleyin.';
+  if (d.durum === 'kisi') return '6331 DEĞERLENDİRMESİ: Olayın kime ait olduğu netleşmediği ya da çalışana kişi bazlı sorumluluk satırıyla isnat yapıldığı için 6331 sayılı İSG Kanunu değerlendirmesi otomatik yapılmadı: çalışanın kendi eylemi netleşince olayın İSG boyutu (m.19 yükümlülükleri) İK tarafından değerlendirilmelidir.' + ek;
+  if (d.durum === 'var') return '6331 DEĞERLENDİRMESİ: Olayın 6331 sayılı İSG Kanunu’nda karşılığı VAR — ' + d.kalemler.join('; ') + '. '
+    + (d.paragraf ? 'Savunma talebinde 6331 sayılı İSG Kanunu m.19 atfı yer alıyor' + (d.konuIsg ? ' (ihlal edilen bent ayrı paragrafta)' : '') + '.' : 'Konu İSG olduğundan nitelendirmede 6331 m.19 yazılı.') + egitim + ek;
+  if (d.konuIsg) return '6331 DEĞERLENDİRMESİ: Konu “İSG kurallarına aykırılık”: nitelendirmede 6331 sayılı İSG Kanunu m.19 (genel yükümlülük) yazılı. Açıklamada ihlal edilen özel yükümlülük (KKD kullanmama, makine / araç / ekipmanı kurallara aykırı kullanma, güvenlik donanımını devre dışı bırakma, tehlikeyi bildirmeme) belirgin değil: somut yazılırsa ilgili bent (m.19/2-a, b, c) otomatik eklenir.' + egitim + ek;
+  return '6331 DEĞERLENDİRMESİ: Açıklamada 6331 sayılı İSG Kanunu’nda karşılığı olan bir davranış tanınmadı (KKD kullanmama, makine / araç / ekipmanı kurallara aykırı kullanma, güvenlik donanımını devre dışı bırakma, tehlikeyi bildirmeme, işyerinde alkollü bulunma, iş arkadaşına fiili saldırı, yanıcı madde bulunan alanda sigara içme); savunma talebine 6331 atfı yazılmadı. Olayın İSG boyutu varsa (çalışanın kendisinin ya da diğer çalışanların sağlık ve güvenliğini tehlikeye düşüren davranış) paragrafı İK ekler.' + ek;
+}
 /* Olayın eylem bileşenleri (2. şahıs): savunma talebindeki hukuki yorum (olayYorumu) ve olay tespit tutanağı (tespitParagrafi, 3. şahsa
    çevrilerek) ortak kullanır. asilDahil: konunun fiil cümlesinde söylenen asıl eylem de listeye girer (tutanakta fiil cümlesi yoktur). */
 function eylemBilesenleri(t, asilDahil) {
@@ -900,7 +1050,7 @@ function eylemBilesenleri(t, asilDahil) {
   const baskasi = !isnat && !arac && aracBaskasi(t);
   /* yalnız kayıp anlatıldıysa (hasar / kaza / kırılma yok) "kaybına" */
   const kayipYalniz = /\b(kaybet\w*|kayb\w*)/.test(kk) && !/\b(hasar\w*|kaza\w*|carpt\w*|kirdi\w*|kirild\w*)/.test(kk);
-  let eylemler = baskasi ? [] : EYLEMLER.filter((e) => i.eylem.indexOf(e[0]) >= 0 && dislanan.indexOf(e[0]) < 0 && !(e[0] === 'prosedur' && tahsil) && !ozel.some((o) => o[0] === e[0])
+  let eylemler = baskasi ? [] : EYLEMLER.filter((e) => i.eylem.indexOf(e[0]) >= 0 && dislanan.indexOf(e[0]) < 0 && !(e[0] === 'prosedur' && tahsil) && !(e[0] === 'isgKural' && i.eylem.indexOf('kkd') >= 0) && !ozel.some((o) => o[0] === e[0])
       && !(arac && (arac.gozetim || (ARAC_GENEL.indexOf(e[0]) >= 0 && arac.ayri.indexOf(e[0]) < 0))))
     .map((e) => (e[0] === 'tahsilat' ? tahsilOn + (tamam ? 'ödemeyi tahsil etmeden işlemi tamamladığınız' : 'ödemeyi tahsil etmediğiniz')
       : e[0] === 'hasar' && kayipYalniz ? 'Şirket varlığının kaybına yol açtığınız' : e[2]));
@@ -1050,13 +1200,12 @@ export function olayYorumu(t) {
   /* gözetim olayında ölçülü (A) nitelendirme çalışanın kendi yükümlülüğünü yazar: gözetim ve denetim görevi (+ talimata uyma borcu) */
   if (arac && arac.gozetim) n[0] = 'Bildirilen davranış, gözetim ve denetim görevinizi gereken özenle yerine getirme yükümlülüğünüze (6098 sayılı Türk Borçlar Kanunu m.396)'
     + (arac.talimat ? ', Şirket talimatlarına uyma borcunuza (6098 sayılı Türk Borçlar Kanunu m.399)' : '') + ' ve iş sözleşmenize aykırıdır.';
-  /* 16.12.2026 kullanıcı isteği (gerçek talep): araç olayında 6331 sayılı İş Sağlığı ve Güvenliği Kanunu atfı — A ve B'de risk paragrafının
-     ardından ayrı paragraf, C'de dayanak listesinde. Gözetimde Kanun'un stajyerleri de kapsadığı (m.2); doğrudan olayda araç ve gereçleri
-     kurallara uygun kullanma (m.19/2-a). Konu zaten İSG ise nitelendirme 6331'i yazdığından eklenmez. */
-  const isgP = !arac || b.konu === 'İş sağlığı ve güvenliği kurallarına aykırılık' ? '' : ISG_M19 + (arac.gozetim
-    ? '; anılan Kanun, 2. maddesi uyarınca çırak ve stajyerler de dahil olmak üzere tüm çalışanlara uygulanmaktadır. Bildirilen gözetim ve denetim eksikliği bu yükümlülüğe aykırılık niteliği taşımaktadır.'
-    : '; aynı maddenin ikinci fıkrasının (a) bendi uyarınca işyerindeki makine, cihaz, araç ve gereçleri kurallara uygun şekilde kullanmak da çalışanların yükümlülükleri arasındadır. Bildirilen davranış bu yükümlülüklere aykırılık niteliği taşımaktadır.');
-  if (isgP) n[2] += ' ile 6331 sayılı İSG Kanunu m.19';
+  /* 16.12.2026 kullanıcı kuralı: her olayda 6331 sayılı İş Sağlığı ve Güvenliği Kanunu karşılığı (isgDegerlendirme) — karşılığı varsa A ve
+     B'de risk paragrafının ardından ayrı paragraf, C'de dayanak listesinde. Gözetimde Kanun'un stajyerleri de kapsadığı (m.2); doğrudan
+     araç olayında m.19/2-a. Konu zaten İSG ise nitelendirme m.19'u yazdığından yalnız ihlal edilen bent ayrıca yazılır. */
+  const isgD = isgDegerlendirme(t, { b, i, arac, baskasi, isnat });
+  const isgP = isgD.paragraf;
+  if (isgD.atif) n[2] = isgD.konuIsg ? n[2].replace('İSG Kanunu m.19', isgD.atif.replace('6331 sayılı ', '')) : n[2] + ' ile ' + isgD.atif;
   /* iş emri / fatura / icra dosyası no (08.12.2026 hukuk talimatı: kayıt no savunma talebinde yazılı) ve müdürün eksik bilgi listesinde
      bildirdiği kural / kayıt — 11.12.2026: yalnız referans olarak (düzenlemenin adı, kayıt numarası / türü); müdürün cümlesi yazılmaz. */
   const kr = kayitReferansi(t), kuralAd = kuralReferansi(t), kayitlar = kr.nolar;
@@ -1068,7 +1217,7 @@ export function olayYorumu(t) {
     : (olayIstem ? olayIstem + ' ' : '') + 'Bildirilen davranış ' + n[2] + ' kapsamında değerlendirilmektedir.') + (kural ? ' ' + kural : '') + (kayit ? ' ' + kayit : '') + ' ' + riskK;
   const olayK = [olayIstem, kural, kayit].filter(Boolean).join(' ');
   return {
-    tanindi, isaret: i, olay, sonuc: sk, sonucMetni: sonuc, kayit, kayitlar, kural, risk: riskP, arac, genelKaldi: genel, baskasi, isg: !!isgP,
+    tanindi, isaret: i, olay, sonuc: sk, sonucMetni: sonuc, kayit, kayitlar, kural, risk: riskP, arac, genelKaldi: genel, baskasi, isg: !!isgP, isgD,
     secenekler: YORUM_SECENEK.map((s) => ({ v: s.v, ad: s.ad, paragraflar: (s.v === 'C' ? [kisa] : [olayK, sonuc, riskP, isgP, s.v === 'A' ? n[0] : n[1]]).filter(Boolean) }))
   };
 }
@@ -1746,8 +1895,9 @@ export function kontrolNotu(t, o = {}) {
   if (yz.baskasi) riskler.push('Açıklamaya göre araç olayını başka biri (stajyer / çırak / öğrenci, müşteri ya da başka bir çalışan) gerçekleştirmiş görünüyor ya da eylemin kime ait olduğu netleşmiyor: yanlış kişiye isnat olmaması için savunma talebinde eylem çalışana yüklenmedi, olay paragrafı teyit işaretiyle bırakıldı. Çalışanın bu olaydaki kendi eylemini ya da sorumluluğunu (ör. stajyerin gözetiminden sorumluysa gözetim ve denetim görevi) müdürden netleştirip paragrafı yazın.');
   if (yz.arac && yz.arac.gozetim) riskler.push('Olayı ' + yz.arac.aktor + ' gerçekleştirdi: savunma talebinde eylem çalışana YÜKLENMEDİ, çalışana yalnız gözetim ve denetim yükümlülüğü isnat edildi (' + yz.arac.aktorAd + ' adı belgeye yazılmaz). Çalışanın olay anında ' + yz.arac.aktorAbl + ' sorumlu olduğunu gösteren görevlendirme kaydı dosyaya eklenmeli.');
   if (yz.arac) riskler.push('Araç olayının ayrıntıları (plaka, araç sahibi, yer, çarpılan araç / engel, tutar) açıklamadan alındı: belgedeki bilgileri iş emri, ekspertiz ve kamera kaydıyla birebir doğrulayın.');
-  /* 16.12.2026: 6331 m.19 yükümlülüğü "aldığı eğitim ve işverenin talimatları doğrultusunda" arandığından eğitim kaydı dosyada olmalı */
-  if (yz.isg) riskler.push('Savunma talebinde 6331 sayılı İSG Kanunu m.19 atfı yer alıyor: bu yükümlülük çalışanın “aldığı eğitim ve işverenin talimatları doğrultusunda” arandığından çalışanın İSG eğitim kaydını (ve varsa imzalı talimat tebliğini) dosyaya ekleyin.');
+  /* 16.12.2026 kullanıcı kuralı: 6331 değerlendirmesinin sonucu her talepte (var: ihlal edilen yükümlülükler + İSG eğitim kaydı; yok;
+     olay kime ait netleşmedi) */
+  riskler.push(isgNotu(yz.isgD));
   /* düzenlemenin çalışana tebliğ edilmediği anlatılıyorsa: çalışan kuralı bilmediğini savunabilir */
   if (cumleler(b.aciklama).some((c) => /\b(teblig|tebellug)\w*( \S+){0,8} (ulastirilma\w*|ulasma(di|mis)\w*|iletilme\w*|yapilma(di|mis)\w*|edilme(di|mis)\w*|alinma(di|mis)\w*|imzalatilma\w*|imzalanma\w*|bulunma(makta|di|mis)\w*|yok\w*)|\b(talimat|prosedur|yonetmeli|yonerge)\w*( \S+){0,6} (imzalatilma\w*|teblig edilme\w*|ulastirilma\w*|iletilme\w*)/.test(katla(c))))
     riskler.push('Açıklamaya göre ilgili düzenleme çalışana tebliğ edilmemiş / tebliğ evrakı imzalatılmamış: çalışan düzenlemeyi bilmediğini savunabilir. İmzalı tebliğ evrakını (ya da eğitim / duyuru kaydını) temin edin; temin edilemezse talimata aykırılık yerine genel gözetim ve özen yükümlülüğüne dayanın (fesih yönelimli B seçeneğini dikkatli kullanın).');
