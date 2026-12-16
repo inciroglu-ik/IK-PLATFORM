@@ -1,0 +1,150 @@
+/* ==========================================================================
+   İNCİROĞLU OTOMOTİV · GEÇİCİ TEMA — KOYU BORDO + BEYAZ (16.12.2026)
+   --------------------------------------------------------------------------
+   Kullanıcı isteği: "temalarımızı koyu bordo ve beyaz yapalım bir süre".
+   Bu dosya İK Portalı sayfalarında EN SON yüklenir (</head> öncesi) ve
+   lacivert/çelik mavisi renk değişkenlerini koyu bordoya çevirir; sabit renkli
+   birkaç öğeyi (giriş ekranı, üst bant, birincil düğme, bulanık zeminler) de
+   aynı tona getirir. Grafik veri renkleri (--g1…--g8) bilerek DEĞİŞMEZ.
+
+   LACİVERTE DÖNÜŞ: bu dosyanın içini boşaltmak yeterli (sayfalara dokunmadan).
+   Amblem: pano/amblem-lacivert.svg → pano/amblem.svg ve
+           pano/amblem-lacivert-192.png → pano/amblem-192.png kopyalanır.
+   ========================================================================== */
+
+:root {
+  /* ---------- kokpit.css tasarım dili (index + modül sayfaları) ---------- */
+  /* koyu yüzeyler (975–850) koyu bordo; 800–50 bordo skalası */
+  --lac-975: #1a050b;
+  --lac-950: #22070e;
+  --lac-900: #2c0a13;
+  --lac-850: #3a0d19;   /* kokpit yüzeyi (sol menü, üst bant) */
+  --lac-800: #5c1426;   /* marka ana tonu: başlık, birincil düğme */
+  --lac-700: #74192f;
+  --lac-600: #8c2139;
+  --lac-500: #a43349;
+  --lac-400: #c05a6c;
+  --lac-300: #d68c99;
+  --lac-200: #ebc3ca;
+  --lac-100: #f7e4e8;
+  --lac-50:  #fcf2f4;
+
+  /* vurgu skalası (adı tarihsel "pir"): bordo vurgu */
+  --pir-900: #4a0f1d;
+  --pir-800: #62152a;
+  --pir-700: #7a1b34;   /* açık zeminde vurgu metni */
+  --pir-600: #8f2140;
+  --pir-500: #a3294b;   /* ana vurgu: düğme, ibre, aktif çizgi */
+  --pir-400: #e27d93;   /* koyu bordo zeminde vurgu metni */
+  --pir-300: #eea9b8;
+  --pir-200: #f6cfd8;
+  --pir-100: #fbe7ec;
+  --pir-50:  #fdf4f6;
+
+  /* nötr: bordoyla uyumlu sıcak gri (beyaz zemin) */
+  --n-0:   #ffffff;
+  --n-25:  #fdfbfb;
+  --n-50:  #f8f5f5;
+  --n-100: #f1ecec;
+  --n-150: #e9e2e3;
+  --n-200: #ddd4d5;
+  --n-300: #c3b8ba;
+  --n-400: #9b8f91;
+  --n-500: #6f6365;
+  --n-600: #574c4e;
+  --n-700: #3f3537;
+  --n-800: #2b2224;
+  --n-900: #1c1416;
+
+  --yuzey-kokpit-2: #45101e;
+  --kokpit-gradyan: radial-gradient(120% 140% at 85% 0%, #5e1a2c 0%, var(--lac-850) 46%, var(--lac-900) 100%);
+  --metin-ters-1: #fbf4f6;
+  --cizgi-kokpit: rgba(235, 195, 202, .13);
+  --cizgi-kokpit-2: rgba(235, 195, 202, .23);
+  --odak-halkasi: 0 0 0 3px rgba(163, 41, 75, .32);
+  --parlama-pirinc: 0 0 0 1px rgba(226, 125, 147, .45), 0 0 18px -2px rgba(226, 125, 147, .45);
+  --gol-0: 0 0 0 1px rgba(44, 10, 19, .06);
+  --gol-1: 0 1px 2px rgba(44, 10, 19, .05), 0 0 0 1px rgba(44, 10, 19, .06);
+  --gol-2: 0 1px 2px rgba(44, 10, 19, .04), 0 6px 18px -6px rgba(44, 10, 19, .12), 0 0 0 1px rgba(44, 10, 19, .06);
+  --gol-3: 0 2px 4px rgba(44, 10, 19, .05), 0 18px 40px -14px rgba(44, 10, 19, .26), 0 0 0 1px rgba(44, 10, 19, .07);
+  --gol-yuzen: 0 10px 30px -10px rgba(34, 7, 14, .35), 0 0 0 1px rgba(44, 10, 19, .08);
+  --gol-kokpit: inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 24px 48px -24px rgba(26, 5, 11, .55);
+  --gol-ic: inset 0 1px 2px rgba(44, 10, 19, .07);
+
+  /* ---------- portal / MR / tanıtım / çalışan / İK Sistemi değişkenleri ---------- */
+  --navy: #5c1426;
+  --navy-2: #74192f;
+  --navy-900: #3a0d19;
+  --brass: #b8405f;
+  --brass-2: #e27d93;
+  --seg: #4a0f1d;
+  --blue: #a3294b;
+  --blue-d: #8a2240;
+  --blue-bg: #fbedf0;
+  --blue-l: #f6dfe5;
+  --blue-2: #d68c99;
+  --blue-50: #fcf2f4;
+  --blue-100: #f7e4e8;
+  --page: #f8f5f5;
+  --side: #f6f1f2;
+  --inbg: #f4eff0;
+  --ink: #241a1c;
+  --ink-2: #5e5254;
+  --muted: #94888a;
+  --line: #e6dedf;
+  --line-2: #dcd2d4;
+}
+
+/* ---------- kokpit.css: birincil (vurgu) düğme ---------- */
+.btn-pirinc {
+  background: linear-gradient(180deg, #bd4565 0%, var(--pir-500) 55%, #861f3d 100%);
+  border-color: #741a34;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 1px 2px rgba(74, 15, 29, .3);
+}
+.btn-pirinc:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 16px -6px rgba(122, 27, 52, .55); border-color: #62152a; }
+
+/* ---------- amblem (A·Ş·S) — önbelleği aşmak için sürümlü adres ---------- */
+.amblem { background-image: url(../pano/amblem.svg?v=20261216); }
+
+/* ---------- Yönetici Özeti tam ekran sunum zemini (sayfa-ozet.js) ---------- */
+html .oz-sahne:fullscreen { background: #1a050b; }
+
+/* ---------- Savunma Talepleri: bulanık seçim/pencere zeminleri ---------- */
+.sv-sahne { background: linear-gradient(180deg, rgba(34, 7, 14, .5) 0%, rgba(34, 7, 14, .44) 45%, rgba(34, 7, 14, .66) 100%); }
+.sv-sil-ort { background: linear-gradient(180deg, rgba(34, 7, 14, .5) 0%, rgba(34, 7, 14, .62) 100%); }
+.sv-modal-ort { background: linear-gradient(180deg, rgba(34, 7, 14, .42), rgba(34, 7, 14, .58)); }
+
+/* ---------- İK Portalı giriş ekranı + üst bant (portal.html, mr.html) ---------- */
+#login .hero { background: radial-gradient(1100px 560px at 15% -10%, #8c2139 0%, transparent 58%), linear-gradient(155deg, #22070e 0%, var(--navy) 55%, #74192f 100%); }
+.topbar { background: linear-gradient(100deg, var(--navy-900), var(--navy) 60%, #74192f); }
+
+/* ---------- Çalışan uygulaması bilgilendirme sayfası (calisan.html) ---------- */
+body:has(> .brand + .card) { background: linear-gradient(170deg, #5c1426, #2c0a13); }
+body:has(> .brand + .card) .brand p { color: #ebc3ca; }
+
+/* ---------- Ortak giriş penceresi (ortak/kimlik.js, çalışma anında eklenir → çift kimlik seçicisi) ---------- */
+#inc-kimlik#inc-kimlik { background: radial-gradient(900px 520px at 12% 8%, rgba(226, 125, 147, .16), transparent 62%), linear-gradient(158deg, #22070e 0%, #3a0d19 52%, #5c1426 100%); color: #241a1c; }
+#inc-kimlik#inc-kimlik.inck-pencere { background: rgba(34, 7, 14, .55); }
+#inc-kimlik#inc-kimlik .inck-amblem { background: linear-gradient(145deg, #74192f, #3a0d19); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+#inc-kimlik#inc-kimlik .inck-unvan b,
+#inc-kimlik#inc-kimlik h2,
+#inc-kimlik#inc-kimlik .inck-kutu b { color: #4a0f1d; }
+#inc-kimlik#inc-kimlik input:focus { border-color: #a3294b; box-shadow: 0 0 0 3px rgba(163, 41, 75, .16); }
+#inc-kimlik#inc-kimlik .inck-goz.inck-acik { color: #a3294b; }
+#inc-kimlik#inc-kimlik button.inck-dugme { background: linear-gradient(135deg, #8c2139, #5c1426); box-shadow: 0 6px 16px rgba(92, 20, 38, .28); }
+#inc-kimlik#inc-kimlik button.inck-ikincil { background: #fff; color: #5c1426; box-shadow: none; }
+#inc-kimlik#inc-kimlik .inck-baglanti a { color: #8c2139; }
+#inc-kimlik#inc-kimlik .inck-donen { border-top-color: #a3294b; }
+
+/* ---------- İK Sistemi (ik.html) sabit renkli öğeleri ---------- */
+.sb .logo .w2, .gate .g-logo .w2 { color: var(--blue); }
+.sb .logo .w2 u, .gate .g-logo .w2 u { border-bottom-color: var(--blue); }
+.btn.o { color: var(--navy); border-color: var(--navy); }
+.og-logo { background: var(--navy); }
+.pop.koyu { background: #4a0f1d; border-color: #4a0f1d; }
+.pop.koyu button:hover { background: #62152a; }
+.toast { background: #4a0f1d; }
+.ay-ic { background: #4a0f1d; }
+.hs-chip.on { background: var(--navy); border-color: var(--navy); }
+.kc-ic[style*="#1f2a44"] { background: var(--navy) !important; }
+.kc-ic[style*="#2f6fed"], .rp-mini[style*="#2f6fed"] { background: var(--blue) !important; }
