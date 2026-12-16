@@ -226,8 +226,13 @@ service cloud.firestore {
       allow get: if belge == 'ikPano' && rolden(['ik', 'direktor', 'idari_mudur']);
       // Satış danışmanlarının giriş/çıkış tarihi ve ayrılış notu (kişisel veri): yalnız İK ve direktör.
       allow get: if belge == 'danismanDetay' && rolden(['ik', 'direktor']);
-      // İK: tüm belgeler (satış verisi dahil; Excel köprüsü İK oturumunda çalışır).
-      allow read, write: if ik();
+      // Bordro & Bütçe Planlama ayarları, teşvik atamaları ve senaryolar (16.12.2026): tek belge okuma/yazma YALNIZ kurucu İK hesabı.
+      allow get, write: if belge == 'ikBordro' && kurucuHesap();
+      // İK: tüm belgeler (satış verisi dahil; Excel köprüsü İK oturumunda çalışır) — ikBordro hariç.
+      allow get, write: if ik() && belge != 'ikBordro';
+      // Listeleme sorguları eskisi gibi (ik.html pdks_ gün belgelerini belge kimliği aralığıyla sorgular; belge adına
+      // bağlı bir koşul liste sorgusunu bütünüyle reddettirebilirdi).
+      allow list: if ik();
     }
     // Satış karneleri ve hedef tebliğleri. (Marka bazlı ayrım arayüzde yapılır; bkz. README.)
     // Müdür yazımında kayıt kimliği belge kimliğiyle aynı ve yalnız harf/rakam, yıl/ay sayı olmalıdır.

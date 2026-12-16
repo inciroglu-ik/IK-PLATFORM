@@ -202,6 +202,10 @@ var PANOLAR={
      portal açılışında canlı hesaplanır (ortak/erisim-gozden.js): ayrılmış ama hesabı açık erişim varsa kırmızı. Ad / TC gösterilmez. */
   erisim:  {ad:'Erişim Gözden Geçirme', tag:'Yalnız Size Özel', url:'https://inciroglu-ik.github.io/IK-PLATFORM/erisim.html', aciklama:'Prim, görüşme ve savunma erişim listelerinin aylık denetimi: ayrılmış ama hesabı açık kalanlar.',
     svg:'<path d="M12 3l7 3v5c0 4.6-3 8.3-7 9.5C8 19.3 5 15.6 5 11V6z"/><polyline points="9 12 11 14 15 10"/>'},
+  /* Bordro & Bütçe Planlama (16.12.2026): YALNIZ kurulum İK hesabı. İK Sistemi içindeki modülü açar (ik.html#/bordro);
+     ik.html de menüyü ve sayfayı yalnız bu hesaba gösterir. Tutarlar tahminidir (Kolay İK net maaş + 2026 yasal oranları). */
+  bordro:  {ad:'Bordro & Bütçe Planlama', tag:'Yalnız Size Özel', url:'https://inciroglu-ik.github.io/IK-PLATFORM/ik.html#/bordro', aciklama:'Tahmini bordro ve işveren maliyeti, teşvikler, 12 aylık personel bütçesi senaryoları.',
+    svg:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/><path d="M5 3.5h14"/>'},
   /* Ajan Ofisi: YALNIZ kurulum İK hesabı (ofis sahibi). Veriye erişim ayrıca Firestore kuralıyla sunucuda kilitli. */
   ajanofisi:{ad:'Ajan Ofisi',    tag:'Yalnız Size Özel', url:'https://inciroglu-ik.github.io/IK-PLATFORM/ajan-ofisi.html', aciklama:'13 kişilik yapay zekâ ekibiniz: içerik avı, mevzuat, hukuk, tasarım, video, kod ve raporlar.',
     svg:'<rect x="2.5" y="4" width="19" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><circle cx="7" cy="8.2" r="1.4"/><circle cx="17" cy="16.2" r="1.4"/>'}
@@ -256,9 +260,10 @@ function kutularim(k){
   var set=[]; k.roller.forEach(function(r){ (ROL_KUTU[r]||[]).forEach(function(id){ if(set.indexOf(id)<0) set.push(id); }); });
   if(k.kurucu) set.push('ajanofisi');                                  /* yalnız ofis sahibi (kurulum İK hesabı) */
   if(k.kurucu) set.push('erisim');                                     /* yalnız kurucu: erişim gözden geçirme */
+  if(k.kurucu) set.push('bordro');                                     /* yalnız kurucu: bordro & bütçe planlama (16.12.2026) */
   if(k.kurucu||k.prim) set.push('prim');                               /* yalnız erişim listesi (+ listeyi kuran kurucu) */
   if(k.kurucu||k.gorusme) set.push('gorusme');                         /* yalnız görüşme erişim listesi (+ kurucu) */
-  return ['ikdash','satis','servis','yetenek','isealim','gorusme','talep','pozisyon','savunma','ayrilis','oryantasyon','orgsema','mr','prim','erisim','ajanofisi'].filter(function(id){ return set.indexOf(id)>=0; });
+  return ['ikdash','satis','servis','yetenek','isealim','gorusme','talep','pozisyon','savunma','ayrilis','oryantasyon','orgsema','mr','prim','bordro','erisim','ajanofisi'].filter(function(id){ return set.indexOf(id)>=0; });
 }
 /* Erişim Gözden Geçirme rozeti (yalnız kurucu): { ton:'kotu'|'uyari'|'iyi', metin, aciklama } — modül hesaplayınca çağırır */
 window.portalErisimRozet=function(r){

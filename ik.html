@@ -723,6 +723,62 @@ table.tbl tbody tr.clk{cursor:pointer}table.tbl tbody tr.clk:hover td{background
 .hs-roller{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;padding:4px 0 8px}
 @media(max-width:860px){ .sb{transform:translateX(-100%);transition:transform .2s} body.sbopen .sb{transform:none} .main,body.sbmini .main{margin-left:0} .ph .ham,.kgreet .ham{display:inline-flex;align-items:center;justify-content:center} .f.two,.f.three{grid-template-columns:1fr} }
 @media(max-width:560px){ .pc{padding:16px 14px 60px} .ph{padding:12px 14px} .ktabs{padding:0 14px} .khome{padding:14px} }
+/* Bordro & Bütçe Planlama (yalnız kurucu hesap) */
+.kpi .s{font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.4}
+.br-kart{margin-bottom:16px}
+.br-bas{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:10px}
+.br-bas h2{font-size:14px;font-weight:600;color:#2b3445}
+.br-bas p{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.55;max-width:680px}
+.br-top{text-align:right;flex:none}.br-top span{display:block;font-size:10.5px;color:var(--muted)}.br-top b{font-size:17px;color:#2b3445;font-weight:600;font-variant-numeric:tabular-nums}
+.br-leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 10px;font-size:11px;color:#3b4656}
+.br-leg span{display:inline-flex;align-items:center;gap:6px}.br-leg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.br-leg i.cz{height:0;width:18px;border-top:2px dashed #8a94a3;border-radius:0}
+.br-cz{position:relative;height:300px}
+table.tbl td.br-n,table.tbl th.br-n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.tbl tfoot td{font-weight:600;background:#f7f8fa;border-top:1px solid var(--line);padding:11px 12px}
+table.tbl tr.br-sat{cursor:pointer}
+table.tbl tr.br-sat:hover td{background:#f7f9fc}
+.br-tes{border:1px solid var(--line-2);background:#fff;border-radius:10px;padding:2px 9px;font-size:10.5px;color:#3b4656;cursor:pointer;font-family:var(--font)}
+.br-tes:hover{border-color:var(--blue);color:var(--blue)}
+.br-not{display:inline-block;font-size:9.5px;font-weight:600;border-radius:3px;padding:1px 6px;margin:1px 3px 1px 0;background:#eef1f5;color:#4a5566;white-space:nowrap}
+.br-not.uy{background:#fff4e0;color:#8a5a00}
+.br-arac{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.br-arac .search{flex:1;min-width:220px;max-width:380px}
+.br-arac .sel{width:auto;min-width:210px}
+.br-g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.br-ozet{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.br-kv{width:100%;border-collapse:collapse;font-size:12px}
+.br-kv td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.br-kv td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:12px}
+.br-kv tr.top td{font-weight:600;border-bottom:none;padding-top:10px}
+.br-kv tr.alt td{color:var(--muted);font-size:11px}
+.br-dep{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px}
+.br-dep:last-child{border-bottom:none}
+.br-dep .a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br-dep .c{width:110px;height:6px;background:#eef1f5;border-radius:3px;overflow:hidden;flex:none}.br-dep .c i{display:block;height:100%;background:#257de0;border-radius:3px}
+.br-dep .v{width:96px;text-align:right;font-variant-numeric:tabular-nums;flex:none;font-weight:600}
+.br-dep .n{width:52px;text-align:right;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.br-liste{margin:4px 0 0 16px;font-size:11.5px;line-height:1.75;color:#3b4656}
+.br-uyari{background:#fff8eb;border:1px solid #f1d9a6;border-radius:4px;padding:10px 14px;font-size:11.5px;color:#6b4e12;line-height:1.55;margin-bottom:14px}
+.br-adim{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.br-adim:last-child{border-bottom:none}
+.br-adim .t{font-size:10.5px;font-weight:600;color:#3b4656;background:#eef1f5;border-radius:3px;padding:2px 7px;white-space:nowrap;flex:none}
+.br-adim .m{flex:1;font-size:12px;color:var(--ink);line-height:1.45;min-width:0}
+.br-adim .e{font-size:12px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none;color:#2b3445}
+.br-kl{max-height:250px;overflow:auto;border:1px solid var(--line);border-radius:4px;margin-top:8px}
+.br-kr{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #f0f2f5;font-size:12px;cursor:pointer}
+.br-kr:last-child{border-bottom:none}.br-kr b{font-weight:500}.br-kr span{color:var(--muted);font-size:11px}
+.br-kr input{width:15px;height:15px;flex:none;margin:0}
+.br-pus{font-size:12px}
+.br-pus h4{font-size:12px;font-weight:600;color:#2b3445;margin:14px 0 4px}
+.br-pus .ust{display:grid;grid-template-columns:repeat(2,1fr);gap:5px 18px;font-size:11.5px;color:#3b4656;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.br-pus .ust b{color:#2b3445;font-weight:600}
+.br-pus .iki{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.br-pus .net{display:flex;justify-content:space-between;align-items:center;background:#f6f8fb;border-radius:4px;padding:10px 14px;margin-top:12px;font-size:13px}
+.br-pus .net b{font-size:16px;font-variant-numeric:tabular-nums}
+.br-pus .dip{font-size:10.5px;color:var(--muted);margin-top:12px;line-height:1.5}
+@media(max-width:700px){ .br-g2,.br-pus .iki{grid-template-columns:1fr} .br-bas{flex-direction:column} .br-top{text-align:left} .br-adim{flex-wrap:wrap} .br-pus .ust{grid-template-columns:1fr} }
+@media(max-width:560px){ .br-dep .c{display:none} .br-dep .a{flex:1 1 110px} .br-dep .v{width:auto} .br-ozet{grid-template-columns:1fr} }
 </style>
 <link rel="stylesheet" href="ortak/tema.css?v=20261216">
 </head>
@@ -792,6 +848,7 @@ table.tbl tbody tr.clk{cursor:pointer}table.tbl tbody tr.clk:hover td{background
 <script type="module">
 import { doc, collection, onSnapshot, setDoc, getDoc, getDocs, query, where, documentId, deleteDoc, arrayUnion, runTransaction, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { db, kimlikBaslat, cikisYap, sifreDegistir, hesapId, kodUret, kodOzeti, sha256hex, KOD_GECERLILIK_GUN, ROLLER } from "./ortak/kimlik.js";
+import * as BM from "./ortak/bordro-motor.js";
 
 /* ===== OTURUM (yalnız İK) =====
    Giriş ortak kimlik modülüyle yapılır (ortak/kimlik.js): Firebase Authentication + 'hesaplar' kaydında 'ik' rolü.
@@ -803,6 +860,8 @@ const OTURUM=await kimlikBaslat({uygulama:'İK Sistemi',roller:['ik']});
 const IS_IK=true;
 const BEN_HID=OTURUM.hid;
 let SES={ad:trTitle(OTURUM.hesap.ad||''),tc:String(OTURUM.hesap.tc||'')};
+/* Kurucu = kurulum koduyla açılmış İK hesabı (kural: kurucuHesap). Bordro ve Bütçe Planlama YALNIZ bu hesaba görünür (16.12.2026). */
+const KURUCU=!!(OTURUM.hesap&&OTURUM.hesap.olusturan==='kurulum'&&(OTURUM.hesap.roller||[]).indexOf('ik')>=0);
 
 /* ===== FIREBASE =====
    db, ortak kimlik modülünün (oturum açılmış) Firebase uygulamasıdır; tüm istekler kullanıcının kimliğiyle gider. */
@@ -987,7 +1046,8 @@ const NIC={
   doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
   out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
-  back:'<path d="M15 18l-6-6 6-6"/>'
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  trend:'<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/>'
 };
 const NAV_ITEMS=[
   {id:'',ad:'Ana Sayfa',svg:NIC.home},
@@ -999,6 +1059,8 @@ const NAV_ITEMS=[
   {id:'uygulamalar',ad:'Uygulamalar',svg:NIC.grid},
   {id:'ayarlar',ad:'Ayarlar',svg:NIC.gear}
 ];
+/* Bordro + Bütçe Planlama: yalnız kurucu İK hesabının menüsünde (Takvim'den sonra) */
+if(KURUCU){ const i=NAV_ITEMS.findIndex(n=>n.id==='uygulamalar'); NAV_ITEMS.splice(i<0?NAV_ITEMS.length:i,0,{id:'bordro',ad:'Bordro',svg:NIC.money},{id:'butce',ad:'Bütçe Planlama',svg:NIC.trend}); }
 /* Alt sayfaların hangi menü öğesini aktif yaptığı */
 const NAV_GRUP={calisan:'calisanlar','calisan-ekle':'calisanlar',toplu:'calisanlar',zaman:'uygulamalar',puantaj:'uygulamalar',giriscikis:'uygulamalar',talepler:'uygulamalar',mesai:'uygulamalar',bildirimler:'uygulamalar','islem-gecmisi':'uygulamalar',dosyalar:'uygulamalar',duyurular:'uygulamalar',isakis:'uygulamalar',bes:'uygulamalar','ayar':'ayarlar'};
 function renderNav(){
@@ -1091,7 +1153,7 @@ function hsTalepParametresi(r){
   history.replaceState(null,'',location.pathname+location.search+'#/ayar/erisim');
 }
 function go(p){ location.hash='#/'+p; }
-const TITLES={'':'Ana Sayfa',calisanlar:'Çalışanlar',calisan:'Çalışan Kartı','calisan-ekle':'Gelişmiş Çalışan Ekleme',talepler:'Onay Bekleyen Talepler',izinler:'İzinler',takvim:'Takvim',harcamalar:'Harcama',puantaj:'Zaman Yönetimi',giriscikis:'Zaman Yönetimi',zaman:'Zaman Yönetimi',raporlar:'Raporlar',ayarlar:'Ayarlar',ayar:'Ayarlar',uygulamalar:'Uygulamalar',mesai:'Mesai Yönetimi',bildirimler:'Bildirimler','islem-gecmisi':'İşlem Geçmişi',toplu:'Toplu İşlemler',dosyalar:'Dosyalar',duyurular:'Duyurular',isakis:'İş Akış Yöneticisi',bes:'BES Takip'};
+const TITLES={'':'Ana Sayfa',calisanlar:'Çalışanlar',calisan:'Çalışan Kartı','calisan-ekle':'Gelişmiş Çalışan Ekleme',talepler:'Onay Bekleyen Talepler',izinler:'İzinler',takvim:'Takvim',harcamalar:'Harcama',puantaj:'Zaman Yönetimi',giriscikis:'Zaman Yönetimi',zaman:'Zaman Yönetimi',raporlar:'Raporlar',ayarlar:'Ayarlar',ayar:'Ayarlar',uygulamalar:'Uygulamalar',mesai:'Mesai Yönetimi',bildirimler:'Bildirimler','islem-gecmisi':'İşlem Geçmişi',toplu:'Toplu İşlemler',dosyalar:'Dosyalar',duyurular:'Duyurular',isakis:'İş Akış Yöneticisi',bes:'BES Takip',bordro:'Bordro',butce:'Bütçe Planlama'};
 /* Henüz Kolay İK düzenine taşınmamış eski görünümler için ortak sarmalayıcı */
 function sayfa(title,html,o){ return pageHead(Object.assign({title},o||{}))+'<div class="pc">'+html+'</div>'; }
 const VIEWS={
@@ -1113,7 +1175,10 @@ const VIEWS={
   raporlar:a=>viewRaporlar(a),
   ayarlar:a=>viewAyarlar(a),
   ayar:a=>viewAyarAlt(a),
-  uygulamalar:()=>viewUygulamalar()
+  uygulamalar:()=>viewUygulamalar(),
+  /* Yalnız kurucu: diğer hesaplarda "sayfa bulunamadı" (modülün varlığı da gösterilmez) */
+  bordro:a=>KURUCU?viewBordro(a):sayfa('Sayfa bulunamadı','<div class="card"><div class="empty">Aradığınız sayfa bulunamadı. <a href="#/">Ana sayfaya dön</a></div></div>'),
+  butce:a=>KURUCU?viewButce(a):sayfa('Sayfa bulunamadı','<div class="card"><div class="empty">Aradığınız sayfa bulunamadı. <a href="#/">Ana sayfaya dön</a></div></div>')
 };
 function render(){
   if(!IS_IK) return;   /* oturumsuz ziyaretçi adres çubuğundan sayfa değiştirse de hiçbir veri okunmaz/çizilmez */
@@ -1143,6 +1208,8 @@ function boot(){
   sub(refOdemeler,d=>{ ODEME=(d&&d.veri)?d.veri:{}; ODEME_OK=true; mergeOdeme(); if(ready)render(); });
   EK_BELGE.forEach(([ad])=>sub(refEk(ad),d=>{ EKV[ad]=(d&&d.veri&&typeof d.veri==='object')?d.veri:null; EK_OK[ad]=true; mergeEk(); if(ready)render(); }));
   sub(refMesai,d=>{ MESAI=(d&&d.veri)?d.veri:{}; mergeMesai(); if(ready)render(); });
+  /* Bordro ayarları / teşvik atamaları / bütçe senaryoları: yalnız kurucu okur (diğer hesaplar bu belgeye hiç istek atmaz) */
+  if(KURUCU) sub(refBordro,d=>{ BR={ayar:(d&&d.ayar)||{},tesvik:(d&&d.tesvik)||{},senaryolar:(d&&Array.isArray(d.senaryolar))?d.senaryolar:[]}; BR_OK=true; const pg=route().page; if(ready&&(pg==='bordro'||pg==='butce')) render(); });
   sub(refPdks,d=>{ PDKS_ESKI=(d&&Array.isArray(d.kayitlar))?d.kayitlar:[]; pdksBirlestir(); if(ready)render(); });   /* eski tek doküman (geçmiş) */
   const bugunK=gunAnahtar(new Date());
   sub(refPdksGun(bugunK),d=>{ PDKS_GUN[bugunK]=(d&&Array.isArray(d.kayitlar))?d.kayitlar:[]; pdksBirlestir(); if(ready)render(); });   /* bugün: canlı */
@@ -3965,6 +4032,8 @@ function afterRender(r){
   document.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{ const [k,v]=splitKI(b.getAttribute('data-pg')); ST[k]=+v||1; render(); });
   document.querySelectorAll('[data-yenile]').forEach(b=>b.onclick=()=>render());
   document.querySelectorAll('[data-tlakis]').forEach(b=>b.onclick=()=>{const[k,id]=splitKI(b.getAttribute('data-tlakis'));akisGoster(k,id);});
+  if(KURUCU&&r.page==='bordro') bordroBagla(r);
+  if(KURUCU&&r.page==='butce') butceBagla(r);
   /* ana sayfa */
   if(r.page===''){
     setTimeout(drawHomeDonut,40);
@@ -4170,6 +4239,521 @@ function calTopluMenu(a){
 }
 let depChartObj=null;
 function drawDep(){const cv=document.getElementById('depChart');if(!cv||!window.Chart)return;const d=depDagilim();const top=d.slice(0,11);const rest=d.slice(11).reduce((s,x)=>s+x[1],0);if(rest>0)top.push(['Diğer',rest]);const cols=top.map((x,i)=>AVC[i%AVC.length]);if(depChartObj)depChartObj.destroy();depChartObj=new Chart(cv,{type:'doughnut',data:{labels:top.map(x=>x[0]),datasets:[{data:top.map(x=>x[1]),backgroundColor:cols,borderWidth:2,borderColor:'#fff'}]},options:{cutout:'62%',plugins:{legend:{display:false}},maintainAspectRatio:false}});document.getElementById('depLeg').innerHTML=top.map((x,i)=>'<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0"><span style="width:10px;height:10px;border-radius:3px;background:'+cols[i]+';flex:none"></span><span style="flex:1;color:var(--ink)">'+esc(x[0])+'</span><b style="color:var(--navy)">'+x[1]+'</b></div>').join('');}
+
+/* ===== BORDRO & BÜTÇE PLANLAMA (16.12.2026) — YALNIZ KURUCU İK HESABI =====
+   Kaynak: Kolay İK "Maaş Bilgileri" (p.maaslar — tutarlar NET), "Ek Ödemeler ve Kesintiler" (p.ekOdeme), izin geçmişi (ücretsiz izin günleri).
+   Hesap: ortak/bordro-motor.js — 2026 yasal oranlarıyla TAHMİNİ bordro ve işveren maliyeti; resmî bordro yerine geçmez.
+   Ayarlar, teşvik atamaları ve bütçe senaryoları: satisVeri/ikBordro (yalnız kurucu okur/yazar). */
+const refBordro=doc(db,"satisVeri","ikBordro");
+let BR={ayar:{},tesvik:{},senaryolar:[]}, BR_OK=false, BR_ON={}, BR_G=null, brChartObj=null, brSenChart=null;
+const BR_RENK=['#257de0','#f47230','#00b894','#f2a600'];   /* sabit sıralı kategorik palet; yığında alttan üste */
+const BR_BILESEN=['Net ücret','Çalışan SGK + işsizlik payı','Gelir + damga vergisi','İşveren SGK + işsizlik payı (teşvik düşülmüş)'];
+const BR_ADIM={alim:'İşe alım',cikis:'İşten çıkış',zam:'Hedefli zam',asgari:'Asgari ücret değişikliği',tesvik:'5510 teşvik puanı değişikliği'};
+const BR_YUKLENIYOR='<div class="card"><div class="empty">Maaş bilgileri yükleniyor…</div></div>';
+function brPara(x){ return (Number(x)||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function brTL(x){ return brPara(x)+' TL'; }
+function brKisa(x){ const n=Number(x)||0, a=Math.abs(n); if(a>=1e6) return (n/1e6).toLocaleString('tr-TR',{maximumFractionDigits:2})+' Mn'; if(a>=1e3) return (n/1e3).toLocaleString('tr-TR',{maximumFractionDigits:1})+' bin'; return n.toLocaleString('tr-TR',{maximumFractionDigits:0}); }
+function brIsaret(x){ const n=Number(x)||0; return (n>0?'+':(n<0?'−':''))+brTL(Math.abs(n)); }
+function brAyAd(k){ const m=String(k||'').match(/^(\d{4})-(\d{2})$/); return m?AYU[+m[2]-1]+' '+m[1]:String(k||''); }
+function brAyKisa(k){ const m=String(k||'').match(/^(\d{4})-(\d{2})$/); return m?AYK[+m[2]-1]+' '+m[1].slice(2):String(k||''); }
+function brPuan(){ const x=BR.ayar&&BR.ayar.puan5510; return (x!=null&&x!==''&&!isNaN(+x))?+x:0.02; }
+function brStajyer(p){ return /staj|öğrenci|ogrenci|çırak|cirak/.test(trLower(p&&p.unvan||'')); }
+function brSonrakiAy(){ const d=new Date(); return ym(new Date(d.getFullYear(),d.getMonth()+1,1)); }
+const BR_ILK_AY='2026-01';   /* maaş verisinin başladığı ay; öncesi için bordro gösterilmez */
+function brYillar(){ const L=[]; for(let y=+BR_ILK_AY.slice(0,4);y<=new Date().getFullYear();y++) L.push(y); return L; }
+
+/* Personel kaydı -> hesap motorunun kişi biçimi */
+function brKisi(p,ayrilan){
+  const maaslar=(Array.isArray(p.maaslar)?p.maaslar:[]).map(m=>{
+    const bas=trUzunTarih(m.gecerli)||dObj(m.gecerli); const t=kikSayi(m.tutar); if(!bas||t==null) return null;
+    const b=String(m.birim||'TL').trim(); if(b&&b!=='TL'&&b!=='-') return null;
+    return {bas,tutar:t,tur:/brüt|brut/.test(trLower(m.netbrut||''))?'brut':'net'}; }).filter(Boolean).sort((a,b)=>a.bas-b.bas);
+  const ekNet={}, kesinti={}, ucretsiz={};
+  const eo=p.ekOdeme;
+  if(eo&&Array.isArray(eo.items)) eo.items.forEach(it=>{ const d=dObj(it.tarih), t=Number(it.tutar); if(!d||!(t>0)) return; const k=ym(d);
+    if(it.tip==='prim'||it.tip==='ekode') ekNet[k]=(ekNet[k]||0)+t;
+    else if(it.tip==='avans'||it.tip==='bes'||it.tip==='icra'||it.tip==='kesinti'){ const o=kesinti[k]||(kesinti[k]={avans:0,bes:0,icra:0,kesinti:0}); o[it.tip]+=t; } });
+  (Array.isArray(p.izinler)?p.izinler:[]).forEach(z=>{
+    if(!/ücretsiz/i.test(String(z.tur||''))||!/onay/i.test(String(z.durum||''))) return;
+    const b=dObj(z.bas), e=dObj(z.bit)||b; if(!b) return;
+    const d=new Date(b); let n=0; while(d<=e&&n<400){ const k=ym(d); ucretsiz[k]=Math.min(30,(ucretsiz[k]||0)+1); d.setDate(d.getDate()+1); n++; } });
+  const tc=String(p.tc||p.id||'');
+  const t=BR.tesvik&&BR.tesvik[tc];
+  return {anahtar:ayrilan?tc+'~'+dkey(p.cikis):tc, tc, ad:p.ad||'', unvan:p.unvan||'', departman:p.departman||'', giris:dObj(p.giris), cikis:dObj(p.cikis), ayrilan:!!ayrilan,
+    maaslar, stajyer:brStajyer(p), ekNet, kesinti, ucretsiz,
+    tesvik:(t&&t.kod)?{kod:t.kod,bas:t.bas?new Date(t.bas+'T00:00:00'):null,bit:t.bit?new Date(t.bit+'T00:00:00'):null}:null};
+}
+/* Yıl bazında önbellek: veri (roster, özlük, ödemeler, izinler, bordro ayarı) değişince yeniden hesaplanır */
+function brVeri(yil){
+  yil=yil||new Date().getFullYear();
+  const imza=[AKTIF,AYRILAN,OZLUK,ODEME,EKV.mrIzinGecmis,BR];
+  const o=BR_ON[yil]; if(o&&o.imza.every((x,i)=>x===imza[i])) return o;
+  const kisiler=AKTIF.map(p=>brKisi(p,false)).concat(AYRILAN.map(p=>brKisi(p,true)));
+  return (BR_ON[yil]={imza,kisiler,yil,yb:BM.yillikBordro(kisiler,yil,{puan5510:brPuan()}),sen:new Map()});
+}
+function brSenSonuc(V,s){ const key=JSON.stringify([s.baslangic,s.aySayisi||12,s.adimlar||[],brPuan()]); let r=V.sen.get(key); if(!r){ r=BM.senaryoHesapla(V.kisiler,{baslangic:s.baslangic,aySayisi:s.aySayisi||12,adimlar:s.adimlar||[]},{puan5510:brPuan()}); V.sen.set(key,r); } return r; }
+async function brKaydet(d){
+  if(!BR_OK){ alert('Bordro ayarları sunucudan henüz yüklenmedi; birkaç saniye sonra yeniden deneyin.'); return false; }
+  const yeni=Object.assign({},BR,d||{});
+  try{
+    await setDoc(refBordro,{ayar:yeni.ayar||{},tesvik:yeni.tesvik||{},senaryolar:yeni.senaryolar||[],guncelleme:new Date().toISOString(),guncelleyen:String(SES.ad||'')},{merge:false});
+    BR=yeni; toast('Kaydedildi'); render(); return true;
+  }catch(e){ console.error(e); alert('Kaydedilemedi: '+(e&&e.message||e)); return false; }
+}
+function brYilAy(x){ let y=Math.floor(x), m=Math.round((x-y)*12); if(m===12){ y++; m=0; } return (y?y+' yıl':'')+(m?(y?' ':'')+m+' ay':(y?'':'0 ay')); }
+function brKalan(bit){ if(!bit) return '—'; const b=new Date(bit+'T00:00:00'), n=new Date(); if(isNaN(b)) return '—'; if(b<n) return 'Sona erdi'; let ay=(b.getFullYear()-n.getFullYear())*12+(b.getMonth()-n.getMonth()); if(b.getDate()<n.getDate()) ay--; return ay>0?ay+' ay':Math.max(0,Math.ceil((b-n)/864e5))+' gün'; }
+function brTesvikAd(kod){ const t=BM.TESVIK[kod]; return t?t.kisa:kod; }
+
+/* --- Genel bakış --- */
+function viewBordro(a){
+  if(/^\d{4}-\d{2}$/.test(a||'')) return viewBordroAy(a);
+  const yillar=brYillar(); const yil=yillar.includes(ST.brYil)?ST.brYil:yillar[yillar.length-1];
+  const head=pageHead({title:'Bordro',sub:'Tahmini bordro ve işveren maliyeti · '+yil+' · yalnız sizin hesabınıza görünür',
+    actions:(yillar.length>1?'<div class="seg">'+yillar.map(y=>'<button data-br-yil="'+y+'"'+(y===yil?' class="on"':'')+'>'+y+'</button>').join('')+'</div>':'')+'<button class="btn g sm" data-br-ayar>Hesap ayarları</button>'});
+  if(!ready) return head+'<div class="pc">'+BR_YUKLENIYOR+'</div>';
+  if(!OZLUK_OK) return head+'<div class="pc"><div class="card"><div class="empty">Maaş bilgisi bulunamadı. Kolay İK <b>Maaş Bilgileri</b> raporunu <b>Çalışanlar › Toplu İşlemler › Kolay İK raporlarından toplu güncelle</b> ile yükleyin.</div></div></div>';
+  const V=brVeri(yil), bugun=new Date();
+  const sonAy=(yil===bugun.getFullYear())?bugun.getMonth():11;
+  const aylar=[]; for(let i=0;i<=sonAy;i++) aylar.push(i);
+  const T=aylar.map(i=>BM.ayToplam(V.yb,i));
+  const t=T[sonAy], tOnce=sonAy>0?T[sonAy-1]:null;
+  const kid=AKTIF.map(p=>kidemYil(p.giris)).filter(x=>x>0);
+  const ortKid=kid.length?kid.reduce((s,x)=>s+x,0)/kid.length:0, maxKid=kid.length?Math.max.apply(null,kid):0;
+  const tam=V.yb.satirlar.map(s=>s.aylar[sonAy]).filter(x=>x&&!x.maasYok&&!x.stajyer&&x.gun===30);
+  const ortBrut=tam.length?tam.reduce((s,x)=>s+x.ucretBrut,0)/tam.length:0;
+  const ortNet=tam.length?tam.reduce((s,x)=>s+(x.net-(x.ek||0)),0)/tam.length:0;
+  const deg=(tOnce&&tOnce.maliyet>0)?(t.maliyet-tOnce.maliyet)/tOnce.maliyet*100:null;
+  const ayK=aylar.map(i=>BM.ayAnahtari(yil,i));
+  const kpi='<div class="kpis br-kpis">'
+    +'<div class="kpi"><div class="n">'+AKTIF.length+'</div><div class="l">Aktif çalışan</div><div class="s">'+brAyAd(ayK[sonAy])+' bordrosunda '+t.kisi+' kişi</div></div>'
+    +'<div class="kpi"><div class="n">'+brYilAy(ortKid)+'</div><div class="l">Ortalama kıdem</div><div class="s">En uzun kıdem: '+brYilAy(maxKid)+'</div></div>'
+    +'<div class="kpi"><div class="n">'+brKisa(ortBrut)+' TL</div><div class="l">Ortalama brüt ücret</div><div class="s">Ortalama net: '+brTL(Math.round(ortNet))+' · tam ay çalışan '+tam.length+' kişi</div></div>'
+    +'<div class="kpi"><div class="n">'+brKisa(t.maliyet)+' TL</div><div class="l">'+esc(AYU[sonAy])+' işveren maliyeti</div><div class="s">'+(deg==null?'Önceki ay yok':(deg>=0?'▲ ':'▼ ')+'%'+Math.abs(deg).toLocaleString('tr-TR',{maximumFractionDigits:1})+' önceki aya göre')+'</div></div>'
+    +'</div>';
+  BR_G={anahtar:ayK,etiket:ayK.map(k=>AYK[+k.slice(5,7)-1]),seri:[T.map(x=>x.net),T.map(x=>BM.r2(x.sgkIsci+x.issizIsci)),T.map(x=>BM.r2(x.gv+x.dv)),T.map(x=>BM.r2(x.sgkIsv+x.issizIsv-x.tesvik))],toplam:T.map(x=>x.maliyet),kisi:T.map(x=>x.kisi),yok:T.map(x=>x.maasYok)};
+  const yilTop=BM.r2(T.reduce((s,x)=>s+x.maliyet,0));
+  const grafik='<div class="card pad br-kart"><div class="br-bas"><div><h2>Aylık işveren maliyeti</h2><p>Her sütun o ayın toplam işveren maliyetidir: çalışana ödenen net ücret, çalışandan kesilen SGK ve vergiler ile işverenin ödediği SGK payı (teşvik indirimi düşülmüş). Bir aya tıklayınca o ayın bordrosu açılır.</p></div>'
+    +'<div class="br-top"><span>'+yil+' toplamı ('+AYK[0]+'–'+AYK[sonAy]+')</span><b>'+brKisa(yilTop)+' TL</b></div></div>'
+    +'<div class="br-leg">'+BR_BILESEN.map((b,i)=>'<span><i style="background:'+BR_RENK[i]+'"></i>'+esc(b)+'</span>').join('')+'</div>'
+    +'<div class="br-cz"><canvas id="brChart" role="img" aria-label="Aylara göre işveren maliyeti grafiği; aynı veriler aşağıdaki tabloda"></canvas></div></div>';
+  const tablo='<div class="card br-kart"><div class="pad" style="padding-bottom:6px"><div class="sec-h" style="margin-bottom:6px"><h2>Aylara göre döküm</h2><span class="mini">Ay adına tıklayınca o ayın bordrosu açılır</span></div></div><div class="tblw" style="border:none;border-top:1px solid var(--line);border-radius:0"><table class="tbl"><thead><tr><th>Ay</th><th class="br-n">Bordrodaki kişi</th><th class="br-n">Brüt ücret</th><th class="br-n">Net ücret</th><th class="br-n">Çalışan SGK + işsizlik</th><th class="br-n">Gelir + damga vergisi</th><th class="br-n">İşveren SGK + işsizlik</th><th class="br-n">Teşvik indirimi</th><th class="br-n">İşveren maliyeti</th></tr></thead><tbody>'
+    +T.map((x,i)=>'<tr><td><a href="#/bordro/'+ayK[i]+'"><b>'+esc(brAyAd(ayK[i]))+'</b></a></td><td class="br-n">'+x.kisi+'</td><td class="br-n">'+brPara(x.brut)+'</td><td class="br-n">'+brPara(x.net)+'</td><td class="br-n">'+brPara(x.sgkIsci+x.issizIsci)+'</td><td class="br-n">'+brPara(x.gv+x.dv)+'</td><td class="br-n">'+brPara(x.sgkIsv+x.issizIsv)+'</td><td class="br-n">'+(x.tesvik?'−'+brPara(x.tesvik):'0,00')+'</td><td class="br-n"><b>'+brPara(x.maliyet)+'</b></td></tr>').join('')
+    +'</tbody><tfoot><tr><td>Toplam</td><td class="br-n">—</td>'+['brut','net'].map(k=>'<td class="br-n">'+brPara(T.reduce((s,x)=>s+x[k],0))+'</td>').join('')
+    +'<td class="br-n">'+brPara(T.reduce((s,x)=>s+x.sgkIsci+x.issizIsci,0))+'</td><td class="br-n">'+brPara(T.reduce((s,x)=>s+x.gv+x.dv,0))+'</td><td class="br-n">'+brPara(T.reduce((s,x)=>s+x.sgkIsv+x.issizIsv,0))+'</td><td class="br-n">−'+brPara(T.reduce((s,x)=>s+x.tesvik,0))+'</td><td class="br-n">'+brPara(yilTop)+'</td></tr></tfoot></table></div></div>';
+  const dep={}; V.yb.satirlar.forEach(s=>{ const x=s.aylar[sonAy]; if(!x||x.maasYok) return; const d=s.kisi.departman||'Departman belirtilmemiş'; const o=dep[d]||(dep[d]={n:0,m:0}); o.n++; o.m+=x.maliyet; });
+  const dl=Object.entries(dep).sort((x,y)=>y[1].m-x[1].m); const dMax=dl.length?dl[0][1].m:1;
+  const birim='<div class="card pad"><div class="sec-h"><h2>Departmanlara göre maliyet</h2><span class="mini">'+esc(brAyAd(ayK[sonAy]))+'</span></div>'
+    +(dl.length?dl.map(([d,o])=>'<div class="br-dep"><span class="a" title="'+esc(d)+'">'+esc(d)+'</span><span class="n">'+o.n+' kişi</span><span class="c"><i style="width:'+Math.max(2,Math.round(o.m/dMax*100))+'%"></i></span><span class="v">'+brKisa(o.m)+' TL</span><span class="n">%'+(t.maliyet?(o.m/t.maliyet*100).toLocaleString('tr-TR',{maximumFractionDigits:1}):'0')+'</span></div>').join(''):'<div class="empty">Bu ay için maaş bilgisi olan çalışan yok.</div>')+'</div>';
+  /* Hesap notları: bu ayın kapsamı + yıl boyunca varsayım kullanılan kişi-ay sayıları */
+  let once=0, asgari=0; const tesvikli=Object.keys(BR.tesvik||{}).length;
+  V.yb.satirlar.forEach(s=>s.aylar.forEach((x,i)=>{ if(!x||i>sonAy||!x.notlar) return; if(x.notlar.includes('onceBilinmiyor')) once++; }));
+  V.yb.satirlar.forEach(s=>{ const x=s.aylar[sonAy]; if(x&&x.notlar&&x.notlar.includes('asgariAlti')) asgari++; });
+  const notlar='<div class="card pad"><div class="sec-h"><h2>Hesap notları</h2><span class="mini">'+esc(brAyAd(ayK[sonAy]))+'</span></div><ul class="br-liste">'
+    +'<li><b>'+t.maasli+'</b> kişinin maaşı Kolay İK Maaş Bilgileri raporundan (net) alındı.</li>'
+    +(t.maasYok?'<li><b>'+t.maasYok+'</b> kişinin maaş bilgisi yok (raporda tutar yok ya da 1.000 TL altı); maliyete katılmadı.</li>':'')
+    +(t.stajyer?'<li><b>'+t.stajyer+'</b> stajyer/öğrenci için vergi ve SGK uygulanmadı; maliyet ödenen tutardır.</li>':'')
+    +(asgari?'<li><b>'+asgari+'</b> kişinin net ücreti asgari ücretin altında (kısmi süreli olabilir).</li>':'')
+    +(once?'<li><b>'+once+'</b> kişi-ayda önceki maaş bilinmediği için güncel maaş kullanıldı.</li>':'')
+    +'<li>Teşvik: herkese 5510 s.K. indirimi (<b>'+(brPuan()*100).toLocaleString('tr-TR')+' puan</b>)'+(tesvikli?'; <b>'+tesvikli+'</b> kişiye ayrı teşvik atanmış':'')+'.</li>'
+    +'</ul><div class="mini" style="margin-top:10px;line-height:1.6">Ek ödemeler (prim, ek ödeme) net kabul edildi. Kıdem/ihbar tazminatı, izin ücreti ve yan haklar dahil değildir. Bu ekran resmî bordro değildir; yasal oranlarla yapılmış tahmindir.<br>2026 oranları: asgari ücret 33.030 TL brüt · SGK %14 + işsizlik %1 (çalışan), %21,75 + %2 (işveren) · tavan 9 × asgari ücret · gelir vergisi %15–%40 · damga vergisi binde 7,59 · asgari ücret istisnası.</div></div>';
+  return head+'<div class="pc">'+kpi+grafik+tablo+'<div class="br-ozet">'+birim+notlar+'</div></div>';
+}
+/* Yığılı sütun: üst kenarında değer etiketi, yalnız en üst dolu parçanın üst köşeleri yuvarlak */
+const brToplamEklenti={id:'brToplam',afterDatasetsDraw(ch,args,opt){
+  const d=(opt&&opt.degerler)||[]; if(!d.length) return; const c=ch.ctx; c.save();
+  c.font='600 10.5px Inter, system-ui, sans-serif'; c.fillStyle='#3b4656'; c.textAlign='center'; c.textBaseline='bottom';
+  if(ch.chartArea&&(ch.chartArea.width/d.length)<48){ c.restore(); return; }   /* dar ekranda etiket sığmaz, yanlış sütuna kayar: değerler tabloda + dokununca kutucukta */
+  d.forEach((v,i)=>{ let y=Infinity, x=null; ch.data.datasets.forEach((ds,di)=>{ const el=ch.getDatasetMeta(di).data[i]; if(!el) return; y=Math.min(y,el.y); x=el.x; }); if(x!=null&&isFinite(y)&&v){ const t=brKisa(v), w=c.measureText(t).width/2+2; c.fillText(t,Math.max(w,Math.min(x,ch.width-w)),y-4); } });   /* kenarda kırpılmasın */
+  c.restore(); }};
+function brUstParca(c){ if(c.type!=='data') return false; const ds=c.chart.data.datasets; for(let j=c.datasetIndex+1;j<ds.length;j++) if((+ds[j].data[c.dataIndex]||0)>0.5) return false; return true; }
+function brGrafikCiz(){
+  const cv=document.getElementById('brChart'); if(!cv||!window.Chart||!BR_G) return; const G=BR_G;
+  if(brChartObj){ brChartObj.destroy(); brChartObj=null; }
+  brChartObj=new Chart(cv,{type:'bar',data:{labels:G.etiket,datasets:BR_BILESEN.map((b,i)=>({label:b,data:G.seri[i],backgroundColor:BR_RENK[i],hoverBackgroundColor:BR_RENK[i],borderColor:'#fff',borderWidth:{top:2,right:0,bottom:0,left:0},borderSkipped:false,
+      borderRadius:c=>brUstParca(c)?{topLeft:4,topRight:4,bottomLeft:0,bottomRight:0}:0,maxBarThickness:44,categoryPercentage:.68,barPercentage:.92}))},
+    options:{maintainAspectRatio:false,animation:false,layout:{padding:{top:22}},interaction:{mode:'index',intersect:false},
+      onClick:(e,els)=>{ if(els&&els.length) go('bordro/'+G.anahtar[els[0].index]); },
+      onHover:(e,els)=>{ const tg=e.native&&e.native.target; if(tg) tg.style.cursor=(els&&els.length)?'pointer':'default'; },
+      plugins:{legend:{display:false},brToplam:{degerler:G.toplam},
+        tooltip:{itemSort:(x,y)=>y.datasetIndex-x.datasetIndex,callbacks:{title:it=>brAyAd(G.anahtar[it[0].dataIndex]),label:c=>' '+c.dataset.label+': '+brTL(c.parsed.y),
+          footer:it=>{ const i=it[0].dataIndex; return ['İşveren maliyeti: '+brTL(G.toplam[i]),G.kisi[i]+' kişi bordroda'+(G.yok[i]?' · '+G.yok[i]+' kişinin maaş bilgisi yok':'')]; }}}},
+      scales:{x:{stacked:true,grid:{display:false},border:{display:false},ticks:{color:'#5d6878',font:{size:11}}},
+        y:{stacked:true,beginAtZero:true,grid:{display:false},border:{display:false},ticks:{color:'#5d6878',font:{size:10.5},maxTicksLimit:6,callback:v=>brKisa(v)}}}},
+    plugins:[brToplamEklenti]});
+}
+
+/* --- Ay bordrosu --- */
+const BR_GRUP={
+  kazanc:['Kazançlar',[['Gün',a=>a.gun,3],['Ücret (brüt)',a=>a.ucretBrut,1],['Ek ödeme (brüt)',a=>a.ekBrut,1],['Toplam brüt',a=>a.brut,1],['Net ücret',a=>a.net,1]]],
+  sgk:['SGK',[['Gün',a=>a.gun,3],['SGK matrahı',a=>a.sgkMatrah,1],['SGK çalışan %14',a=>a.sgkIsci,1],['İşsizlik çalışan %1',a=>a.issizIsci,1],['SGK işveren %21,75',a=>a.sgkIsv,1],['İşsizlik işveren %2',a=>a.issizIsv,1],['Teşvik indirimi',a=>a.tesvik,1]]],
+  gv:['Gelir Vergisi',[['GV matrahı',a=>a.gvMatrah,1],['Önceki aylar kümülatif matrah',a=>a.kumOnce,2],['Hesaplanan GV',a=>a.gvHes,1],['Asgari ücret istisnası',a=>a.gvIst,1],['Ödenecek GV',a=>a.gv,1]]],
+  dv:['Damga Vergisi',[['DV matrahı (brüt)',a=>a.brut,1],['Hesaplanan DV',a=>a.dvHes,1],['Asgari ücret istisnası',a=>a.dvIst,1],['Ödenecek DV',a=>a.dv,1]]],
+  kesinti:['Kesintiler',[['Net ücret',a=>a.net,1],['Avans',a=>a.kesinti&&a.kesinti.avans,1],['BES',a=>a.kesinti&&a.kesinti.bes,1],['İcra',a=>a.kesinti&&a.kesinti.icra,1],['Özel kesinti',a=>a.kesinti&&a.kesinti.kesinti,1],['Ödenecek net',a=>a.odenecek,1]]],
+  maliyet:['Maliyet',[['Toplam brüt',a=>a.brut,1],['İşveren SGK + işsizlik',a=>BM.r2((a.sgkIsv||0)+(a.issizIsv||0)),1],['Teşvik indirimi',a=>a.tesvik,1],['İşveren maliyeti',a=>a.maliyet,1]]]
+};
+function brAyGecerli(k){ return /^\d{4}-\d{2}$/.test(k)&&k>=BR_ILK_AY&&k<=ym(new Date())&&+k.slice(5,7)>=1&&+k.slice(5,7)<=12; }
+function brAySatirlar(k){ const V=brVeri(+k.slice(0,4)), ay=+k.slice(5,7)-1; return {V,ay,L:V.yb.satirlar.map(s=>({k:s.kisi,a:s.aylar[ay]})).filter(x=>x.a)}; }
+function brNotlar(k,a,ayK){
+  const L=[]; const ab=new Date(+ayK.slice(0,4),+ayK.slice(5,7)-1,1), ae=new Date(+ayK.slice(0,4),+ayK.slice(5,7),0);
+  if(k.giris&&k.giris>=ab&&k.giris<=ae) L.push(['Yeni giriş','']);
+  if(k.cikis&&k.cikis>=ab&&k.cikis<=ae) L.push(['Ayrıldı','']);
+  if(a.ucretsiz) L.push(['Ücretsiz izin '+a.ucretsiz+' gün','uy']);
+  if(a.maasYok) L.push(['Maaş bilgisi yok','uy']);
+  if(a.stajyer) L.push(['Stajyer','']);
+  if(a.ek) L.push(['Ek ödeme','']);
+  if(a.notlar&&a.notlar.includes('onceBilinmiyor')) L.push(['Önceki maaş bilinmiyor','uy']);
+  if(a.notlar&&a.notlar.includes('asgariAlti')) L.push(['Asgari ücret altı','uy']);
+  return L.map(x=>'<span class="br-not '+x[1]+'">'+esc(x[0])+'</span>').join('');
+}
+function brFiltre(L){
+  const q=trLower(ST.brQ||'').trim(), dp=ST.brDep||'';
+  return L.filter(x=>(!dp||x.k.departman===dp)&&(!q||trLower(x.k.ad+' '+x.k.unvan+' '+x.k.departman).indexOf(q)>=0)).sort((x,y)=>String(x.k.ad).localeCompare(String(y.k.ad),'tr'));
+}
+function brAyTablo(k){
+  const {L}=brAySatirlar(k); const F=brFiltre(L); const sekme=ST.brTab||'calisanlar';
+  const sayac='<div class="tfoot2">'+F.length+' kişi listeleniyor'+(F.length!==L.length?' (toplam '+L.length+')':'')+'</div>';
+  if(!F.length) return '<div class="tblw"><div class="empty">Aramaya uyan çalışan yok.</div></div>';
+  if(sekme==='calisanlar'){
+    const rows=F.map(({k:kk,a})=>{ const t=(BR.tesvik||{})[kk.tc]||{};
+      return '<tr class="br-sat" data-brk="'+esc(kk.anahtar)+'"><td><b>'+esc(trTitle(kk.ad))+'</b><div class="mini">'+esc(kk.unvan||'')+'</div></td><td>'+esc(kk.departman||'—')+'</td><td class="br-n">'+a.gun+'</td>'
+        +'<td class="br-n">'+(a.maasYok?'—':brPara(a.sozlesme)+' <span class="mini">'+(a.tur==='brut'?'Brüt':'Net')+'</span>')+'</td>'
+        +'<td>'+(a.stajyer||a.maasYok?'—':'<button class="br-tes" data-brtes="'+esc(kk.tc)+'" title="Teşviki değiştir">'+esc(a.tesvikKod||'05510')+'</button>')+'</td>'
+        +'<td>'+(t.bit?esc(trKisa(trFromISO(t.bit))):'—')+'</td><td>'+(t.bit?esc(brKalan(t.bit)):'—')+'</td>'
+        +'<td class="br-n"><b>'+(a.maasYok?'—':brPara(a.maliyet))+'</b></td><td>'+brNotlar(kk,a,k)+'</td></tr>'; }).join('');
+    return '<div class="tblw"><table class="tbl"><thead><tr><th>Ad Soyad</th><th>Departman</th><th class="br-n">Gün</th><th class="br-n">Ücret</th><th>Teşvik</th><th>Teşvik bitişi</th><th>Kalan süre</th><th class="br-n">İşveren maliyeti</th><th>Not</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+sayac;
+  }
+  const g=BR_GRUP[ST.brGrup]||BR_GRUP.kazanc; const cols=g[1];
+  const top=cols.map(()=>0);
+  const rows=F.map(({k:kk,a})=>'<tr class="br-sat" data-brk="'+esc(kk.anahtar)+'"><td><b>'+esc(trTitle(kk.ad))+'</b><div class="mini">'+esc(kk.departman||'')+'</div></td>'
+    +cols.map((c,i)=>{ if(a.maasYok) return '<td class="br-n">—</td>'; const v=c[1](a); if(c[2]===1||c[2]===3) top[i]+=(+v||0);
+      return '<td class="br-n">'+(c[2]===3?(v==null?'—':v):(c[2]===0?esc(v):brPara(v)))+'</td>'; }).join('')+'</tr>').join('');
+  return '<div class="tblw"><table class="tbl"><thead><tr><th>Ad Soyad</th>'+cols.map(c=>'<th class="br-n">'+esc(c[0])+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody>'
+    +'<tfoot><tr><td>Toplam</td>'+cols.map((c,i)=>'<td class="br-n">'+(c[2]===1?brPara(top[i]):(c[2]===3?top[i]:'—'))+'</td>').join('')+'</tr></tfoot></table></div>'+sayac;
+}
+function viewBordroAy(k){
+  if(!brAyGecerli(k)) return pageHead({back:'bordro',bc:'Bordro',title:brAyAd(k)})+'<div class="pc"><div class="card"><div class="empty">Bu ay için bordro gösterilmiyor (maaş verisi '+esc(brAyAd(BR_ILK_AY))+' ile bugün arasındaki aylar için hesaplanır). <a href="#/bordro">Bordro genel bakışına dön</a></div></div></div>';
+  const sekme=ST.brTab||'calisanlar';
+  const onceki=BM.ayEkle(k,-1), sonraki=BM.ayEkle(k,1);
+  const nav=(brAyGecerli(onceki)?'<button class="btn g sm" data-br-git="'+onceki+'">‹ '+esc(brAyKisa(onceki))+'</button>':'')+(brAyGecerli(sonraki)?'<button class="btn g sm" data-br-git="'+sonraki+'">'+esc(brAyKisa(sonraki))+' ›</button>':'');
+  if(!ready||!OZLUK_OK) return pageHead({back:'bordro',bc:'Bordro',title:brAyAd(k)+' bordrosu'})+'<div class="pc">'+BR_YUKLENIYOR+'</div>';
+  const {V,ay,L}=brAySatirlar(k); const T=BM.ayToplam(V.yb,ay);
+  const head=pageHead({back:'bordro',bc:'Bordro',title:brAyAd(k)+' bordrosu',sub:'Tahmini · '+T.kisi+' kişi · işveren maliyeti '+brTL(T.maliyet),
+    actions:nav+'<button class="btn sm" data-br-xls>Excel indir</button>',tabs:[['calisanlar','Çalışanlar'],['bordro','Bordro'],['sgk','SGK ve Vergi']],tab:sekme});
+  const deps=[...new Set(L.map(x=>x.k.departman).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+  const arac='<div class="br-arac"><div class="search"><input id="brAra" placeholder="Ad, unvan ya da departman ara" value="'+esc(ST.brQ||'')+'" autocomplete="off"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>'
+    +'<select class="sel" id="brDep"><option value="">Tüm departmanlar</option>'+deps.map(d=>'<option'+(ST.brDep===d?' selected':'')+'>'+esc(d)+'</option>').join('')+'</select></div>';
+  let govde='';
+  if(sekme==='sgk'){
+    const kod={}; L.forEach(({a})=>{ if(a.maasYok||a.stajyer) return; const o=kod[a.tesvikKod]||(kod[a.tesvikKod]={n:0,t:0}); o.n++; o.t+=a.tesvik||0; });
+    const bildirilen=L.filter(x=>!x.a.maasYok&&!x.a.stajyer);
+    const gun=bildirilen.reduce((s,x)=>s+x.a.gun,0), mat=bildirilen.reduce((s,x)=>s+x.a.sgkMatrah,0);
+    const isci=T.sgkIsci+T.issizIsci, isv=T.sgkIsv+T.issizIsv;
+    govde='<div class="br-ozet">'
+      +'<div class="card pad"><div class="sec-h"><h2>SGK prim bildirgesi özeti</h2><span class="mini">Tahmini</span></div><table class="br-kv">'
+      +'<tr><td>Bildirilen sigortalı</td><td>'+bildirilen.length+' kişi</td></tr><tr><td>Toplam prim günü</td><td>'+gun.toLocaleString('tr-TR')+' gün</td></tr><tr><td>Prime esas kazanç (SGK matrahı)</td><td>'+brTL(mat)+'</td></tr>'
+      +'<tr><td>Çalışan payı (SGK %14 + işsizlik %1)</td><td>'+brTL(isci)+'</td></tr><tr><td>İşveren payı (SGK %21,75 + işsizlik %2)</td><td>'+brTL(isv)+'</td></tr>'
+      +Object.entries(kod).sort((x,y)=>y[1].t-x[1].t).map(([kd,o])=>'<tr class="alt"><td>Teşvik indirimi · '+esc(brTesvikAd(kd))+' ('+o.n+' kişi)</td><td>−'+brTL(o.t)+'</td></tr>').join('')
+      +'<tr class="top"><td>Ödenecek SGK primi</td><td>'+brTL(isci+isv-T.tesvik)+'</td></tr></table></div>'
+      +'<div class="card pad"><div class="sec-h"><h2>Vergi özeti (muhtasar)</h2><span class="mini">Tahmini</span></div><table class="br-kv">'
+      +'<tr><td>Gelir vergisi matrahı</td><td>'+brTL(L.reduce((s,x)=>s+(x.a.gvMatrah||0),0))+'</td></tr><tr><td>Hesaplanan gelir vergisi</td><td>'+brTL(L.reduce((s,x)=>s+(x.a.gvHes||0),0))+'</td></tr>'
+      +'<tr class="alt"><td>Asgari ücret gelir vergisi istisnası</td><td>−'+brTL(L.reduce((s,x)=>s+(x.a.gvIst||0),0))+'</td></tr><tr><td>Ödenecek gelir vergisi</td><td>'+brTL(T.gv)+'</td></tr>'
+      +'<tr><td>Hesaplanan damga vergisi</td><td>'+brTL(L.reduce((s,x)=>s+(x.a.dvHes||0),0))+'</td></tr><tr class="alt"><td>Asgari ücret damga vergisi istisnası</td><td>−'+brTL(L.reduce((s,x)=>s+(x.a.dvIst||0),0))+'</td></tr><tr><td>Ödenecek damga vergisi</td><td>'+brTL(T.dv)+'</td></tr>'
+      +'<tr class="top"><td>Toplam vergi (GV + DV)</td><td>'+brTL(T.gv+T.dv)+'</td></tr></table></div>'
+      +'<div class="card pad"><div class="sec-h"><h2>Ödemeler</h2><span class="mini">Tahmini</span></div><table class="br-kv">'
+      +'<tr><td>Net ücretler toplamı</td><td>'+brTL(T.net)+'</td></tr><tr class="alt"><td>Avans, BES, icra ve özel kesintiler</td><td>−'+brTL(T.kesinti)+'</td></tr><tr><td>Bankaya ödenecek net</td><td>'+brTL(T.odenecek)+'</td></tr>'
+      +'<tr><td>SGK’ya ödenecek prim</td><td>'+brTL(isci+isv-T.tesvik)+'</td></tr><tr><td>Vergi dairesine ödenecek (GV + DV)</td><td>'+brTL(T.gv+T.dv)+'</td></tr>'
+      +'<tr class="top"><td>Toplam işveren maliyeti</td><td>'+brTL(T.maliyet)+'</td></tr></table>'
+      +(T.stajyer?'<div class="mini" style="margin-top:10px">'+T.stajyer+' stajyer/öğrenci ödemesi vergi ve SGK dışı tutuldu.</div>':'')+'</div></div>';
+  } else {
+    let ust='';
+    if(sekme==='calisanlar'){
+      const kod={}; L.forEach(({a})=>{ if(a.maasYok||a.stajyer) return; const o=kod[a.tesvikKod]||(kod[a.tesvikKod]={n:0,t:0}); o.n++; o.t+=a.tesvik||0; });
+      ust='<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">'+Object.entries(kod).sort((x,y)=>y[1].n-x[1].n).map(([kd,o])=>'<div class="kpi"><div class="n">'+o.n+' kişi</div><div class="l">'+esc(brTesvikAd(kd))+(kd!=='yok'?' · kod '+esc(kd):'')+'</div><div class="s">Bu ay indirim: '+brTL(o.t)+'</div></div>').join('')
+        +'<div class="kpi"><div class="n">'+brKisa(T.maliyet)+' TL</div><div class="l">İşveren maliyeti</div><div class="s">Net '+brKisa(T.net)+' TL · brüt '+brKisa(T.brut)+' TL</div></div></div>'
+        +'<div class="mini" style="margin:-4px 0 12px">Satıra tıklayınca bordro pusulası açılır. Teşvik kodunu değiştirmek için kod düğmesine tıklayın.</div>';
+    } else {
+      ust='<div class="br-arac"><div class="seg">'+Object.entries(BR_GRUP).map(([g,v])=>'<button data-brgrup="'+g+'"'+((ST.brGrup||'kazanc')===g?' class="on"':'')+'>'+esc(v[0])+'</button>').join('')+'</div></div>';
+    }
+    govde=ust+arac+'<div id="brTablo">'+brAyTablo(k)+'</div>';
+  }
+  return head+'<div class="pc">'+govde+'</div>';
+}
+function brPusula(anahtar,k){
+  const {L}=brAySatirlar(k); const x=L.find(y=>y.k.anahtar===anahtar); if(!x) return; const kk=x.k, a=x.a;
+  const sat=(ad,v,cls)=>'<tr'+(cls?' class="'+cls+'"':'')+'><td>'+esc(ad)+'</td><td>'+v+'</td></tr>';
+  let g='<div class="br-pus"><div class="ust"><div>Çalışan: <b>'+esc(trTitle(kk.ad))+'</b></div><div>Dönem: <b>'+esc(brAyAd(k))+'</b></div><div>Unvan: <b>'+esc(kk.unvan||'—')+'</b></div><div>Departman: <b>'+esc(kk.departman||'—')+'</b></div>'
+    +'<div>Prim günü: <b>'+a.gun+'</b>'+(a.ucretsiz?' (ücretsiz izin '+a.ucretsiz+' gün)':'')+'</div><div>Ücret: <b>'+(a.maasYok?'—':brTL(a.sozlesme)+' '+(a.tur==='brut'?'brüt':'net'))+'</b></div>'
+    +(!a.maasYok&&!a.stajyer?'<div>Kümülatif GV matrahı (ay sonu): <b>'+brTL(a.kumSonra)+'</b></div><div>Teşvik: <b>'+esc(brTesvikAd(a.tesvikKod))+'</b></div>':'')+'</div>';
+  if(a.maasYok) g+='<div class="empty">Bu çalışanın maaş bilgisi yok (Kolay İK Maaş Bilgileri raporunda tutar bulunamadı).</div>';
+  else if(a.stajyer) g+='<h4>Ödeme</h4><table class="br-kv">'+sat('Ödenen tutar (vergi ve SGK dışı)',brTL(a.net),'top')+'</table>';
+  else {
+    const ks=a.kesinti||{};
+    g+='<div class="iki"><div><h4>Kazançlar</h4><table class="br-kv">'+sat('Ücret (brüt)',brTL(a.ucretBrut))+(a.ekBrut?sat('Ek ödeme (brüt)',brTL(a.ekBrut)):'')+sat('Toplam brüt',brTL(a.brut),'top')+'</table></div>'
+      +'<div><h4>Yasal kesintiler</h4><table class="br-kv">'+sat('SGK çalışan payı %14',brTL(a.sgkIsci))+sat('İşsizlik çalışan payı %1',brTL(a.issizIsci))
+      +sat('Gelir vergisi (hesaplanan '+brPara(a.gvHes)+' − istisna '+brPara(a.gvIst)+')',brTL(a.gv))+sat('Damga vergisi (hesaplanan '+brPara(a.dvHes)+' − istisna '+brPara(a.dvIst)+')',brTL(a.dv))
+      +sat('Toplam yasal kesinti',brTL(a.sgkIsci+a.issizIsci+a.gv+a.dv),'top')+'</table></div></div>'
+      +'<div class="net"><span>Net ücret</span><b>'+brTL(a.net)+'</b></div>'
+      +(a.kesToplam?'<h4>Diğer kesintiler</h4><table class="br-kv">'+(ks.avans?sat('Avans',brTL(ks.avans)):'')+(ks.bes?sat('BES',brTL(ks.bes)):'')+(ks.icra?sat('İcra',brTL(ks.icra)):'')+(ks.kesinti?sat('Özel kesinti',brTL(ks.kesinti)):'')+sat('Ödenecek net',brTL(a.odenecek),'top')+'</table>':'')
+      +'<h4>İşveren</h4><table class="br-kv">'+sat('Toplam brüt',brTL(a.brut))+sat('SGK işveren payı %21,75',brTL(a.sgkIsv))+sat('İşsizlik işveren payı %2',brTL(a.issizIsv))
+      +sat('Teşvik indirimi · '+brTesvikAd(a.tesvikKod),'−'+brTL(a.tesvik))+sat('Toplam işveren maliyeti',brTL(a.maliyet),'top')+'</table>';
+  }
+  g+='<div class="dip">Tahminidir: Kolay İK maaş bilgisi ve 2026 yasal oranlarıyla hesaplandı; resmî bordro yerine geçmez.</div></div>';
+  genAc('Bordro pusulası · '+trTitle(kk.ad),g,[['Yazdır','g',brYazdir],['Kapat','',closeModals]],true);
+}
+function brYazdir(){
+  const ic=document.getElementById('genBody').innerHTML, bas=document.getElementById('genTitle').textContent;
+  const w=window.open('','_blank'); if(!w){ alert('Yazdırma penceresi açılamadı (tarayıcı açılır pencereyi engelledi).'); return; }
+  w.document.write('<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>'+esc(bas)+'</title><style>body{font-family:Arial,sans-serif;color:#1c2530;padding:28px;max-width:780px;margin:auto;font-size:12px}h2{font-size:16px;margin:0 0 14px}h4{font-size:12.5px;margin:16px 0 6px}.ust{display:grid;grid-template-columns:1fr 1fr;gap:5px 18px;padding-bottom:10px;border-bottom:1px solid #bbb}.iki{display:grid;grid-template-columns:1fr 1fr;gap:18px}table{width:100%;border-collapse:collapse}td{padding:6px 0;border-bottom:1px solid #e3e6ea}td:last-child{text-align:right;white-space:nowrap}tr.top td{font-weight:bold;border-bottom:none}.net{display:flex;justify-content:space-between;border:1px solid #bbb;padding:10px 14px;margin-top:12px;font-size:13px}.dip{font-size:10px;color:#666;margin-top:16px}</style></head><body><h2>'+esc(bas)+'</h2>'+ic+'</body></html>');
+  w.document.close(); w.focus(); setTimeout(()=>w.print(),250);
+}
+/* Sayısal hücreler gerçek sayı (x:num) olarak gider: Excel'de toplanabilir */
+function brXls(baslik,cols,rows,alt){
+  const h=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const td=c=>{ if(typeof c==='number'&&isFinite(c)) return '<td class="n" x:num="'+c+'">'+h(brPara(c))+'</td>'; if(c&&typeof c==='object'&&'v' in c) return '<td class="i" x:num="'+(+c.v||0)+'">'+h(c.v)+'</td>'; return '<td>'+h(c)+'</td>'; };
+  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt}caption{font-size:14pt;font-weight:bold;color:#132a44;text-align:left;padding:8px 0}th{background:#132a44;color:#fff;font-weight:bold;border:1px solid #0c1c2e;padding:7px 12px;text-align:left;white-space:nowrap}td{border:1px solid #d5dbe1;padding:5px 11px;vertical-align:top;mso-number-format:"\\@"}td.n{mso-number-format:"\\#\\,\\#\\#0\\.00";text-align:right}td.i{mso-number-format:"0";text-align:right}</style></head><body>'
+    +'<table><caption>'+h(baslik)+' — İnciroğlu Otomotiv ('+new Date().toLocaleDateString('tr-TR')+')</caption><thead><tr>'+cols.map(c=>'<th>'+h(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(td).join('')+'</tr>').join('')+'</tbody></table>'
+    +(alt?'<p style="font-family:Calibri,Arial,sans-serif;font-size:10pt;color:#555">'+h(alt)+'</p>':'')+'</body></html>';
+  const blob=new Blob(['﻿'+html],{type:'application/vnd.ms-excel;charset=utf-8'});
+  const el=document.createElement('a'); el.href=URL.createObjectURL(blob); el.download=(baslik.replace(/[^\wğüşıöçĞÜŞİÖÇ ]/g,'').trim()||'bordro')+'.xls'; el.click(); setTimeout(()=>URL.revokeObjectURL(el.href),2000);
+}
+function brAyXls(k){
+  const {L}=brAySatirlar(k); const F=brFiltre(L);
+  const cols=['Ad Soyad','Unvan','Departman','Gün','Ücret türü','Sözleşme ücreti','Ücret (brüt)','Ek ödeme (brüt)','Toplam brüt','SGK matrahı','SGK çalışan %14','İşsizlik çalışan %1','GV matrahı','Hesaplanan GV','AÜ GV istisnası','Ödenecek GV','Hesaplanan DV','AÜ DV istisnası','Ödenecek DV','Net ücret','Diğer kesintiler','Ödenecek net','SGK işveren %21,75','İşsizlik işveren %2','Teşvik','Teşvik indirimi','İşveren maliyeti','Not'];
+  const rows=F.map(({k:kk,a})=>{ const not=[a.maasYok?'Maaş bilgisi yok':'',a.stajyer?'Stajyer (vergi/SGK dışı)':'',a.notlar&&a.notlar.includes('onceBilinmiyor')?'Önceki maaş bilinmiyor':'',a.ucretsiz?'Ücretsiz izin '+a.ucretsiz+' gün':''].filter(Boolean).join(' · ');
+    if(a.maasYok) return [trTitle(kk.ad),kk.unvan,kk.departman,{v:a.gun},'','','','','','','','','','','','','','','','','','','','','','','',not];
+    return [trTitle(kk.ad),kk.unvan,kk.departman,{v:a.gun},a.tur==='brut'?'Brüt':'Net',a.sozlesme,a.ucretBrut,a.ekBrut,a.brut,a.sgkMatrah,a.sgkIsci,a.issizIsci,a.gvMatrah,a.gvHes,a.gvIst,a.gv,a.dvHes,a.dvIst,a.dv,a.net,a.kesToplam,a.odenecek,a.sgkIsv,a.issizIsv,a.stajyer?'—':a.tesvikKod,a.tesvik,a.maliyet,not]; });
+  brXls('Tahmini Bordro '+brAyAd(k),cols,rows,'Tahminidir: Kolay İK maaş bilgisi (net) ve 2026 yasal oranlarıyla hesaplandı; resmî bordro yerine geçmez.'+((ST.brQ||ST.brDep)?' Filtre: '+[ST.brDep,ST.brQ].filter(Boolean).join(' · '):''));
+}
+function brAyarAc(){
+  const p=brPuan();
+  genAc('Bordro hesap ayarları','<div class="f"><label>Varsayılan teşvik: 5510 s.K. m.81/ı prim indirimi</label><select id="brPuanSec">'
+    +[[0.02,'2 puan — imalat dışı sektörler (otomotiv satış ve servis)'],[0.05,'5 puan — imalat sektörü'],[0,'Uygulanmasın']].map(o=>'<option value="'+o[0]+'"'+(Math.abs(p-o[0])<1e-9?' selected':'')+'>'+o[1]+'</option>').join('')
+    +'</select></div><p class="mini" style="margin-top:12px;line-height:1.6">2026 yılından itibaren 5 puanlık indirim imalat dışındaki işverenler için 2 puan olarak uygulanır (SGK Genelgesi 2026/1). Bu ayar bordro ekranlarına ve bütçe senaryolarına birlikte uygulanır. Kişiye özel teşvik (6111, 4857) ay bordrosunda teşvik kodu düğmesinden atanır.</p>',
+    [['Vazgeç','g',closeModals],['Kaydet','',async()=>{ const v=+document.getElementById('brPuanSec').value; if(await brKaydet({ayar:Object.assign({},BR.ayar||{},{puan5510:v})})) closeModals(); }]]);
+}
+function brTesvikAc(tc){
+  const kk=brVeri().kisiler.find(x=>x.tc===tc); if(!kk) return;
+  const t=(BR.tesvik||{})[tc]||{};
+  genAc('Teşvik · '+trTitle(kk.ad),'<div class="f" style="margin-bottom:12px"><label>Teşvik kanunu</label><select id="brTesKod">'
+    +Object.entries(BM.TESVIK).map(([kd,o])=>'<option value="'+kd+'"'+((t.kod||'05510')===kd?' selected':'')+'>'+esc(kd==='yok'?o.ad:kd+' · '+o.ad)+'</option>').join('')+'</select></div>'
+    +'<div class="br-g2"><div class="f"><label>Başlangıç tarihi</label><input type="date" id="brTesBas" value="'+esc(t.bas||'')+'"></div><div class="f"><label>Bitiş tarihi</label><input type="date" id="brTesBit" value="'+esc(t.bit||'')+'"></div></div>'
+    +'<p class="mini" style="margin-top:12px;line-height:1.6">Varsayılan olarak herkese 5510 indirimi (ayarlardaki puan) uygulanır; seçilen teşvik yalnız başlangıç–bitiş arasındaki aylarda geçerlidir, sonra yeniden 5510 uygulanır. 6111: işveren SGK payının tamamı. 4857 (engelli): asgari ücret tabanı üzerinden işveren payı + 5510. Hak ediş koşulları denetlenmez; sonuç <b>tahminidir</b>.</p>',
+    [['Vazgeç','g',closeModals],['Kaydet','',async()=>{ const kod=document.getElementById('brTesKod').value, bas=document.getElementById('brTesBas').value, bit=document.getElementById('brTesBit').value;
+      if(bas&&bit&&bit<bas){ alert('Bitiş tarihi başlangıçtan önce olamaz.'); return; }
+      const yeni=Object.assign({},BR.tesvik||{}); if(kod==='05510'&&!bas&&!bit) delete yeni[tc]; else yeni[tc]={kod,bas,bit};
+      if(await brKaydet({tesvik:yeni})) closeModals(); }]]);
+}
+function bordroBagla(r){
+  const qa=s=>document.querySelectorAll(s);
+  qa('[data-br-ayar]').forEach(b=>b.onclick=brAyarAc);
+  qa('[data-br-yil]').forEach(b=>b.onclick=()=>{ ST.brYil=+b.getAttribute('data-br-yil'); render(); });
+  if(!/^\d{4}-\d{2}$/.test(r.arg||'')){ setTimeout(brGrafikCiz,30); return; }
+  const k=r.arg;
+  qa('[data-ktab]').forEach(b=>b.onclick=()=>{ ST.brTab=b.getAttribute('data-ktab'); render(); });
+  qa('[data-br-git]').forEach(b=>b.onclick=()=>go('bordro/'+b.getAttribute('data-br-git')));
+  qa('[data-br-xls]').forEach(b=>b.onclick=()=>brAyXls(k));
+  const ara=document.getElementById('brAra'); if(ara) ara.oninput=()=>{ ST.brQ=ara.value; brTabloYenile(k); };
+  const dep=document.getElementById('brDep'); if(dep) dep.onchange=()=>{ ST.brDep=dep.value; brTabloYenile(k); };
+  qa('[data-brgrup]').forEach(b=>b.onclick=()=>{ ST.brGrup=b.getAttribute('data-brgrup'); qa('[data-brgrup]').forEach(x=>x.classList.toggle('on',x===b)); brTabloYenile(k); });
+  brTabloBagla(k);
+}
+function brTabloYenile(k){ const el=document.getElementById('brTablo'); if(!el) return; el.innerHTML=brAyTablo(k); brTabloBagla(k); }
+function brTabloBagla(k){
+  document.querySelectorAll('#brTablo [data-brk]').forEach(tr=>tr.onclick=()=>brPusula(tr.getAttribute('data-brk'),k));
+  document.querySelectorAll('#brTablo [data-brtes]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); brTesvikAc(b.getAttribute('data-brtes')); });
+}
+
+/* --- Bütçe planlama --- */
+function brAdimMetin(a,V){
+  const ay=brAyAd(a.ay);
+  if(a.tip==='cikis'){ const L=a.kisiler||[]; const ad=L.slice(0,3).map(k=>{ const x=V.kisiler.find(y=>y.anahtar===k); return x?trTitle(x.ad):'(listede yok)'; }); return ay+' itibarıyla '+L.length+' kişi bordrodan çıkıyor'+(L.length?': '+ad.join(', ')+(L.length>3?' ve '+(L.length-3)+' kişi daha':''):''); }
+  if(a.tip==='alim') return ay+' · '+(+a.adet||0)+' kişi · '+(a.unvan||'unvan belirtilmedi')+(a.departman?' ('+a.departman+')':'')+' · kişi başı '+brTL(a.ucret)+' '+(a.ucretTur==='brut'?'brüt':'net');
+  if(a.tip==='zam'){ const kp=a.kapsam||{tur:'tumu'}; const d=kp.degerler||[]; const ks=kp.tur==='tumu'?'tüm çalışanlar':(kp.tur==='kisi'?d.length+' kişi':(kp.tur==='departman'?'departman: ':'unvan: ')+d.join(', ')); return ay+' · %'+(+a.oran||0).toLocaleString('tr-TR')+' zam · '+ks; }
+  if(a.tip==='asgari') return ay+' · yeni asgari ücret '+brTL(a.auBrut)+' brüt (net '+brTL(BM.asgariNet(BM.parametre(+String(a.ay).slice(0,4)),+a.auBrut))+'); altında kalanlar asgari ücrete çekilir';
+  if(a.tip==='tesvik') return ay+' · 5510 indirimi '+(+a.puan||0).toLocaleString('tr-TR')+' puan';
+  return ay;
+}
+function viewButce(a){
+  if(a) return viewButceSenaryo(a);
+  const head=pageHead({title:'Bütçe Planlama',sub:'Personel maliyeti senaryoları · 12 aylık projeksiyon · yalnız sizin hesabınıza görünür',actions:'<button class="btn sm" data-bt-yeni>+ Yeni senaryo</button>'});
+  if(!ready||!OZLUK_OK) return head+'<div class="pc">'+BR_YUKLENIYOR+'</div>';
+  const V=brVeri(); const bas=brSonrakiAy();
+  const M=brSenSonuc(V,{baslangic:bas,aySayisi:12,adimlar:[]}); const m=M.mevcut;
+  const varsayim=m.P.some(p=>p&&p.varsayim);
+  const ozet='<div class="kpis"><div class="kpi"><div class="n">'+brKisa(M.mevcutToplam)+' TL</div><div class="l">Mevcut gidişat · 12 ay işveren maliyeti</div><div class="s">'+esc(brAyAd(bas))+' – '+esc(brAyAd(BM.ayEkle(bas,11)))+'</div></div>'
+    +'<div class="kpi"><div class="n">'+brKisa(M.mevcutToplam/12)+' TL</div><div class="l">Aylık ortalama</div><div class="s">Bugünkü kadro ve ücretlerle</div></div>'
+    +'<div class="kpi"><div class="n">'+m.toplam[0].kisi+'</div><div class="l">Projeksiyondaki kişi</div><div class="s">'+m.toplam[0].maasYok+' kişinin maaş bilgisi yok</div></div></div>'
+    +(varsayim?'<div class="br-uyari">'+esc(String(m.P.find(p=>p.varsayim).yil))+' yasal oranları (asgari ücret, vergi dilimleri) henüz tanımlı değil; 2026 oranları varsayıldı. Yeni asgari ücreti senaryoya <b>Asgari ücret değişikliği</b> adımıyla ekleyebilirsiniz.</div>':'');
+  const S=(BR.senaryolar||[]).slice().sort((x,y)=>String(y.guncelleme||'').localeCompare(String(x.guncelleme||'')));
+  const liste=S.length?'<div class="tblw"><table class="tbl"><thead><tr><th>Senaryo</th><th>Dönem</th><th class="br-n">Adım</th><th class="br-n">Mevcut gidişat (12 ay)</th><th class="br-n">Senaryo (12 ay)</th><th class="br-n">Fark</th><th>Son güncelleme</th></tr></thead><tbody>'
+      +S.map(s=>{ const R=brSenSonuc(V,s); const f=R.senaryoToplam-R.mevcutToplam; return '<tr class="br-sat" data-sn="'+esc(s.id)+'"><td><b>'+esc(s.ad||'Senaryo')+'</b></td><td>'+esc(brAyKisa(s.baslangic))+' – '+esc(brAyKisa(BM.ayEkle(s.baslangic,11)))+'</td><td class="br-n">'+(s.adimlar||[]).length+'</td><td class="br-n">'+brPara(R.mevcutToplam)+'</td><td class="br-n">'+brPara(R.senaryoToplam)+'</td><td class="br-n"><b>'+esc(brIsaret(f))+'</b></td><td>'+esc(s.guncelleme?isoTarihSaat(s.guncelleme):'')+'</td></tr>'; }).join('')+'</tbody></table></div>'
+    :'<div class="card"><div class="empty">Henüz senaryo yok. <b>+ Yeni senaryo</b> ile başlayın: işe alım, işten çıkış, zam, asgari ücret ve teşvik adımlarını ekleyip sonucu mevcut gidişatla karşılaştırın.</div></div>';
+  return head+'<div class="pc">'+ozet+'<div class="sec-h"><h2>Senaryolar</h2><span class="mini">Satıra tıklayınca senaryo açılır</span></div>'+liste
+    +'<div class="mini" style="margin-top:14px;line-height:1.6">Projeksiyonda maaşlar Kolay İK’daki güncel net tutarlardır. Ek ödemeler (prim vb.), kıdem/ihbar tazminatı ve izin ücretleri yer almaz. Tüm tutarlar tahminidir.</div></div>';
+}
+function viewButceSenaryo(id){
+  const s=(BR.senaryolar||[]).find(x=>x.id===id);
+  if(!s) return pageHead({back:'butce',bc:'Bütçe Planlama',title:'Senaryo bulunamadı'})+'<div class="pc"><div class="card"><div class="empty">'+(BR_OK?'Bu senaryo silinmiş olabilir. <a href="#/butce">Senaryolara dön</a>':'Senaryolar yükleniyor…')+'</div></div></div>';
+  const bitis=BM.ayEkle(s.baslangic,11);
+  const head=pageHead({back:'butce',bc:'Bütçe Planlama',title:s.ad||'Senaryo',sub:brAyAd(s.baslangic)+' – '+brAyAd(bitis)+' · '+(s.adimlar||[]).length+' adım · tahmini',
+    actions:'<button class="btn g sm" data-bt-sn-duz>Düzenle</button><button class="btn g sm" data-bt-sn-sil>Sil</button><button class="btn g sm" data-bt-xls>Excel indir</button><button class="btn sm" data-bt-adim>+ Adım ekle</button>'});
+  if(!ready||!OZLUK_OK) return head+'<div class="pc">'+BR_YUKLENIYOR+'</div>';
+  const V=brVeri(); const R=brSenSonuc(V,s);
+  const f=R.senaryoToplam-R.mevcutToplam, fy=R.mevcutToplam?f/R.mevcutToplam*100:0;
+  const sonM=R.mevcut.toplam[11], sonS=R.senaryo.toplam[11];
+  const kpi='<div class="kpis"><div class="kpi"><div class="n">'+brKisa(R.mevcutToplam)+' TL</div><div class="l">Mevcut gidişat · 12 ay</div><div class="s">Bugünkü kadro ve ücretlerle</div></div>'
+    +'<div class="kpi"><div class="n">'+brKisa(R.senaryoToplam)+' TL</div><div class="l">Senaryo · 12 ay</div><div class="s">Tüm adımlar uygulandığında</div></div>'
+    +'<div class="kpi"><div class="n">'+esc((f>=0?'+':'−')+brKisa(Math.abs(f)))+' TL</div><div class="l">Fark</div><div class="s">'+(f>=0?'▲ %':'▼ %')+Math.abs(fy).toLocaleString('tr-TR',{maximumFractionDigits:1})+' mevcut gidişata göre</div></div>'
+    +'<div class="kpi"><div class="n">'+sonS.kisi+' kişi</div><div class="l">'+esc(brAyAd(bitis))+' kadrosu</div><div class="s">Mevcut gidişatta '+sonM.kisi+' kişi</div></div></div>';
+  const varsayim=R.mevcut.P.some(p=>p&&p.varsayim)&&!(s.adimlar||[]).some(x=>x.tip==='asgari');
+  const uyari=varsayim?'<div class="br-uyari">'+esc(String(R.mevcut.P.find(p=>p.varsayim).yil))+' yasal oranları henüz tanımlı değil; 2026 oranları varsayıldı. Yeni asgari ücret açıklanınca <b>Asgari ücret değişikliği</b> adımı ekleyin.</div>':'';
+  const grafik='<div class="card pad br-kart"><div class="br-bas"><div><h2>Aylık işveren maliyeti: mevcut gidişat ve senaryo</h2><p>Kesikli çizgi bugünkü kadro ve ücretlerle gidişatı, düz çizgi senaryodaki adımlar uygulandığında oluşan maliyeti gösterir. Noktanın üzerine gelince iki değer ve fark görünür.</p></div>'
+    +'<div class="br-top"><span>12 ay farkı</span><b>'+esc(brIsaret(f))+'</b></div></div>'
+    +'<div class="br-leg"><span><i class="cz"></i>Mevcut gidişat</span><span><i style="background:'+BR_RENK[0]+'"></i>Senaryo</span></div>'
+    +'<div class="br-cz" style="height:280px"><canvas id="brSenChart" role="img" aria-label="Mevcut gidişat ve senaryo aylık maliyet grafiği; aynı veriler aşağıdaki tabloda"></canvas></div></div>';
+  const adimlar=R.etkiler.length?R.etkiler.map(e=>'<div class="br-adim"><span class="t">'+esc(BR_ADIM[e.adim.tip]||e.adim.tip)+'</span><span class="m">'+esc(brAdimMetin(e.adim,V))+'</span><span class="e" title="Bu adımın 12 aylık maliyet etkisi">'+esc(brIsaret(e.fark))+'</span>'
+      +'<button class="btn g sm" data-bt-duz="'+e.index+'">Düzenle</button><button class="btn g sm" data-bt-sil="'+e.index+'">Sil</button></div>').join('')
+    :'<div class="empty">Henüz adım yok. <b>+ Adım ekle</b> ile işe alım, işten çıkış, zam, asgari ücret ya da teşvik değişikliği ekleyin.</div>';
+  const tablo='<div class="tblw"><table class="tbl"><thead><tr><th>Ay</th><th class="br-n">Mevcut · kişi</th><th class="br-n">Mevcut · maliyet</th><th class="br-n">Senaryo · kişi</th><th class="br-n">Senaryo · maliyet</th><th class="br-n">Fark</th></tr></thead><tbody>'
+    +R.mevcut.aylar.map((k,i)=>{ const x=R.mevcut.toplam[i], y=R.senaryo.toplam[i]; return '<tr><td>'+esc(brAyAd(k))+'</td><td class="br-n">'+x.kisi+'</td><td class="br-n">'+brPara(x.maliyet)+'</td><td class="br-n">'+y.kisi+'</td><td class="br-n">'+brPara(y.maliyet)+'</td><td class="br-n">'+esc(brIsaret(y.maliyet-x.maliyet))+'</td></tr>'; }).join('')
+    +'</tbody><tfoot><tr><td>Toplam</td><td class="br-n">—</td><td class="br-n">'+brPara(R.mevcutToplam)+'</td><td class="br-n">—</td><td class="br-n">'+brPara(R.senaryoToplam)+'</td><td class="br-n">'+esc(brIsaret(f))+'</td></tr></tfoot></table></div>';
+  return head+'<div class="pc">'+kpi+uyari+grafik
+    +'<div class="card pad br-kart"><div class="sec-h"><h2>Adımlar</h2><span class="mini">Tarih sırasıyla uygulanır · sağdaki tutar adımın 12 aylık etkisidir</span></div>'+adimlar
+    +((s.adimlar||[]).some(x=>x.tip==='asgari')?'<div class="mini" style="margin-top:10px;line-height:1.6">Not: Maaşlar net olduğu için asgari ücret artışı, herkesin asgari ücret vergi istisnasını büyütür ve asgari ücretin üstündekilerin brüt maliyetini bir miktar düşürür; asgari ücrete çekilenlerin artışı ise maliyeti yükseltir. Adımın etkisi bu ikisinin toplamıdır.</div>':'')+'</div>'
+    +'<div class="sec-h"><h2>Aylara göre karşılaştırma</h2></div>'+tablo
+    +'<div class="mini" style="margin-top:14px;line-height:1.6">Ek ödemeler (prim vb.), kıdem/ihbar tazminatı ve izin ücretleri projeksiyona dahil değildir. Tüm tutarlar tahminidir.</div></div>';
+}
+/* Çizgi sonlarına seri adı (renk değil metin rengiyle) */
+const brUcEtiket={id:'brUc',afterDatasetsDraw(ch){
+  const c=ch.ctx, Y=[]; ch.data.datasets.forEach((ds,i)=>{ const m=ch.getDatasetMeta(i); const el=m.data[m.data.length-1]; if(el) Y.push({ad:ds.label,x:el.x,y:el.y}); });
+  if(Y.length===2&&Math.abs(Y[0].y-Y[1].y)<14){ const u=Y[0].y<=Y[1].y?0:1; Y[u].y-=7; Y[1-u].y+=7; }
+  c.save(); c.font='600 10.5px Inter, system-ui, sans-serif'; c.fillStyle='#3b4656'; c.textBaseline='middle'; c.textAlign='left';
+  Y.forEach(p=>c.fillText(p.ad,p.x+8,p.y)); c.restore(); }};
+function brSenCiz(sid){
+  const cv=document.getElementById('brSenChart'); if(!cv||!window.Chart) return;
+  const s=(BR.senaryolar||[]).find(x=>x.id===sid); if(!s) return; const R=brSenSonuc(brVeri(),s);
+  if(brSenChart){ brSenChart.destroy(); brSenChart=null; }
+  brSenChart=new Chart(cv,{type:'line',data:{labels:R.mevcut.aylar.map(brAyKisa),datasets:[
+      {label:'Mevcut gidişat',data:R.mevcut.toplam.map(x=>x.maliyet),borderColor:'#8a94a3',backgroundColor:'#8a94a3',borderDash:[6,4],borderWidth:2,pointRadius:4,pointHoverRadius:6,pointBorderColor:'#fff',pointBorderWidth:2,tension:0},
+      {label:'Senaryo',data:R.senaryo.toplam.map(x=>x.maliyet),borderColor:BR_RENK[0],backgroundColor:BR_RENK[0],borderWidth:2,pointRadius:4,pointHoverRadius:6,pointBorderColor:'#fff',pointBorderWidth:2,tension:0}]},
+    options:{maintainAspectRatio:false,animation:false,layout:{padding:{right:96,top:12}},interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},tooltip:{callbacks:{title:it=>brAyAd(R.mevcut.aylar[it[0].dataIndex]),label:c=>' '+c.dataset.label+': '+brTL(c.parsed.y),
+        footer:it=>{ if(it.length<2) return ''; const d=it.find(x=>x.datasetIndex===1).parsed.y-it.find(x=>x.datasetIndex===0).parsed.y; return 'Fark: '+brIsaret(d); }}}},
+      scales:{x:{grid:{display:false},border:{display:false},ticks:{color:'#5d6878',font:{size:11}}},y:{grid:{display:false},border:{display:false},ticks:{color:'#5d6878',font:{size:10.5},maxTicksLimit:6,callback:v=>brKisa(v)}}}},
+    plugins:[brUcEtiket]});
+}
+function brKisiListesi(secili,id){
+  const L=AKTIF.map(p=>({a:String(p.tc||p.id||''),ad:p.ad||'',u:p.unvan||'',d:p.departman||''})).sort((x,y)=>x.ad.localeCompare(y.ad,'tr'));
+  return '<div class="f"><label>Çalışanlar <span class="ops" id="'+id+'Say">'+(secili||[]).length+' seçili</span></label><input id="'+id+'Ara" placeholder="Ad, unvan ya da departman ara" autocomplete="off"></div>'
+    +'<div class="br-kl" id="'+id+'">'+L.map(x=>'<label class="br-kr" data-ara="'+esc(trLower(x.ad+' '+x.u+' '+x.d))+'"><input type="checkbox" value="'+esc(x.a)+'"'+((secili||[]).includes(x.a)?' checked':'')+'><b>'+esc(trTitle(x.ad))+'</b><span>'+esc(x.u)+(x.d?' · '+esc(x.d):'')+'</span></label>').join('')+'</div>';
+}
+function brKisiListesiBagla(id,cb){
+  const ara=document.getElementById(id+'Ara'), kutu=document.getElementById(id), say=document.getElementById(id+'Say'); if(!kutu) return;
+  if(ara) ara.oninput=()=>{ const q=trLower(ara.value).trim(); kutu.querySelectorAll('.br-kr').forEach(l=>{ l.style.display=(!q||l.getAttribute('data-ara').indexOf(q)>=0)?'':'none'; }); };
+  kutu.onchange=()=>{ const v=[...kutu.querySelectorAll('input:checked')].map(i=>i.value); if(say) say.textContent=v.length+' seçili'; cb(v); };
+}
+function brAdimForm(a,s){
+  const ayAlan='<div class="f" style="margin-bottom:12px"><label>Hangi aydan itibaren</label><input type="month" id="brAdAy" min="'+esc(s.baslangic)+'" max="'+esc(BM.ayEkle(s.baslangic,11))+'" value="'+esc(a.ay&&a.ay>=s.baslangic?a.ay:s.baslangic)+'"></div>';
+  const P=BM.parametre(+s.baslangic.slice(0,4));
+  if(a.tip==='cikis') return ayAlan+brKisiListesi(a.kisiler||[],'brCk')+'<p class="mini" style="margin-top:8px">Seçilen ay ve sonrasında bu kişiler bordroda yer almaz (kıdem/ihbar tazminatı hesaba katılmaz).</p>';
+  if(a.tip==='alim'){
+    const unv=[...new Set(AKTIF.map(p=>p.unvan).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'tr')), dps=[...new Set(AKTIF.map(p=>p.departman).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'tr'));
+    return ayAlan+'<div class="br-g2" style="margin-bottom:12px"><div class="f"><label>Kişi sayısı</label><input type="number" id="brAdAdet" min="1" max="500" step="1" value="'+esc(a.adet||1)+'"></div>'
+      +'<div class="f"><label>Aylık ücret (kişi başı)</label><div class="gce-tutar"><input type="number" id="brAdUcret" min="0" step="100" value="'+esc(a.ucret||'')+'" placeholder="'+esc(String(BM.asgariNet(P)))+'"><select id="brAdUTur"><option value="net"'+(a.ucretTur!=='brut'?' selected':'')+'>Net</option><option value="brut"'+(a.ucretTur==='brut'?' selected':'')+'>Brüt</option></select></div></div></div>'
+      +'<div class="br-g2"><div class="f"><label>Unvan</label><input id="brAdUnvan" list="brUnvanL" maxlength="80" value="'+esc(a.unvan||'')+'"><datalist id="brUnvanL">'+unv.map(u=>'<option value="'+esc(u)+'">').join('')+'</datalist></div>'
+      +'<div class="f"><label>Departman</label><select id="brAdDep"><option value="">—</option>'+dps.map(d=>'<option'+(a.departman===d?' selected':'')+'>'+esc(d)+'</option>').join('')+'</select></div></div>'
+      +'<p class="mini" style="margin-top:10px">Asgari ücret: '+brTL(BM.asgariNet(P))+' net / '+brTL(P.auBrut)+' brüt.</p>';
+  }
+  if(a.tip==='zam'){
+    const kp=a.kapsam||{tur:'tumu',degerler:[]};
+    let sec='';
+    if(kp.tur==='departman'||kp.tur==='unvan'){ const L=[...new Set(AKTIF.map(p=>kp.tur==='departman'?p.departman:p.unvan).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'tr'));
+      sec='<div class="br-kl" id="brZmL">'+L.map(v=>'<label class="br-kr"><input type="checkbox" value="'+esc(v)+'"'+((kp.degerler||[]).includes(v)?' checked':'')+'><b>'+esc(v)+'</b></label>').join('')+'</div>'; }
+    else if(kp.tur==='kisi') sec=brKisiListesi(kp.degerler||[],'brZmK');
+    return ayAlan+'<div class="br-g2" style="margin-bottom:12px"><div class="f"><label>Zam oranı (%)</label><input type="number" id="brAdOran" step="0.1" min="-50" max="200" value="'+esc(a.oran!=null?a.oran:'')+'" placeholder="ör. 15"></div>'
+      +'<div class="f"><label>Kimlere</label><select id="brAdKapsam">'+[['tumu','Tüm çalışanlar'],['departman','Seçilen departmanlar'],['unvan','Seçilen unvanlar'],['kisi','Seçilen kişiler']].map(o=>'<option value="'+o[0]+'"'+(kp.tur===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div></div>'
+      +sec+'<p class="mini" style="margin-top:8px">Zam, o ayki net ücrete uygulanır (brüt sözleşmelide brüte). Stajyerlere uygulanmaz.</p>';
+  }
+  if(a.tip==='asgari') return ayAlan+'<div class="f"><label>Yeni asgari ücret (brüt, aylık)</label><input type="number" id="brAdAu" min="10000" step="10" value="'+esc(a.auBrut||'')+'" placeholder="'+esc(String(P.auBrut))+'"></div><p class="mini" id="brAdAuNet" style="margin-top:8px"></p>'
+    +'<p class="mini" style="margin-top:4px;line-height:1.6">Bu aydan itibaren SGK tabanı/tavanı ve asgari ücret istisnaları yeni tutara göre hesaplanır; net ücreti yeni asgari ücretin altında kalanlar asgari ücrete çekilir. Asgari ücretin üstündekilere ayrıca zam vermek için <b>Hedefli zam</b> adımı ekleyin.</p>';
+  if(a.tip==='tesvik') return ayAlan+'<div class="f"><label>5510 indirimi</label><select id="brAdPuan">'+[[2,'2 puan (imalat dışı)'],[5,'5 puan (imalat)'],[0,'Uygulanmasın']].map(o=>'<option value="'+o[0]+'"'+(+a.puan===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>';
+  return ayAlan;
+}
+function brAdimFormBagla(a,s){
+  if(a.tip==='cikis') brKisiListesiBagla('brCk',v=>{ a.kisiler=v; });
+  if(a.tip==='zam'){
+    const ks=document.getElementById('brAdKapsam');
+    if(ks) ks.onchange=()=>{ const o=document.getElementById('brAdOran'); if(o) a.oran=o.value; const ay=document.getElementById('brAdAy'); if(ay) a.ay=ay.value; a.kapsam={tur:ks.value,degerler:[]}; document.getElementById('brAdAlan').innerHTML=brAdimForm(a,s); brAdimFormBagla(a,s); };
+    const zl=document.getElementById('brZmL'); if(zl) zl.onchange=()=>{ a.kapsam={tur:(a.kapsam||{}).tur,degerler:[...zl.querySelectorAll('input:checked')].map(i=>i.value)}; };
+    brKisiListesiBagla('brZmK',v=>{ a.kapsam={tur:'kisi',degerler:v}; });
+  }
+  if(a.tip==='asgari'){ const i=document.getElementById('brAdAu'), o=document.getElementById('brAdAuNet'); const g=()=>{ const v=+i.value; o.textContent=v>0?'Net karşılığı: '+brTL(BM.asgariNet(BM.parametre(+s.baslangic.slice(0,4)),v)):''; }; if(i){ i.oninput=g; g(); } }
+}
+function brAdimOku(a,s){
+  const v=id=>{ const el=document.getElementById(id); return el?el.value:''; };
+  const ay=v('brAdAy'); if(!/^\d{4}-\d{2}$/.test(ay)){ alert('Ayı seçin.'); return null; }
+  if(ay<s.baslangic||ay>BM.ayEkle(s.baslangic,11)){ alert('Ay, senaryo dönemi içinde olmalı ('+brAyAd(s.baslangic)+' – '+brAyAd(BM.ayEkle(s.baslangic,11))+').'); return null; }
+  if(a.tip==='cikis'){ const L=a.kisiler||[]; if(!L.length){ alert('En az bir çalışan seçin.'); return null; } return {tip:'cikis',ay,kisiler:L.slice(0,500)}; }
+  if(a.tip==='alim'){ const adet=Math.round(+v('brAdAdet')), ucret=+v('brAdUcret'); if(!(adet>=1&&adet<=500)){ alert('Kişi sayısı 1 ile 500 arasında olmalı.'); return null; } if(!(ucret>0)){ alert('Aylık ücreti girin.'); return null; }
+    return {tip:'alim',ay,adet,ucret,ucretTur:v('brAdUTur')==='brut'?'brut':'net',unvan:v('brAdUnvan').trim().slice(0,80),departman:v('brAdDep')}; }
+  if(a.tip==='zam'){ const oran=+v('brAdOran'); if(!oran||oran<-50||oran>200){ alert('Zam oranını girin (−50 ile 200 arası).'); return null; } const tur=v('brAdKapsam')||'tumu'; const d=(a.kapsam&&a.kapsam.tur===tur)?(a.kapsam.degerler||[]):[];
+    if(tur!=='tumu'&&!d.length){ alert('Zam yapılacak '+(tur==='kisi'?'kişileri':tur==='departman'?'departmanları':'unvanları')+' seçin.'); return null; } return {tip:'zam',ay,oran,kapsam:{tur,degerler:d}}; }
+  if(a.tip==='asgari'){ const au=+v('brAdAu'); if(!(au>=10000)){ alert('Yeni asgari ücreti (brüt) girin.'); return null; } return {tip:'asgari',ay,auBrut:au}; }
+  if(a.tip==='tesvik'){ return {tip:'tesvik',ay,puan:+v('brAdPuan')}; }
+  return null;
+}
+function brAdimAc(sid,idx){
+  const s=(BR.senaryolar||[]).find(x=>x.id===sid); if(!s) return;
+  const a=(idx!=null&&s.adimlar&&s.adimlar[idx])?JSON.parse(JSON.stringify(s.adimlar[idx])):{tip:'alim',ay:s.baslangic};
+  genAc(idx!=null?'Adımı düzenle':'Adım ekle','<div class="f" style="margin-bottom:12px"><label>Adım türü</label><select id="brAdTip">'+Object.entries(BR_ADIM).map(([k,v])=>'<option value="'+k+'"'+(a.tip===k?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select></div><div id="brAdAlan"></div>',
+    [['Vazgeç','g',closeModals],['Kaydet','',async()=>{ const y=brAdimOku(a,s); if(!y) return; const ad=(s.adimlar||[]).slice(); if(idx!=null) ad[idx]=y; else ad.push(y);
+      const sen=(BR.senaryolar||[]).map(x=>x.id===sid?Object.assign({},x,{adimlar:ad,guncelleme:new Date().toISOString()}):x); if(await brKaydet({senaryolar:sen})) closeModals(); }]],true);
+  const ciz=()=>{ const t=document.getElementById('brAdTip').value; if(t!==a.tip){ const ay=document.getElementById('brAdAy'); if(ay) a.ay=ay.value; a.tip=t; } document.getElementById('brAdAlan').innerHTML=brAdimForm(a,s); brAdimFormBagla(a,s); };
+  document.getElementById('brAdTip').onchange=ciz; ciz();
+}
+async function brAdimSil(sid,idx){
+  const s=(BR.senaryolar||[]).find(x=>x.id===sid); if(!s||!s.adimlar||!s.adimlar[idx]) return;
+  if(!confirm('Bu adım silinsin mi?\n\n'+brAdimMetin(s.adimlar[idx],brVeri()))) return;
+  const ad=s.adimlar.filter((x,i)=>i!==idx);
+  await brKaydet({senaryolar:(BR.senaryolar||[]).map(x=>x.id===sid?Object.assign({},x,{adimlar:ad,guncelleme:new Date().toISOString()}):x)});
+}
+function brSenaryoAc(sid){
+  const s=sid?(BR.senaryolar||[]).find(x=>x.id===sid):null; const vAd='Senaryo '+((BR.senaryolar||[]).length+1);
+  genAc(s?'Senaryoyu düzenle':'Yeni senaryo','<div class="f" style="margin-bottom:12px"><label>Senaryo adı</label><input id="brSnAd" maxlength="80" value="'+esc(s?s.ad:vAd)+'"></div><div class="f"><label>Başlangıç ayı (12 ay hesaplanır)</label><input type="month" id="brSnBas" value="'+esc(s?s.baslangic:brSonrakiAy())+'"></div>'
+    +(s&&(s.adimlar||[]).length?'<p class="mini" style="margin-top:10px">Başlangıç ayı değişirse dönem dışında kalan adımlar hesaba katılmaz; gerekirse adımların ayını düzenleyin.</p>':''),
+    [['Vazgeç','g',closeModals],['Kaydet','',async()=>{ const ad=document.getElementById('brSnAd').value.trim().slice(0,80)||vAd, bas=document.getElementById('brSnBas').value;
+      if(!/^\d{4}-\d{2}$/.test(bas)){ alert('Başlangıç ayını seçin.'); return; }
+      const simdi=new Date().toISOString(); let sen=(BR.senaryolar||[]).slice(), id=sid;
+      if(s) sen=sen.map(x=>x.id===sid?Object.assign({},x,{ad,baslangic:bas,guncelleme:simdi}):x);
+      else { id=uid('sn'); sen.push({id,ad,baslangic:bas,aySayisi:12,adimlar:[],olusturma:simdi,guncelleme:simdi}); }
+      if(await brKaydet({senaryolar:sen})){ closeModals(); if(!s) go('butce/'+id); } }]]);
+}
+async function brSenaryoSil(sid){
+  const s=(BR.senaryolar||[]).find(x=>x.id===sid); if(!s) return;
+  if(!confirm('“'+(s.ad||'Senaryo')+'” senaryosu silinsin mi? Bu işlem geri alınamaz.')) return;
+  if(await brKaydet({senaryolar:(BR.senaryolar||[]).filter(x=>x.id!==sid)})) go('butce');
+}
+function brSenXls(sid){
+  const s=(BR.senaryolar||[]).find(x=>x.id===sid); if(!s) return; const V=brVeri(); const R=brSenSonuc(V,s);
+  const rows=R.mevcut.aylar.map((k,i)=>{ const x=R.mevcut.toplam[i], y=R.senaryo.toplam[i]; return [brAyAd(k),{v:x.kisi},x.maliyet,{v:y.kisi},y.maliyet,BM.r2(y.maliyet-x.maliyet)]; });
+  rows.push(['Toplam','',R.mevcutToplam,'',R.senaryoToplam,BM.r2(R.senaryoToplam-R.mevcutToplam)]);
+  rows.push(['','','','','','']); rows.push(['Adımlar (tarih sırasıyla)','','','','','12 ay etkisi']);
+  R.etkiler.forEach(e=>rows.push([BR_ADIM[e.adim.tip]||e.adim.tip,brAdimMetin(e.adim,V),'','','',e.fark]));
+  brXls('Bütçe Senaryosu '+(s.ad||''),['Ay','Mevcut gidişat kişi','Mevcut gidişat maliyet','Senaryo kişi','Senaryo maliyet','Fark'],rows,'Tahminidir: Kolay İK güncel net maaşları ve yasal oranlarla hesaplandı. Ek ödemeler, kıdem/ihbar tazminatı ve izin ücretleri dahil değildir.');
+}
+function butceBagla(r){
+  const qa=s=>document.querySelectorAll(s);
+  qa('[data-bt-yeni]').forEach(b=>b.onclick=()=>brSenaryoAc(null));
+  qa('[data-sn]').forEach(tr=>tr.onclick=()=>go('butce/'+tr.getAttribute('data-sn')));
+  if(!r.arg) return; const sid=r.arg;
+  qa('[data-bt-adim]').forEach(b=>b.onclick=()=>brAdimAc(sid,null));
+  qa('[data-bt-duz]').forEach(b=>b.onclick=()=>brAdimAc(sid,+b.getAttribute('data-bt-duz')));
+  qa('[data-bt-sil]').forEach(b=>b.onclick=()=>brAdimSil(sid,+b.getAttribute('data-bt-sil')));
+  qa('[data-bt-sn-duz]').forEach(b=>b.onclick=()=>brSenaryoAc(sid));
+  qa('[data-bt-sn-sil]').forEach(b=>b.onclick=()=>brSenaryoSil(sid));
+  qa('[data-bt-xls]').forEach(b=>b.onclick=()=>brSenXls(sid));
+  setTimeout(()=>brSenCiz(sid),30);
+}
 
 /* ===== ÇALIŞAN FORM ===== */
 let editId=null; let pozEmpId=null;
