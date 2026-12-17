@@ -329,7 +329,7 @@ import { akisKur } from './ortak/ajan-ofisi/akis.js';
 import { md, esc, guvenliUrl } from './ortak/ajan-ofisi/md.js';
 import { videoUret, planSuresi, desteklenenBicim, seslendir } from './ortak/ajan-ofisi/video.js';
 import { kopruKur } from './ortak/ajan-ofisi/kopru.js';
-import * as SV from './ortak/savunma.js?v=20261216c';
+import * as SV from './ortak/savunma.js?v=20261217a';
 
 const $ = (id) => document.getElementById(id);
 const para = (n) => '$' + (Number(n) || 0).toFixed((Number(n) || 0) < 1 ? 3 : 2);
@@ -457,8 +457,11 @@ const veri = {
       const ek = await svUyariEk(sv.id);
       const beyan = String(u.beyan || ek.sonucBeyan || '').replace(/[<>]/g, '').slice(0, SV.SINIR.beyan);
       const yedekU = SV.uyariSablonu(t, { tur, beyan, tutum: ek.tutum, karar: ek.karar, secenek: ek.secenek, belgeSundu: ek.belgeSundu, istem: ek.istem, alinti: ek.sonucBeyan || beyan, savunmaMetni: ek.savunmaMetni });
+      const bU = belge(sv.uyari, SV.belgeTemizle(yedekU));
+      /* 17.12.2026 ihtarname: hitapta soyadı büyük harf (“Sayın Ad SOYAD”); yer tutucu adGoster biçimiyle dolduğu için düzeltilir */
+      if (bU.bicim === 'ihtar' && Array.isArray(bU.muhatap) && bU.muhatap[0] === 'Sayın ' + ad['{calisan}']) bU.muhatap[0] = 'Sayın ' + SV.adResmi((t.calisan || {}).ad);
       await setDoc(doc(db, 'savunmalar', sv.id, 'ik', 'uyari'), {
-        belge: belge(sv.uyari, SV.belgeTemizle(yedekU)), tur, beyan, kaynak: 'hukukcu', hukukcu, istek: false,
+        belge: bU, tur, beyan, kaynak: 'hukukcu', hukukcu, istek: false,
         guncelleme: serverTimestamp(), guncelleyen: kim
       });
       return { ok: true, no: t.no, alt: 'uyari' };
@@ -602,8 +605,9 @@ function svAdGizle(v, t) {
   const tan = ((t.olay || {}).taniklar || []);
   const adlar = [[(t.calisan || {}).ad, '{calisan}'], [(t.mudur || {}).ad, '{mudur}'], [tan[0], '{tanik1}'], [tan[1], '{tanik2}'], [tan[2], '{tanik3}'], [String((t.olay || {}).karsiTaraf || '').replace(/\s*\(.*\)\s*$/, ''), '{karsitaraf}'], [(t.olay || {}).karsiTaraf, '{karsitaraf}']].filter((x) => x[0] && String(x[0]).trim().length > 1);
   const kacis = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  /* yalnız tam sözcük olarak (harf/rakam sınırıyla): kısa bir ad başka sözcüğün içinde yer tutucuya dönmesin */
-  const gizle = (s) => adlar.reduce((m, [a, y]) => [String(a), SV.adGoster(a), String(a).toLocaleUpperCase('tr'), String(a).toLocaleLowerCase('tr')].reduce((mm, v2) => (v2 && v2.trim().length > 1 ? mm.replace(new RegExp('(?<![\\p{L}\\p{N}])' + kacis(v2.trim()) + '(?![\\p{L}\\p{N}])', 'gu'), y) : mm), m), s);
+  /* yalnız tam sözcük olarak (harf/rakam sınırıyla): kısa bir ad başka sözcüğün içinde yer tutucuya dönmesin.
+     17.12.2026: ihtarname hitabı “Sayın Ad SOYAD” (SV.adResmi) biçimi de gizlenir */
+  const gizle = (s) => adlar.reduce((m, [a, y]) => [String(a), SV.adGoster(a), SV.adResmi(a), String(a).toLocaleUpperCase('tr'), String(a).toLocaleLowerCase('tr')].reduce((mm, v2) => (v2 && v2.trim().length > 1 ? mm.replace(new RegExp('(?<![\\p{L}\\p{N}])' + kacis(v2.trim()) + '(?![\\p{L}\\p{N}])', 'gu'), y) : mm), m), s);
   if (typeof v === 'string') return gizle(v);
   if (Array.isArray(v)) return v.map((x) => svAdGizle(x, t));
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, svAdGizle(x, t)]));

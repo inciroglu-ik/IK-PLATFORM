@@ -290,6 +290,97 @@ body.savunma #kaputYuva:empty { display: none; }
 .sv-sn-belge .sv-paragraf:hover { border-color: var(--cizgi-3); }
 .sv-sn-belge .sv-paragraf:focus { outline: none; border-color: var(--pir-500); box-shadow: var(--odak-halkasi); }
 .sv-sn-belge-dip { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--cizgi-2); font-size: 12px; line-height: 1.5; color: var(--metin-3); }
+.sv-sn-belge-dip b { font-weight: 600; color: var(--metin-2); }
+/* ---- 17.12.2026 İHTARNAME kâğıdı (kullanıcının Word örneğinin düzeni: antet → Sayı/Tarih/Konu → Sayın … → 3 bölüm → İŞVEREN | TEBLİĞ ALAN → not)
+   ve Word'den metin yükleme alanı. Açık zeminde yazı koyu (lacivert yalnız başlık / çizgi); pastel mavi yok, nötr gri. */
+.sv-ih-arac { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+.sv-ih-tur { font-size: 10.5px; font-weight: 700; letter-spacing: .09em; padding: 3px 9px; border-radius: 999px; background: var(--n-100); color: var(--metin-1); box-shadow: inset 0 0 0 1px var(--cizgi-2); }
+.sv-kaynak.word { background: var(--n-100); color: var(--metin-1); box-shadow: inset 0 0 0 1px var(--cizgi-2); }
+.sv-ih-kalin b { font: 800 13px/1 var(--font-serif); margin-right: 1px; }
+.sv-sn-belge.ihtar { padding: 34px 44px 24px; }
+.sv-ih-alan { display: block; width: 100%; min-width: 0; padding: 3px 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; font: inherit; color: var(--metin-1); transition: border-color var(--sure-kisa), background var(--sure-kisa), box-shadow var(--sure-kisa); }
+.sv-ih-alan:hover { border-color: var(--cizgi-2); background: var(--n-25); }
+.sv-ih-alan:focus { outline: none; border-color: var(--pir-500); background: #fff; box-shadow: var(--odak-halkasi); }
+.sv-ih-bas { display: grid; gap: 0; }
+.sv-ih-bas .sv-ih-alan { text-align: center; font: 700 17px/1.35 var(--font-sans); color: #1E3A5F; letter-spacing: .01em; }
+.sv-ih-bas .sv-ih-alan.alt { font: 500 13.5px/1.4 var(--font-sans); color: #374151; }
+.sv-ih-cizgi { height: 3px; margin: 7px 0 16px; border-radius: 2px; background: #1E3A5F; }
+.sv-ih-kafa { margin-left: 30px; }
+.sv-ih-ust { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 0 4px; margin-bottom: 12px; font-size: 13px; }
+.sv-ih-ust-e { font-weight: 700; color: #1E3A5F; }
+.sv-ih-ust .sv-ih-alan { padding: 2px 8px; margin-left: -8px; width: calc(100% + 8px); }
+.sv-ih-ust .sv-ih-alan.konu { font-weight: 700; }
+.sv-ih-muhatap { display: grid; margin: 0 0 14px -8px; }
+.sv-ih-muhatap .sv-ih-alan { font-size: 14px; font-weight: 700; }
+.sv-ih-muhatap .sv-ih-alan.alt { font-size: 13px; font-weight: 400; font-style: italic; color: #374151; }
+.sv-ih-par.baslik { margin: 10px 0 4px; }
+.sv-ih-par.baslik .sv-sn-par-no { padding-top: 6px; }
+.sv-ih-par .sv-ih-bolum { font: 700 14px/1.45 var(--font-sans); color: #1E3A5F; padding: 4px 11px; }
+.sv-sn-belge .sv-paragraf.sv-ih-madde { margin-left: 14px; width: calc(100% - 14px); border-left: 3px solid var(--cizgi-3); font-size: 13px; }
+.sv-ih-imza { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 18px 0 0 30px; border-top: 1px solid #CBD5E1; }
+.sv-ih-imza-k { display: grid; align-content: start; gap: 1px; min-width: 0; padding: 10px 12px 4px 0; font-size: 13px; line-height: 1.5; color: var(--metin-1); }
+.sv-ih-imza-k + .sv-ih-imza-k { padding-left: 14px; border-left: 1px solid #CBD5E1; }
+.sv-ih-imza-k > b { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; color: #1E3A5F; }
+.sv-ih-imza-k .sv-ih-alan { padding: 1px 6px; margin-left: -7px; width: calc(100% + 7px); }
+.sv-ih-imza-k .sv-ih-alan.alt { color: #374151; }
+.sv-ih-imza-yer { margin-top: 16px; color: var(--metin-3); }
+.sv-ih-not { display: block; width: calc(100% - 30px); min-height: 40px; margin: 14px 0 0 30px; padding: 6px 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; resize: vertical; field-sizing: content;
+  font: italic 400 12px/1.5 var(--font-sans); color: #4B5563; transition: border-color var(--sure-kisa), background var(--sure-kisa); }
+.sv-ih-not:hover { border-color: var(--cizgi-2); background: var(--n-25); }
+.sv-ih-not:focus { outline: none; border-color: var(--pir-500); background: #fff; box-shadow: var(--odak-halkasi); }
+/* Word'den metin yükleme alanı (kâğıdın üstünde; tıklayınca dosya seçilir, dosya üstüne bırakılabilir) */
+.sv-ih-word { position: relative; max-width: 780px; margin: 0 auto 12px; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 14px;
+  border: 1.5px dashed var(--cizgi-3); border-radius: 12px; background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); cursor: pointer;
+  transition: border-color var(--sure-kisa), background var(--sure-kisa), box-shadow var(--sure-kisa); }
+.sv-ih-word input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.sv-ih-word:hover, .sv-ih-word.surukle { border-color: #1E3A5F; background: #fff; }
+.sv-ih-word.surukle { box-shadow: 0 0 0 4px rgba(30, 58, 95, .12); }
+.sv-ih-word:has(input:focus-visible) { border-color: #1E3A5F; box-shadow: var(--odak-halkasi); }
+.sv-ih-word.aktif { border-style: solid; border-color: var(--cizgi-2); }
+.sv-ih-word.okunuyor { cursor: progress; opacity: .8; }
+.sv-ih-word.okunuyor input { cursor: progress; }
+.sv-ih-docx { width: 30px; height: 36px; font-size: 7px; background: #fff; color: var(--metin-1); box-shadow: inset 0 0 0 1px var(--cizgi-3), 0 3px 8px -5px rgba(10, 24, 44, .4); }
+.sv-ih-word.aktif .sv-ih-docx { box-shadow: inset 0 0 0 1px var(--ok-500), 0 3px 8px -5px rgba(10, 24, 44, .4); }
+.sv-ih-word.okunuyor .sv-ih-docx { animation: svNabizW 1.1s ease-in-out infinite; }
+@keyframes svNabizW { 50% { opacity: .45; } }
+.sv-ih-word-metin { display: grid; gap: 1px; min-width: 0; }
+.sv-ih-word-metin b { font-size: 13px; font-weight: 600; color: var(--metin-1); }
+.sv-ih-word-metin b u { text-decoration-color: var(--pir-400); text-underline-offset: 3px; }
+.sv-ih-word-metin b i { font-style: normal; color: var(--ok-700); }
+.sv-ih-word-metin small { font-size: 11.5px; line-height: 1.45; color: var(--metin-3); }
+.sv-ih-word > .btn { pointer-events: none; }
+/* Word önizleme penceresi */
+.sv-ih-onizle-kap { display: grid; gap: 12px; }
+.sv-ih-dosya { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border: 1px solid var(--cizgi-2); border-radius: 10px; background: var(--n-25); }
+.sv-ih-ciplar { display: flex; flex-wrap: wrap; gap: 6px; }
+.sv-ih-cip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--n-50); color: var(--metin-1); box-shadow: inset 0 0 0 1px var(--cizgi-2); }
+.sv-ih-cip svg { width: 13px; height: 13px; flex: none; color: var(--ok-600); }
+.sv-ih-cip.yok { color: var(--metin-2); font-weight: 500; }
+.sv-ih-cip.yok svg { color: var(--metin-3); }
+.sv-ih-dikkat { display: grid; gap: 3px; padding: 10px 12px; border-radius: 10px; background: var(--ht-50); box-shadow: inset 0 0 0 1px var(--ht-200); color: var(--ht-700); font-size: 13px; line-height: 1.5; }
+.sv-ih-uyarilar { margin: 0; padding: 0 0 0 18px; font-size: 12.5px; line-height: 1.55; color: var(--metin-2); }
+.sv-ih-onizle-masa { padding: 14px; border-radius: 12px; background: var(--n-50); box-shadow: inset 0 0 0 1px var(--cizgi-1); }
+.sv-ih-onizle { max-height: min(50vh, 540px); overflow: auto; padding: 24px 28px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px rgba(10, 24, 44, .08), 0 10px 26px -14px rgba(10, 24, 44, .25);
+  font-size: 12.5px; line-height: 1.55; color: #151a23; }
+.sv-ih-o-antet { text-align: center; font-weight: 700; font-size: 14.5px; color: #1E3A5F; }
+.sv-ih-o-antet.alt { font-weight: 500; font-size: 12px; color: #374151; }
+.sv-ih-o-cizgi { height: 2px; margin: 6px 0 12px; background: #1E3A5F; }
+.sv-ih-onizle table { border-collapse: collapse; margin-bottom: 10px; }
+.sv-ih-onizle th { padding: 1px 12px 1px 0; text-align: left; vertical-align: top; white-space: nowrap; font-weight: 700; color: #1E3A5F; }
+.sv-ih-onizle td { padding: 1px 0; }
+.sv-ih-onizle td.konu { font-weight: 700; }
+.sv-ih-o-muhatap { margin: 4px 0 10px; }
+.sv-ih-o-muhatap div:first-child { font-weight: 700; }
+.sv-ih-o-muhatap div + div { font-style: italic; color: #374151; }
+.sv-ih-onizle p { margin: 0 0 7px; text-align: justify; }
+.sv-ih-o-bolum { margin: 12px 0 5px; font-weight: 700; color: #1E3A5F; }
+.sv-ih-o-madde { display: grid; grid-template-columns: 13px minmax(0, 1fr); margin: 0 0 6px 6px; text-align: justify; }
+.sv-ih-o-imza { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; border-top: 1px solid #CBD5E1; }
+.sv-ih-o-imza > div { display: grid; align-content: start; gap: 1px; padding: 8px 10px 0 0; }
+.sv-ih-o-imza > div + div { padding-left: 12px; border-left: 1px solid #CBD5E1; }
+.sv-ih-o-imza b { color: #1E3A5F; }
+.sv-ih-o-imza small { margin-top: 12px; font-size: inherit; color: var(--metin-3); }
+.sv-ih-o-not { margin-top: 12px; font-style: italic; font-size: 11px; color: #4B5563; white-space: pre-line; }
 
 /* ---- 10. Adım 3b: fesih süreci */
 .sv-sn-sure { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 14px 16px; border-radius: 12px; background: var(--uy-50); box-shadow: inset 0 0 0 1px var(--uy-200); color: var(--uy-700); }
@@ -450,6 +541,17 @@ body.savunma #kaputYuva:empty { display: none; }
   .sv-sn-belge .sv-ust-tablo td:first-child { width: 92px; }
   .sv-sn-par { grid-template-columns: minmax(0, 1fr); }
   .sv-sn-par-no { display: none; }
+  .sv-sn-belge.ihtar { padding: 20px 12px 16px; }
+  .sv-ih-kafa { margin-left: 0; }
+  .sv-ih-ust { grid-template-columns: 54px minmax(0, 1fr); }
+  .sv-ih-imza { grid-template-columns: minmax(0, 1fr); margin-left: 0; }
+  .sv-ih-imza-k + .sv-ih-imza-k { padding-left: 0; border-left: 0; border-top: 1px solid #CBD5E1; }
+  .sv-ih-not { width: 100%; margin-left: 0; }
+  .sv-ih-word { grid-template-columns: 30px minmax(0, 1fr); padding: 11px 12px; }
+  .sv-ih-word > .btn { grid-column: 2; justify-self: start; }
+  .sv-ih-onizle { padding: 16px 14px; }
+  .sv-ih-o-imza { grid-template-columns: minmax(0, 1fr); }
+  .sv-ih-o-imza > div + div { padding-left: 0; border-left: 0; border-top: 1px solid #CBD5E1; margin-top: 8px; }
   .sv-sn-sure { grid-template-columns: 38px minmax(0, 1fr); }
   .sv-sn-sure-tarih span { display: block; margin: 2px 0 0; }
   .sv-sn-gun-kap { grid-column: 2; justify-items: start; }
@@ -868,6 +970,7 @@ html.sv-ks-kilit { overflow: hidden; }
   .sv-basari-isaret .hal, .sv-basari-isaret .tik { animation: none; stroke-dashoffset: 0; }
   .sv-basari-sure { display: none; }
   .sv-tetik, .sv-ks-kart, .sv-ks-kart.geri, .sv-ks-kart.secilen, .sv-kartsec-kart, .sv-surukle { transition: none; transform: none; }
+  .sv-ih-word.okunuyor .sv-ih-docx { animation: none; }
 }
 </style>
 <link rel="stylesheet" href="ortak/tema.css?v=20261217">
@@ -913,7 +1016,7 @@ html.sv-ks-kilit { overflow: hidden; }
 import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, serverTimestamp, writeBatch, arrayUnion } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { db, kimlikBaslat, cikisYap, adBasliklari } from "./ortak/kimlik.js";
 import * as O from "./pano/ortak.js";
-import * as S from "./ortak/savunma.js?v=20261216c";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
+import * as S from "./ortak/savunma.js?v=20261217a";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
 
 const $ = (id) => document.getElementById(id);
 const el = O.el;
@@ -2780,19 +2883,50 @@ function uyariDurumu(t, T, s, v, ONC) {
     st.belge = veri && S.belgeGecerli(veri.belge) ? veri.belge : S.uyariSablonu(T, uyariSecenekleri(s, v, ONC, st.tur, st.secenek));
     if (!v.uyariHata) UYARI_TASLAK.set(t.id, st);
   }
-  /* beklenen şablon (güncel savunma + karar + seçenek) */
+  /* beklenen şablon (güncel savunma + karar + seçenek). İhtarnamenin tarihi her gün değiştiğinden karşılaştırmaya girmez. */
   const beklenen = S.uyariSablonu(T, uyariSecenekleri(s, v, ONC, st.tur, st.secenek));
-  const ayni = JSON.stringify(S.belgeTemizle(st.belge)) === JSON.stringify(S.belgeTemizle(beklenen));
+  const kiyas = (d) => { const x = S.belgeTemizle(d); x.ust = x.ust.map((r) => (/^tarih$/i.test(r.e) ? { e: r.e, d: '' } : r)); return JSON.stringify(x); };
+  const ayni = kiyas(st.belge) === kiyas(beklenen);
   const serbest = st.kaynak === 'sablon' && !st.degisti && !st.kaydedildi;
   if (!ayni && serbest) st.belge = beklenen;
-  st.eski = !ayni && !serbest;
+  /* 17.12.2026: Word'den yüklenen metin İK'nın kendi metnidir — şablon değişince "uyuşmuyor" uyarısı verilmez */
+  st.word = !!(st.belge && st.belge.yukleme === 'word');
+  st.eski = !ayni && !serbest && !st.word;
+  st.eskiDuzen = st.eski && !(st.belge && st.belge.bicim === 'ihtar');
   return st;
+}
+/* Word (.docx) okuyucu gerektiğinde yüklenir (ortak/word-oku.js; dosya tarayıcıdan çıkmaz) */
+let WORD_MOD = null;
+const wordModu = () => WORD_MOD || (WORD_MOD = import('./ortak/word-oku.js?v=20261217a').catch((e) => { WORD_MOD = null; throw e; }));
+/* İhtarnamenin salt okunur önizlemesi (Word'den yükleme onayı): PDF'le aynı sıra — antet, çizgi, Sayı/Tarih/Konu, muhatap, paragraflar
+   (kalın “**”, madde “• ”, bölüm başlığı), İŞVEREN | TEBLİĞ ALAN, not. Metin textContent ile yazılır (HTML yorumlanmaz). */
+function ihtarOnizleme(d, calisan) {
+  const k = el('div', { class: 'sv-ih-onizle', tabindex: '0', 'aria-label': 'Belgenin önizlemesi' });
+  const kalin = (s, kap) => { S.kalinParcalar(s).forEach((x) => kap.append(x.bold ? el('b', { text: x.text }) : document.createTextNode(x.text))); return kap; };
+  (d.antet && d.antet.length ? d.antet : S.IHTAR_ANTET).forEach((s, i) => k.append(el('div', { class: 'sv-ih-o-antet' + (i ? ' alt' : ''), text: s })));
+  k.append(el('div', { class: 'sv-ih-o-cizgi', 'aria-hidden': 'true' }));
+  if ((d.ust || []).length) k.append(el('table', null, el('tbody', null, d.ust.map(S.ustSatir).map((r) => el('tr', null, el('th', { scope: 'row', text: String(r[0] || '').replace(/\s*:\s*$/, '') + ':' }), el('td', { class: /^konu$/i.test(String(r[0] || '').trim()) ? 'konu' : null, text: r[1] || '' }))))));
+  if ((d.muhatap || []).length) k.append(el('div', { class: 'sv-ih-o-muhatap' }, d.muhatap.map((s) => el('div', { text: s }))));
+  (d.paragraflar || []).forEach((p) => {
+    const tur = S.paragrafTuru(p);
+    if (tur === 'baslik') k.append(el('div', { class: 'sv-ih-o-bolum', text: p.slice(2, -2) }));
+    else if (tur === 'madde') k.append(el('div', { class: 'sv-ih-o-madde' }, el('span', { 'aria-hidden': 'true', text: '•' }), kalin(p.replace(/^•\s*/, ''), el('span'))));
+    else k.append(kalin(p, el('p')));
+  });
+  const isv = (d.imzalar && d.imzalar[0]) || S.IHTAR_ISVEREN;
+  k.append(el('div', { class: 'sv-ih-o-imza' },
+    el('div', null, el('b', { text: isv.baslik || 'İŞVEREN' }), el('span', { text: isv.ad || '' }), el('span', { text: isv.unvan || '' }), el('small', { text: 'İmza / Kaşe' })),
+    el('div', null, el('b', { text: 'TEBLİĞ ALAN (Çalışan)' }), el('span', { text: 'Ad Soyad: ' + (S.adResmi(calisan) || '……………………') }), el('span', { text: 'Tarih: …… / …… / ……' }), el('span', { text: 'Saat: …… : ……' }), el('small', { text: 'İmza: ………………………' }))));
+  if (d.dipNot) k.append(el('div', { class: 'sv-ih-o-not', text: d.dipNot }));
+  return k;
 }
 
 function uyariAdimi(panel, acKapa, t, T, s, v, st, ONC, D, tamam) {
   const ac = !tamam || !!D.ac[3];
+  const ihtarMi = () => !!(st.belge && st.belge.bicim === 'ihtar');
   const sav = S.savunmaDegerlendirme(T, { tutum: s.tutum, beyan: s.beyan, belgeSundu: s.belgeSundu, alinti: s.beyan, savunmaMetni: s.savunmaMetni || '' });
-  const p3 = panel(3, 'Uyarı bildirimi', ac ? altMetin('Hukuk biriminin formu. PDF’e “Tebliğ Alan” bloğu ve tebliğ tutanağı (m.109) otomatik eklenir.') : ozetMetin(el('b', { text: S.uyariTurAdi(st.tur) }), st.secenek + ' dil seçeneği', st.zaman ? 'taslak ' + zamanMetni(st.zaman) : ''),
+  const p3 = panel(3, 'Uyarı bildirimi', ac ? altMetin(ihtarMi() ? 'İhtarname: olayın özeti → mevzuat ve içtihat → karar ve ihtar. Metni beğenmezseniz kendi Word dosyanızı yükleyebilirsiniz.' : 'Hukuk biriminin formu. PDF’e “Tebliğ Alan” bloğu ve tebliğ tutanağı (m.109) otomatik eklenir.')
+    : ozetMetin(el('b', { text: S.uyariTurAdi(st.tur) }), st.word ? 'Word’den yüklenen metin' : st.secenek + ' dil seçeneği', st.zaman ? 'taslak ' + zamanMetni(st.zaman) : ''),
     tamam ? (ac ? 'tamam' : 'kapali') : 'etkin', tamam ? acKapa(3, ac) : null);
   if (!ac) return;
   const g = el('div', { class: 'sv-sn-panel-govde' });
@@ -2821,55 +2955,175 @@ function uyariAdimi(panel, acKapa, t, T, s, v, st, ONC, D, tamam) {
       sec: (v) => { secenekUygula(v); const p = (sav.secenekler.find((x) => x.v === v) || {}).paragraf; setTimeout(() => paragrafVurgula(document.querySelector('.sv-sn'), [p]), 30); },
       odak: () => document.querySelector('.sv-sn .sv-sn-dil-bas-sahne .sv-yorum-ac') }) } });
   g.append(el('div', null, el('div', { class: 'sv-sn-dil-bas-sahne' }, el('div', { class: 'sv-sn-alt-bas', style: { margin: '0' }, text: 'Savunmanın değerlendirmesi — dil seçenekleri' }), dilSahne), diller));
-  if (st.eski) g.append(el('div', { class: 'sv-uyari-not', style: { margin: '0' }, text: 'Kayıtlı metin güncel savunma / karar / uyarı türüyle uyuşmuyor (ör. karar ya da savunma özeti sonradan değişti). Güncellemek için “Şablona uygula”ya basın; düzeltmeleriniz yerine yeni şablon yazılır.' }));
+  if (st.eskiDuzen) g.append(el('div', { class: 'sv-uyari-not', style: { margin: '0' } }, el('b', { text: 'Kayıtlı taslak eski uyarı bildirimi düzeninde. ' }),
+    'Yeni ihtarname düzenine (olayın özeti → mevzuat ve içtihat → karar ve ihtar) geçmek için “Şablona uygula”ya basın ya da kendi Word metninizi yükleyin. Kayıtlı taslağı olduğu gibi de kullanabilirsiniz.'));
+  else if (st.eski) g.append(el('div', { class: 'sv-uyari-not', style: { margin: '0' }, text: 'Kayıtlı metin güncel savunma / karar / uyarı türüyle uyuşmuyor (ör. karar ya da savunma özeti sonradan değişti). Güncellemek için “Şablona uygula”ya basın; düzeltmeleriniz yerine yeni şablon yazılır.' }));
   /* belge: masa + kâğıt */
+  const calisanAd = kisiAd((T.calisan || {}).ad);
   const kaynak = el('span', { class: 'sv-kaynak' });
-  const kaynakYaz = () => { kaynak.className = 'sv-kaynak' + (st.kaynak === 'hukukcu' && !st.degisti ? ' hukukcu' : ''); kaynak.textContent = st.istek ? 'Hukukçu’ya gönderildi · bekleniyor' : st.kaynak === 'hukukcu' && !st.degisti ? 'Hukukçu gözden geçirdi' : st.kaynak === 'ik' || st.degisti ? 'İK düzenledi' : 'Hukukçu şablonu'; };
+  const kaynakYaz = () => {
+    const w = !!(st.belge && st.belge.yukleme === 'word'), huk = st.kaynak === 'hukukcu' && !st.degisti;
+    kaynak.className = 'sv-kaynak' + (huk ? ' hukukcu' : w && !st.istek ? ' word' : '');
+    kaynak.textContent = st.istek ? 'Hukukçu’ya gönderildi · bekleniyor' : huk ? 'Hukukçu gözden geçirdi' : w ? (st.degisti ? 'Word’den yüklendi · düzenleniyor' : 'Word’den yüklendi')
+      : st.kaynak === 'ik' || st.degisti ? 'İK düzenledi' : ihtarMi() ? 'İhtarname şablonu' : 'Hukukçu şablonu';
+  };
   const kagit = el('div', { class: 'sv-sn-belge' });
   const parSay = el('span', { class: 'sv-sn-iz' });
+  const turCip = el('span', { class: 'sv-ih-tur' });
   const iz = el('span', { class: 'sv-sn-iz' });
   const izYaz = () => { iz.className = 'sv-sn-iz' + (st.bekleyen ? ' degisti' : ''); iz.innerHTML = IKON.saat + (st.bekleyen ? 'Kaydedilmemiş değişiklik var' : st.zaman ? 'Taslak kaydedildi · <b>' + O.esc(zamanMetni(st.zaman)) + '</b>' : 'Taslak henüz kaydedilmedi'); };
+  const degis = () => { st.degisti = true; st.bekleyen = true; kaynakYaz(); izYaz(); };
+  /* kalın yazı: son odaklanan paragrafta seçili metni “**” arasına alır (seçim zaten kalınsa işareti kaldırır) */
+  let sonTa = null;
+  const kalinBtn = el('button', { type: 'button', class: 'btn btn-hayalet sv-sn-kucuk sv-ih-kalin', title: 'Paragrafta seçtiğiniz metni kalın yapar (iki yıldız arasına alır)', html: '<b aria-hidden="true">K</b>Kalın',
+    on: { mousedown: (e) => { e.preventDefault(); const a = document.activeElement; if (a && a.tagName === 'TEXTAREA' && a.classList.contains('sv-paragraf') && kagit.contains(a)) sonTa = a; }, click: () => {
+      const ta = sonTa && sonTa.isConnected ? sonTa : null;
+      if (!ta || ta.selectionStart === ta.selectionEnd) { O.bildirim('Önce paragrafta kalın yapılacak metni seçin.'); return; }
+      const a = ta.selectionStart, b = ta.selectionEnd, m0 = ta.value, sec = m0.slice(a, b);
+      if (/^\*\*[\s\S]+\*\*$/.test(sec)) { ta.value = m0.slice(0, a) + sec.slice(2, -2) + m0.slice(b); ta.setSelectionRange(a, b - 4); }
+      else if (m0.slice(a - 2, a) === '**' && m0.slice(b, b + 2) === '**') { ta.value = m0.slice(0, a - 2) + sec + m0.slice(b + 2); ta.setSelectionRange(a - 2, b - 2); }
+      else { const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(sec); ta.value = m0.slice(0, a) + m[1] + '**' + m[2] + '**' + m[3] + m0.slice(b); ta.setSelectionRange(a + m[1].length + 2, a + m[1].length + 2 + m[2].length); }
+      ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true }));
+    } } });
+  const alan = (deger, sinif, etiket, max, yaz) => { const i = el('input', { type: 'text', class: 'sv-ih-alan' + (sinif ? ' ' + sinif : ''), maxlength: String(max), 'aria-label': etiket }); i.value = deger == null ? '' : String(deger); i.addEventListener('input', () => { yaz(i.value); degis(); }); return i; };
+  const paragrafAlani = (d, p, i, sinif) => {
+    const ta = el('textarea', { class: 'sv-paragraf' + (sinif ? ' ' + sinif : ''), maxlength: String(S.SINIR.paragraf), 'aria-label': 'Uyarı ' + (i + 1) + '. paragraf' });
+    ta.value = p;
+    ta.addEventListener('input', () => { d.paragraflar[i] = ta.value; degis(); });
+    ta.addEventListener('focus', () => { sonTa = ta; });
+    return ta;
+  };
+  /* İHTARNAME kâğıdı: PDF'in düzeniyle aynı sırada, her parça yerinde düzenlenir (TEBLİĞ ALAN çalışanın adıyla otomatik) */
+  const ihtarKagidi = (d) => {
+    if (!Array.isArray(d.antet) || !d.antet.length) d.antet = S.IHTAR_ANTET.slice();
+    kagit.append(el('div', { class: 'sv-ih-bas' }, d.antet.map((x, i) => alan(x, i ? 'alt' : '', 'Antet ' + (i + 1) + '. satır', 120, (y) => { d.antet[i] = y; }))), el('div', { class: 'sv-ih-cizgi', 'aria-hidden': 'true' }));
+    const kafa = el('div', { class: 'sv-ih-kafa' });
+    /* flatMap: O.el çocukları yalnız bir kat düzleştirir (iç içe dizi "[object …]" yazısına dönerdi) */
+    if ((d.ust || []).length) kafa.append(el('div', { class: 'sv-ih-ust' }, d.ust.flatMap((r, i) => { const x = S.ustSatir(r); return [el('span', { class: 'sv-ih-ust-e', text: (x[0] || '') + ':' }), alan(x[1], /^konu$/i.test(String(x[0] || '')) ? 'konu' : '', x[0] || 'Üst bilgi', 200, (y) => { d.ust[i] = [x[0], y]; })]; })));
+    if ((d.muhatap || []).length) kafa.append(el('div', { class: 'sv-ih-muhatap' }, d.muhatap.map((x, i) => alan(x, i ? 'alt' : '', i ? 'Muhatabın unvanı' : 'Muhatap', 200, (y) => { d.muhatap[i] = y; }))));
+    kagit.append(kafa);
+    d.paragraflar.forEach((p, i) => {
+      const tur = S.paragrafTuru(p), no = el('span', { class: 'sv-sn-par-no', 'aria-hidden': 'true', text: String(i + 1) });
+      if (tur === 'baslik') kagit.append(el('div', { class: 'sv-sn-par sv-ih-par baslik' }, no, alan(p.slice(2, -2), 'sv-ih-bolum', 'Uyarı ' + (i + 1) + '. paragraf (bölüm başlığı)', 160, (y) => { const x = y.replace(/\*/g, '').trim(); d.paragraflar[i] = x ? '**' + x + '**' : ''; })));
+      else kagit.append(el('div', { class: 'sv-sn-par sv-ih-par' + (tur === 'madde' ? ' madde' : '') }, no, paragrafAlani(d, p, i, tur === 'madde' ? 'sv-ih-madde' : '')));
+    });
+    if (!Array.isArray(d.imzalar) || !d.imzalar.length) d.imzalar = [Object.assign({}, S.IHTAR_ISVEREN)];
+    const isv = d.imzalar[0];
+    const tarih = ((d.ust || []).map(S.ustSatir).find((r) => /^tarih/i.test(String(r[0] || ''))) || [])[1] || '';
+    const yil = (/(\d{4})\s*$/.exec(String(tarih)) || [])[1] || String(new Date().getFullYear());
+    kagit.append(el('div', { class: 'sv-ih-imza' },
+      el('div', { class: 'sv-ih-imza-k' }, el('b', { text: isv.baslik || 'İŞVEREN' }), alan(isv.ad, '', 'İşveren', 80, (y) => { isv.ad = y; }), alan(isv.unvan, 'alt', 'İşveren birimi / unvanı', 120, (y) => { isv.unvan = y; }), el('span', { class: 'sv-ih-imza-yer', text: 'İmza / Kaşe' })),
+      el('div', { class: 'sv-ih-imza-k' }, el('b', { text: 'TEBLİĞ ALAN (Çalışan)' }), el('span', { text: 'Ad Soyad: ' + (S.adResmi(calisanAd) || '……………………') }), el('span', { text: 'Tarih: …… / …… / ' + yil }), el('span', { text: 'Saat: …… : ……' }), el('span', { class: 'sv-ih-imza-yer', text: 'İmza: ………………………………' }))));
+    const not = el('textarea', { class: 'sv-ih-not', maxlength: '800', rows: '2', 'aria-label': 'Belgenin altındaki not', placeholder: 'Belgenin altındaki not (isteğe bağlı)' });
+    not.value = d.dipNot || '';
+    not.addEventListener('input', () => { d.dipNot = not.value; degis(); });
+    kagit.append(not, el('div', { class: 'sv-sn-belge-dip', html: 'Kalın yazı: metni <b>**iki yıldız**</b> arasına alın ya da seçip <b>Kalın</b>’a basın · madde: satır başında “• ” · lacivert satırlar bölüm başlığıdır. PDF bu düzende basılır; ayrı tebliğ tutanağı sayfası eklenmez (imzadan imtinada alttaki not m.109 şerhini düzenler).' }));
+  };
   const belgeCiz = () => {
     kagit.textContent = '';
-    const d = st.belge;
-    const ust = el('table', { class: 'sv-ust-tablo' }); d.ust.map(S.ustSatir).forEach((r) => ust.append(el('tr', null, el('td', { text: r[0] || '' }), el('td', { text: r[1] || '' }))));
-    kagit.append(el('div', { class: 'sv-belge-bas', text: d.baslik }), ust);
-    d.paragraflar.forEach((p, i) => { const ta = el('textarea', { class: 'sv-paragraf', maxlength: String(S.SINIR.paragraf), 'aria-label': 'Uyarı ' + (i + 1) + '. paragraf' }); ta.value = p; ta.addEventListener('input', () => { d.paragraflar[i] = ta.value; st.degisti = true; st.bekleyen = true; kaynakYaz(); izYaz(); }); kagit.append(el('div', { class: 'sv-sn-par' }, el('span', { class: 'sv-sn-par-no', 'aria-hidden': 'true', text: String(i + 1) }), ta)); });
-    kagit.append(el('div', { class: 'sv-sn-belge-dip', text: '+ “Tebliğ Alan” bloğu ve tebliğ tutanağı (Tebliğ Alan / Tebliğ Eden / Şahit) PDF’e otomatik eklenir.' }));
+    const d = st.belge, ihtar = d.bicim === 'ihtar';
+    kagit.className = 'sv-sn-belge' + (ihtar ? ' ihtar' : '');
+    turCip.textContent = d.baslik || ''; turCip.hidden = !ihtar; kalinBtn.hidden = !ihtar;
+    if (ihtar) ihtarKagidi(d);
+    else {
+      const ust = el('table', { class: 'sv-ust-tablo' }); d.ust.map(S.ustSatir).forEach((r) => ust.append(el('tr', null, el('td', { text: r[0] || '' }), el('td', { text: r[1] || '' }))));
+      kagit.append(el('div', { class: 'sv-belge-bas', text: d.baslik }), ust);
+      d.paragraflar.forEach((p, i) => kagit.append(el('div', { class: 'sv-sn-par' }, el('span', { class: 'sv-sn-par-no', 'aria-hidden': 'true', text: String(i + 1) }), paragrafAlani(d, p, i))));
+      kagit.append(el('div', { class: 'sv-sn-belge-dip', text: '+ “Tebliğ Alan” bloğu ve tebliğ tutanağı (Tebliğ Alan / Tebliğ Eden / Şahit) PDF’e otomatik eklenir.' }));
+    }
     if (st.hukukcu && st.hukukcu.not) kagit.append(el('div', { class: 'sv-uyari-not', text: 'Hukukçu notu: ' + st.hukukcu.not }));
     parSay.textContent = d.paragraflar.length + ' paragraf · düzenlenebilir';
   };
-  g.append(el('div', { class: 'sv-sn-masa' }, el('div', { class: 'sv-sn-belge-arac' }, kaynak, parSay), kagit));
+  /* 17.12.2026 kullanıcı isteği: şablon metni beğenilmezse İK kendi Word (.docx) metnini yükler — tarayıcıda okunur, hiçbir yere gönderilmez;
+     önizlemede onaylanınca belgeye alınır ve taslak olarak kaydedilir (kaynak "ik", belge.yukleme "word") */
+  const wInp = el('input', { type: 'file', accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'aria-label': 'Kendi metniniz: Word dosyası (.docx) seçin' });
+  const wBas = el('b'), wAlt = el('small');
+  const wAlan = el('label', { class: 'sv-ih-word' }, wInp, el('span', { class: 'sv-sn-pdf sv-ih-docx', 'aria-hidden': 'true', text: 'DOCX' }), el('span', { class: 'sv-ih-word-metin' }, wBas, wAlt),
+    el('span', { class: 'btn sv-sn-kucuk', 'aria-hidden': 'true', html: IKON.yukle + 'Word’den metin yükle' }));
+  const wYaz = (okunuyor) => {
+    const w = !!(st.belge && st.belge.yukleme === 'word');
+    wAlan.classList.toggle('aktif', w && !okunuyor); wAlan.classList.toggle('okunuyor', !!okunuyor); wInp.disabled = !!okunuyor;
+    if (okunuyor) { wBas.textContent = 'Word dosyası okunuyor…'; wAlt.textContent = 'Dosya bu bilgisayarda okunur; hiçbir yere gönderilmez.'; return; }
+    wBas.innerHTML = w ? '<i>✓</i> Word’den yüklenen metin kullanılıyor · <u>başka dosya yükle</u>' : 'Kendi metniniz mi var? Word dosyasını buraya bırakın ya da <u>dosya seçin</u>';
+    wAlt.textContent = w ? 'PDF bu metinle üretilir. Şablona dönmek için “Şablona uygula”ya basın.' : 'Metin olduğu gibi alınır: kalın yazılar, maddeler, Sayı / Tarih / Konu ve imza bloğu. Dosya hiçbir yere gönderilmez.';
+  };
+  ['dragenter', 'dragover'].forEach((e) => wAlan.addEventListener(e, () => wAlan.classList.add('surukle')));
+  ['dragleave', 'drop'].forEach((e) => wAlan.addEventListener(e, () => wAlan.classList.remove('surukle')));
+  const wordUygula = (belge) => {
+    Object.assign(st, { belge, kaynak: 'ik', degisti: true, bekleyen: true, eski: false, eskiDuzen: false, word: true });
+    belgeCiz(); kaynakYaz(); izYaz(); wYaz(); pdfEtiket();
+    kaydet(false, kBtn, 'Word metni belgeye alındı ve taslak kaydedildi.');
+  };
+  const wordOnizle = (f, r) => {
+    const o = r.ozet || {};
+    const cip = (var_, metin) => el('span', { class: 'sv-ih-cip' + (var_ ? '' : ' yok'), html: (var_ ? IKON.tik : IKON.bilgi) + O.esc(metin) });
+    const dikkat = [];
+    if (r.adYok) dikkat.push('Dosyada bu talebin çalışanının adı ya da soyadı geçmiyor. Yanlış kişinin dosyasını seçmediğinizden emin olun.');
+    if (r.noFarkli) dikkat.push('Dosyadaki talep numarası (' + r.noBulunan + ') bu talebin numarasıyla (' + (t.no || '') + ') eşleşmiyor.');
+    const govde = el('div', { class: 'sv-ih-onizle-kap' },
+      el('div', { class: 'sv-ih-dosya' }, el('span', { class: 'sv-sn-pdf sv-ih-docx', 'aria-hidden': 'true', text: 'DOCX' }), el('div', { class: 'sv-sn-dosya-ad' }, el('b', { text: f.name }), el('small', { text: boyutYaz(f.size) + ' · okundu · dosya hiçbir yere gönderilmedi' }))),
+      dikkat.length ? el('div', { class: 'sv-ih-dikkat', role: 'alert' }, el('b', { text: 'Dikkat' }), dikkat.map((x) => el('div', { text: x }))) : null,
+      el('div', { class: 'sv-ih-ciplar' },
+        cip(o.antet > 0, o.antet > 0 ? 'Antet' : 'Antet şablondan'),
+        cip(!!(o.ust && o.ust.length), o.ust && o.ust.length ? o.ust.join(' · ') : 'Sayı / Tarih / Konu yok'),
+        cip(!!o.muhatap, o.muhatap ? 'Muhatap (Sayın …)' : 'Muhatap satırı yok'),
+        cip(true, o.paragraf + ' paragraf' + (o.baslik ? ' · ' + o.baslik + ' başlık' : '') + (o.madde ? ' · ' + o.madde + ' madde' : '')),
+        cip(!!o.imza, o.imza ? 'İmza bloğu' : 'İmza bloğu standart'),
+        cip(!!o.not, o.not ? 'Alt not' : 'Alt not yok')),
+      (r.uyarilar || []).length ? el('ul', { class: 'sv-ih-uyarilar' }, r.uyarilar.map((x) => el('li', { text: x }))) : null,
+      el('div', { class: 'sv-ih-onizle-masa' }, ihtarOnizleme(r.belge, calisanAd)),
+      el('div', { class: 'sv-alt', text: 'Onaylarsanız bu metin şablonun yerine geçer, taslak olarak kaydedilir ve PDF bu metinle üretilir. Sonra paragrafları düzenleyebilir ya da “Şablona uygula” ile şablona dönebilirsiniz.' }));
+    modal({ baslik: 'Word metni belgeye alınsın mı?', govde, genis: true,
+      dugmeler: [{ metin: 'Vazgeç', sinif: 'btn-hayalet' }, { metin: dikkat.length ? 'Yine de belgeye al ve kaydet' : 'Metni belgeye al ve kaydet', sinif: 'btn-lacivert', tikla: (kp) => { kp(); wordUygula(r.belge); } }] });
+  };
+  const wordAl = async (f) => {
+    wYaz(true);
+    let coz = null, hataM = '';
+    try { const W = await wordModu(); coz = await W.wordDosyaOku(f); }
+    catch (e) { hataM = e && e.kod ? e.message : 'Word dosyası okunamadı: ' + hataMetni(e); }
+    wYaz(false);
+    const uyar = (baslik, metin) => modal({ baslik, govde: el('div', { text: metin }), dugmeler: [{ metin: 'Tamam', sinif: 'btn-lacivert' }] });
+    if (!coz) { uyar('Word dosyası okunamadı', hataM); return; }
+    const r = S.ihtarWorddenBelge(coz, { yedek: S.uyariSablonu(T, uyariSecenekleri(s, v, ONC, st.tur, st.secenek)), calisan: calisanAd, no: t.no });
+    if (r.hata) { uyar('Word metni belgeye alınamadı', r.hata); return; }
+    wordOnizle(f, r);
+  };
+  wInp.addEventListener('change', () => { const f = wInp.files && wInp.files[0]; wInp.value = ''; if (f) wordAl(f); });
+  g.append(el('div', { class: 'sv-sn-masa' }, el('div', { class: 'sv-sn-belge-arac' }, el('span', { class: 'sv-ih-arac' }, kaynak, turCip), el('span', { class: 'sv-ih-arac' }, parSay, kalinBtn)), wAlan, kagit));
   const yenile = (tur, secenek) => { st.tur = tur; st.secenek = secenek; st.belge = S.uyariSablonu(T, uyariSecenekleri(s, v, ONC, tur, secenek)); st.kaynak = 'sablon'; st.degisti = false; st.bekleyen = true; st.eski = false; ciz(); };
   const onayla = (tur, secenek, metin) => {
-    if (st.degisti || st.kaynak !== 'sablon' || st.kaydedildi) modal({ baslik: 'Metin şablondan yeniden oluşturulsun mu?', govde: el('div', { text: metin || 'Paragraflardaki düzeltmeleriniz ve Hukukçu metni yerine seçilen tür, karar ve savunma değerlendirmesiyle yeni şablon yazılır.' }),
+    if (st.degisti || st.kaynak !== 'sablon' || st.kaydedildi) modal({ baslik: 'Metin şablondan yeniden oluşturulsun mu?', govde: el('div', { text: metin || (st.word ? 'Word’den yüklediğiniz metnin yerine seçilen tür, karar ve savunma değerlendirmesiyle ihtarname şablonu yazılır. Word dosyanız bilgisayarınızda durur; isterseniz yeniden yükleyebilirsiniz.' : 'Paragraflardaki düzeltmeleriniz ve Hukukçu metni yerine seçilen tür, karar ve savunma değerlendirmesiyle yeni şablon yazılır.') }),
       dugmeler: [{ metin: 'Vazgeç', sinif: 'btn-hayalet', tikla: (kp) => { kp(); turSec.value = st.tur; } }, { metin: 'Yeniden oluştur', sinif: 'btn-lacivert', tikla: (kp) => { kp(); yenile(tur, secenek); } }] });
     else yenile(tur, secenek);
   };
-  /* dil seçeneği: savunma paragrafı yerinde değişir; bulunamazsa (düzeltilmiş) şablondan yeniden oluşturma önerilir */
+  /* dil seçeneği: savunma paragrafı yerinde değişir; bulunamazsa (düzeltilmiş / Word metni) şablondan yeniden oluşturma önerilir */
   function secenekUygula(yeni) {
     const i = st.belge.paragraflar.findIndex((p) => sav.secenekler.some((x) => x.paragraf === p));
     if (i >= 0) { st.belge.paragraflar[i] = sav.secenekler.find((x) => x.v === yeni).paragraf; st.secenek = yeni; st.bekleyen = true; ciz(); }
-    else onayla(st.tur, yeni, 'Belgedeki savunma paragrafı düzeltilmiş ya da bulunamadı. Seçilen dil seçeneğiyle metin şablondan yeniden oluşturulsun mu? Diğer düzeltmeleriniz de şablona döner.');
+    else onayla(st.tur, yeni, st.word ? 'Belge Word’den yüklendi; şablondaki savunma paragrafı bu metinde yok. Seçilen dil seçeneğiyle ihtarname şablondan yeniden oluşturulsun mu? Word metninizin yerine şablon yazılır.'
+      : 'Belgedeki savunma paragrafı düzeltilmiş ya da bulunamadı. Seçilen dil seçeneğiyle metin şablondan yeniden oluşturulsun mu? Diğer düzeltmeleriniz de şablona döner.');
   }
   turSec.addEventListener('change', () => onayla(turSec.value, st.secenek));
-  const kaydet = async (istek, btn) => {
+  const kaydet = async (istek, btn, mesaj) => {
     const kay = st.kaynak === 'hukukcu' && !st.degisti ? 'hukukcu' : (st.degisti || st.kaynak === 'ik' ? 'ik' : 'sablon');
     btn.disabled = true;
     try {
+      const temizB = S.belgeTemizle(st.belge);
       const b = writeBatch(db);
-      b.set(doc(db, 'savunmalar', t.id, 'ik', 'uyari'), { belge: S.belgeTemizle(st.belge), tur: st.tur, beyan: String(s.beyan || '').replace(/[<>]/g, '').trim().slice(0, S.SINIR.beyan), kaynak: kay, hukukcu: st.hukukcu || null, istek: !!istek, guncelleme: serverTimestamp(), guncelleyen: HAM_AD });
+      b.set(doc(db, 'savunmalar', t.id, 'ik', 'uyari'), { belge: temizB, tur: st.tur, beyan: String(s.beyan || '').replace(/[<>]/g, '').trim().slice(0, S.SINIR.beyan), kaynak: kay, hukukcu: st.hukukcu || null, istek: !!istek, guncelleme: serverTimestamp(), guncelleyen: HAM_AD });
       if (st.secenek !== s.secenek) b.update(doc(db, 'savunmaSonuc', t.id), { secenek: st.secenek, guncelleme: serverTimestamp(), guncelleyen: HAM_AD, gecmis: arrayUnion(gecmisOge('Uyarı metninde savunma değerlendirmesi ' + st.secenek + ' seçeneğiyle kaydedildi')) });
       await b.commit();
       Object.assign(st, { istek: !!istek, kaydedildi: true, degisti: false, bekleyen: false, zaman: new Date(), kaynak: kay });
-      const vv = SN_VERI.get(t.id); if (vv) vv.uyariVeri = Object.assign({}, vv.uyariVeri || {}, { tur: st.tur, kaynak: kay, istek: !!istek });
-      O.bildirim(istek ? 'Uyarı taslağı Hukukçu’ya gönderildi; ofis açıkken talebe özel yazar.' : 'Uyarı taslağı kaydedildi.');
+      /* önbellekteki kayıt da güncel belgeyi taşır (taslak önbelleği silinirse eski metin geri gelmesin) */
+      const vv = SN_VERI.get(t.id); if (vv) vv.uyariVeri = Object.assign({}, vv.uyariVeri || {}, { belge: temizB, tur: st.tur, kaynak: kay, istek: !!istek });
+      O.bildirim(istek ? 'Uyarı taslağı Hukukçu’ya gönderildi; ofis açıkken talebe özel yazar.' : mesaj || 'Uyarı taslağı kaydedildi.');
       ciz();
     } catch (e) { btn.disabled = false; hataPenceresi('Uyarı taslağı kaydedilemedi', (istek ? 'Hukukçu’ya gönder' : 'Uyarı taslağını kaydet') + ' · ' + t.no, e); }
   };
   let kontrol = null;
   UYARI_KONTROL.set(t.id, (k) => { kontrol = k; });
-  const pdfBtn = el('button', { class: 'btn btn-lacivert', type: 'button', html: IKON.indir + 'Uyarı bildirimi PDF', on: { click: () => {
+  const pdfEtiket = () => { pdfBtn.innerHTML = IKON.indir + (ihtarMi() ? 'İhtarname PDF' : 'Uyarı bildirimi PDF'); };
+  const pdfBtn = el('button', { class: 'btn btn-lacivert', type: 'button', html: IKON.indir + (ihtarMi() ? 'İhtarname PDF' : 'Uyarı bildirimi PDF'), on: { click: () => {
     const d = S.belgeTemizle(st.belge);
     if (teyitEngeli([d], 'PDF')) return;
     const eksik = kontrol ? kontrol.isaretsiz() : 0;
@@ -2881,7 +3135,7 @@ function uyariAdimi(panel, acKapa, t, T, s, v, st, ONC, D, tamam) {
   const hBtn = el('button', { class: 'btn btn-hayalet', type: 'button', text: 'Hukukçu’ya gönder', on: { click: () => kaydet(true, hBtn) } });
   g.append(el('div', { class: 'sv-sn-eylem yapiskan' }, el('div', { class: 'sv-sn-eylem-dugmeler' }, pdfBtn, kBtn,
     el('button', { class: 'btn', type: 'button', text: 'Şablona uygula', on: { click: () => onayla(turSec.value, st.secenek) } }), hBtn), iz));
-  kaynakYaz(); belgeCiz(); izYaz();
+  kaynakYaz(); belgeCiz(); izYaz(); wYaz();
   p3.append(g);
   /* Hukukçu'ya gönderildiyse: yanıt gelince (istek kalkar) yeniden okunur */
   if (st.istek) uyariOku(t).then((r) => { if (r.veri && !r.veri.istek) { UYARI_TASLAK.delete(t.id); const vv = SN_VERI.get(t.id); if (vv) vv.uyariVeri = r.veri; ciz(); } });
@@ -2890,8 +3144,9 @@ function uyariAdimi(panel, acKapa, t, T, s, v, st, ONC, D, tamam) {
 function tebligAdimi(panel, acKapa, t, s, st, D, belgeli, tamam, bekliyor) {
   const ac = !tamam || !!D.ac[4] || D.degistir;
   const dosyaAd = (t.no || 'SV') + (belgeli ? '_uyari_bildirimi_imzali.pdf' : '_fesih_bildirimi_imzali.pdf');
+  const ihtar = !!(belgeli && st && st.belge && st.belge.bicim === 'ihtar');   /* 17.12.2026 ihtarname: ayrı tebliğ tutanağı yok, imtina şerhi belgenin üstünde */
   const p4 = panel(4, 'Tebliğ ve arşiv', tamam && !ac ? ozetMetin(s.dosya ? 'İmzalı nüsha arşivde' : 'Sonuçlandırıldı', belgeli && t.uyari ? 'tebliğ ' + gunAyYil(t.uyari.zaman) : '')
-    : altMetin(belgeli ? 'İmzalı uyarı bildirimini ve tebliğ tutanağını tek PDF olarak yükleyin.' : 'Fesih bildirimi tebliğ edilince imzalı nüshayı (tebliğ tutanağıyla) tek PDF olarak yükleyin.'),
+    : altMetin(belgeli ? (ihtar ? 'İmzalı ihtarnameyi (imzadan imtina edildiyse şahitlerin imzaladığı şerhli nüshayı) tek PDF olarak yükleyin.' : 'İmzalı uyarı bildirimini ve tebliğ tutanağını tek PDF olarak yükleyin.') : 'Fesih bildirimi tebliğ edilince imzalı nüshayı (tebliğ tutanağıyla) tek PDF olarak yükleyin.'),
     tamam ? (ac ? 'tamam' : 'kapali') : bekliyor ? 'bekliyor' : 'etkin', tamam ? acKapa(4, ac) : null);
   if (!ac) return;
   const g = el('div', { class: 'sv-sn-panel-govde' });
@@ -2901,7 +3156,7 @@ function tebligAdimi(panel, acKapa, t, s, st, D, belgeli, tamam, bekliyor) {
     g.append(dosyaCip(s.dosya.ad, boyutYaz(s.dosya.boyut) + (yk.ad ? ' · ' + kisiAd(yk.ad) + ' yükledi · ' + zamanMetni(yk.z) : ''), [
       el('button', { type: 'button', class: 'btn sv-sn-kucuk', text: 'Aç', on: { click: () => sonucTaramaAc(t, s.dosya) } }),
       el('button', { type: 'button', class: 'btn btn-hayalet sv-sn-kucuk', text: 'Değiştir', on: { click: () => { D.degistir = true; D.dosya = null; ciz(); } } })]));
-    if (belgeli && t.uyari) g.append(el('div', { class: 'sv-sn-onay', role: 'status' }, ikonEl('onay'), el('div', null, el('b', { text: 'Tebliğ edildi' }), el('span', { text: ' · ' + gunAyYil(t.uyari.zaman) + (s.imtina ? ' · çalışan imzadan imtina etti (şahitli tutanak)' : ' · imzalı nüsha yüklendi') }))));
+    if (belgeli && t.uyari) g.append(el('div', { class: 'sv-sn-onay', role: 'status' }, ikonEl('onay'), el('div', null, el('b', { text: 'Tebliğ edildi' }), el('span', { text: ' · ' + gunAyYil(t.uyari.zaman) + (s.imtina ? ' · çalışan imzadan imtina etti (' + (ihtar ? 'şahitli şerh' : 'şahitli tutanak') + ')' : ' · imzalı nüsha yüklendi') }))));
     p4.append(g);
     return;
   }
@@ -2923,7 +3178,7 @@ function tebligAdimi(panel, acKapa, t, s, st, D, belgeli, tamam, bekliyor) {
   if (belgeli && !s.dosya) {
     imt = el('input', { type: 'checkbox' }); imt.checked = !!D.imtina;
     imt.addEventListener('change', () => { D.imtina = imt.checked; });
-    g.append(el('label', { class: 'sv-onay-kutu', style: { margin: '0' } }, imt, el('span', null, el('b', { text: 'Çalışan imzalamaktan imtina etti. ' }), el('span', { class: 'sv-alt', text: 'Tebliğ tutanağı aynı anda iki şahitle imzalandı; tutanağı da aynı PDF’e ekleyip yükleyin.' }))));
+    g.append(el('label', { class: 'sv-onay-kutu', style: { margin: '0' } }, imt, el('span', null, el('b', { text: 'Çalışan imzalamaktan imtina etti. ' }), el('span', { class: 'sv-alt', text: ihtar ? 'İhtarname iki şahit huzurunda okundu; “imzadan imtina etmiştir” şerhi düşülüp şahitler ve tebliğ eden tarafından imzalandı. Bu nüshayı yükleyin.' : 'Tebliğ tutanağı aynı anda iki şahitle imzalandı; tutanağı da aynı PDF’e ekleyip yükleyin.' }))));
   }
   /* dosya zorunlu: uyarı henüz tebliğ işaretlenmemişse ya da arşivdeki nüsha değiştiriliyorsa (önceki ekrandan tebliğ edilmiş eski kayıtta isteğe bağlı) */
   const dosyaSart = (belgeli && !t.uyari) || !!s.dosya;

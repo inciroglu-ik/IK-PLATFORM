@@ -40,7 +40,7 @@ export const KONULAR = [
 ];
 /* kural ile birebir: metin sınırları */
 /* aciklamaEnAz: müdürün uygunsuz durum anlatımı için ekrandaki alt sınır (27.11.2026; kural tabanı 20 karakter kalır) */
-export const SINIR = { aciklama: 3000, aciklamaEnAz: 120, sonucEnAz: 15, yer: 120, tanik: 80, not: 1000, paragraf: 2500, paragrafSay: 12, ad: 120, beyan: 1500 };
+export const SINIR = { aciklama: 3000, aciklamaEnAz: 120, sonucEnAz: 15, yer: 120, tanik: 80, not: 1000, paragraf: 2500, paragrafSay: 30, ad: 120, beyan: 1500 };
 export const SURE_VARSAYILAN = 3;          /* savunma için tebliğden itibaren iş günü (hukuk birimi formu: üç iş günü; İK değiştirebilir, 1–7) */
 export const SIRKET = 'İnciroğlu Otomotiv San. ve Tic. A.Ş.';
 /* KULLANICI KURALLARI (27.11.2026): belgelerde TİS'e atıf YOK; şirkette disiplin kurulu olmadığından yevmiye (ücret kesme) cezası
@@ -98,7 +98,7 @@ const TEYIT_RE = /\[[^\]]*TEYİDİ GEREKLİ[^\]]*\]/g;
 /** Belgede kalan teyit işaretleri (paragraflar, üst bilgi, imza adları) — boş dizi = belge gönderilebilir */
 export function teyitEksikleri(d) {
   if (!d) return [];
-  const metinler = [d.baslik].concat(d.paragraflar || [], (d.ust || []).map((r) => (Array.isArray(r) ? r[1] : r && r.d)), (d.imzalar || []).map((i) => i && i.ad));
+  const metinler = [d.baslik, d.dipNot].concat(d.paragraflar || [], d.antet || [], d.muhatap || [], (d.ust || []).map((r) => (Array.isArray(r) ? r[1] : r && r.d)), (d.imzalar || []).map((i) => i && i.ad));
   const out = [];
   metinler.forEach((m) => { (String(m || '').match(TEYIT_RE) || []).forEach((x) => { if (out.indexOf(x) < 0) out.push(x); }); });
   return out;
@@ -1023,6 +1023,9 @@ function isgDegerlendirme(t, z) {
   const ogeler = d.bentler.map((h) => [h, h === 'a' ? (aKul && aDon ? ISG_BENT.a + ', bunların ' + ISG_BENT.aD : aKul ? ISG_BENT.a : 'işyerindeki makine, cihaz, araç ve gereçlerin ' + ISG_BENT.aD) : ISG_BENT[h]]);
   const son = ogeler.length ? ogeler[ogeler.length - 1][1] : '';
   const liste = ogeler.map((x) => x[1] + ' (m.19/2-' + x[0] + ')').join(', ');
+  /* ihtarname (17.12.2026) 6331 maddesini aynı bent ve gerekçelerle kendi diliyle yazar */
+  d.ogeler = ogeler;
+  d.gerekce = sirali.filter((k) => ISG_GEREKCE[k]).map((k) => ISG_GEREKCE[k]);
   const hukum = 'Bildirilen davranış bu ' + (ogeler.length > 1 || (ogeler.length && !konuIsg) ? 'yükümlülüklere' : 'yükümlülüğe') + ' aykırılık niteliği taşımaktadır.';
   if (konuIsg) {
     /* konu İSG: nitelendirme m.19'u (genel yükümlülük) zaten yazar — yalnız ihlal edilen bent ayrıca yazılır, tekrar yok */
@@ -1328,29 +1331,89 @@ export function istemSablonu(t, sure, onceki, secenek) {
   };
 }
 
-/* Uyarı bildirimi dayanak paragrafları (hukuk biriminin uyarı formlarındaki kanun alıntıları; olaya özgü kalıplar alınmadı) */
-const M25 = '4857 sayılı İş Kanunu’nun 25. maddesinde “Süresi belirli olsun veya olmasın işveren, aşağıda yazılı hallerde iş sözleşmesini sürenin bitiminden önce veya bildirim süresini beklemeksizin feshedebilir.” denilmekte; II. fıkranın ';
-const B_H = '(h) bendinde “İşçinin yapmakla ödevli bulunduğu görevleri kendisine hatırlatıldığı halde yapmamakta ısrar etmesi”';
-const B_I = '(ı) bendinde “İşçinin kendi isteği veya savsaması yüzünden işin güvenliğini tehlikeye düşürmesi, işyerinin malı olan veya malı olmayıp da eli altında bulunan makineleri, tesisatı veya başka eşya ve maddeleri otuz günlük ücretinin tutarıyla ödeyemeyecek derecede hasara ve kayba uğratması”';
-const UYARI_DAYANAK = {
-  devamsizlik: M25 + '(g) bendinde “İşçinin işverenden izin almaksızın veya haklı bir sebebe dayanmaksızın ardı ardına iki işgünü veya bir ay içinde iki defa herhangi bir tatil gününden sonraki iş günü, yahut bir ayda üç işgünü işine devam etmemesi” haline yer verilmiştir. Mazeretsiz devamsızlık işyerinin işleyişini aksatmakta ve işçi ile işveren arasında bulunması gereken güven ilişkisini zedelemektedir.',
-  gorev: M25 + B_H + ' haline yer verilmiştir. Görev tanımınız ve iş sözleşmeniz gereği yerine getirmeniz gereken görevlere ve verilen talimatlara uyulmaması işin akışını olumsuz etkilemekte ve işçi ile işveren arasında bulunması gereken güven ilişkisini zedelemektedir.',
-  kiyafet: 'Şirketimizde uygulanan kılık kıyafet kuralları İşyeri Çalışma ve Disiplin Yönetmeliği ile çalışanlarımıza duyurulmuş olup tüm çalışanlar bu kurallara uymakla yükümlüdür. ' + M25 + B_H + ' haline yer verilmiştir. Kurallara aykırılık işyeri düzenini bozmakta ve Şirketimizi müşterilerimiz ile diğer çalışanlarımız nezdinde olumsuz duruma düşürmektedir.',
-  dogruluk: M25 + '(e) bendinde “İşçinin, işverenin güvenini kötüye kullanmak, hırsızlık yapmak, işverenin meslek sırlarını ortaya atmak gibi doğruluk ve bağlılığa uymayan davranışlarda bulunması” haline yer verilmiştir. Doğruluk ve bağlılık yükümlülüğü, iş sözleşmesinden doğan sadakat borcunun (6098 sayılı Türk Borçlar Kanunu m.396) bir gereğidir; bu yükümlülüğe aykırı davranışlar iş barışını bozmakta ve işçi ile işveren arasında bulunması gereken güveni sarsmaktadır.',
-  zarar: M25 + B_I + ' haline yer verilmiştir. İş görme borcunun yerine getirilmesinde gösterilmesi gereken özen borcuna (6098 sayılı Türk Borçlar Kanunu m.396) aykırı davranışlar Şirketimizin zarara uğramasına yol açmakta ve güven ilişkisini zedelemektedir. Zararın tazminine ilişkin yasal haklarımız saklıdır.',
-  isg: '6331 sayılı İş Sağlığı ve Güvenliği Kanunu’nun 19. maddesinde “Çalışanlar, iş sağlığı ve güvenliği ile ilgili aldıkları eğitim ve işverenin bu konudaki talimatları doğrultusunda, kendilerinin ve hareketlerinden veya yaptıkları işten etkilenen diğer çalışanların sağlık ve güvenliklerini tehlikeye düşürmemekle yükümlüdür.” hükmü yer almaktadır. Ayrıca ' + M25 + B_I + ' haline yer verilmiştir.',
-  genel: 'İş sözleşmeniz ve İşyeri Çalışma ve Disiplin Yönetmeliği uyarınca işyeri kurallarına ve yöneticilerinizin usule uygun talimatlarına uymakla yükümlüsünüz. ' + M25 + B_H + ' haline yer verilmiştir. Kurallara aykırı davranışlar işyerinin işleyişini aksatmakta ve işçi ile işveren arasında bulunması gereken güven ilişkisini zedelemektedir.',
-  /* 10.12.2026: iş arkadaşına yönelik davranış — 25/II-d (sataşma) ve iş barışı */
-  satasma: M25 + '(d) bendinde “İşçinin işverene veya onun ailesi üyelerinden birine yahut işverenin başka bir işçisine sataşması” haline yer verilmiştir. İş arkadaşlarınıza karşı saygılı davranmak ve işyerinde çalışma barışını korumak, iş sözleşmesinden doğan sadakat borcunun (6098 sayılı Türk Borçlar Kanunu m.396) bir gereğidir; bu yükümlülüğe aykırı davranışlar işyerindeki çalışma barışını bozmakta ve işçi ile işveren arasında bulunması gereken güven ilişkisini zedelemektedir.',
-  /* 10.12.2026: müşteriye yönelik davranış — özen borcu + m.18; tekrarında 25/II-h (önceden 25/II-e "doğruluk ve bağlılık" kullanılıyordu) */
-  musteri: 'Şirketimizden hizmet alan müşterilerimize karşı nezaket, özen ve saygı kuralları çerçevesinde davranma yükümlülüğü iş sözleşmeniz ve İşyeri Çalışma ve Disiplin Yönetmeliği ile düzenlenmiş olup bu yükümlülük, iş sözleşmesinden doğan özen ve sadakat borcunun (6098 sayılı Türk Borçlar Kanunu m.396) bir gereğidir. Müşteriye yönelik uygunsuz davranışlar, Şirketimizin müşterileriyle kurduğu güven ilişkisini zedeleme niteliği taşımakta ve işçinin davranışlarından kaynaklanan, iş ilişkisinin sürdürülmesini güçleştiren haller arasında (4857 sayılı İş Kanunu m.18) değerlendirilmektedir. Ayrıca ' + M25 + B_H + ' haline yer verilmiştir.',
-  /* 27.11.2026 kullanıcı kararı: aynı eylemden 2. ve sonraki savunmada "hatırlatıldığı halde ısrar" (25/II-h) altyapısı */
-  israr: M25 + B_H + ' haline yer verilmiştir. Aynı konuda daha önce savunmanız alınarak uymanız gereken kurallar ve yükümlülükleriniz tarafınıza yazılı olarak hatırlatılmış olmasına rağmen aynı davranışın tekrarlanması, yapmakla yükümlü olduğunuz görevlerin hatırlatıldığı halde yerine getirilmemesinde ısrar niteliği taşımakta; işyerinin işleyişini ve işçi ile işveren arasında bulunması gereken güven ilişkisini ağır biçimde zedelemektedir.'
+/* ---------------------------------------------------------------- UYARI BİLDİRİMİ = İHTARNAME (17.12.2026 KULLANICI KARARI)
+   Kullanıcının hukuk ekibiyle hazırladığı ihtarname (Word) örneğinin mantığı ve düzeni esas alınır: antet (şirket + İnsan Kaynakları
+   Direktörlüğü), Sayı / Tarih / Konu, “Sayın …” + unvan – bölüm, giriş (çalışma süresi, olay, savunma), üç numaralı bölüm —
+   1. Olayın Özeti ve Tespit Edilen Kusurlu Davranış · 2. Mevzuat, Yargıtay İçtihatları ve İç Yönetmelik Çerçevesinde Değerlendirme
+   (madde işaretli, kalın başlıklı dayanaklar) · 3. Karar ve İhtar —, iki nüsha kapanışı, İŞVEREN | TEBLİĞ ALAN (Çalışan) imza tablosu
+   ve m.109 imtina notu. Ayrı tebliğ tutanağı sayfası yoktur: not, imzadan imtinada m.109 şerhini düzenler.
+   Paragraf işaretleri: “**…**” kalın yazı; tamamı kalın kısa paragraf bölüm başlığı; “• ” ile başlayan paragraf madde.
+   Kalıcı kurallar aynen geçerli: müdürün metni AYNEN girmez (olay tespit diliyle), iç talimatın madde numarası / içeriği kodda YAZILMAZ
+   (yalnız müdürün bildirdiği düzenlemenin adı; madde numarasını İK belgeye bakarak ekler), Yargıtay künyesi yok (yalnız yerleşik ilke),
+   TİS / yevmiye / disiplin kurulu yok, 6331 değerlendirmesi her olayda (karşılığı varsa ayrı madde). İK kendi metnini Word'den
+   yükleyebilir (ihtarWorddenBelge). */
+export const IHTAR_ANTET = ['İNCİROĞLU OTOMOTİV SAN. VE TİC. A.Ş.', 'İnsan Kaynakları Direktörlüğü'];
+export const IHTAR_NOT = 'Not: Çalışan imzadan imtina ederse, 4857 sayılı İş Kanunu m. 109 gereği iki şahit huzurunda okunarak “imzadan imtina etmiştir” şerhi düşülüp şahitler ve tebliğ eden tarafından imzalanacaktır.';
+export const IHTAR_KAPANIS = 'İşbu ihtarname iki nüsha olarak düzenlenmiş olup bir nüshası tarafınıza elden tebliğ edilmiştir.';
+export const IHTAR_ISVEREN = { baslik: 'İŞVEREN', ad: SIRKET, unvan: 'İnsan Kaynakları Direktörlüğü' };
+/* uyarı türü → [yükümlülük (1. bölüm), davranışın niteliği (kalın), 3. bölümde azami dikkat gösterilecek kurallar, tekrarında “benzer bir …”] */
+const IHTAR_TUR = {
+  zarar: ['işinizi özenle yapmanız, Şirketimize ya da müşterilerimize ait araç, makine, ekipman ve malzemeleri kullanırken gerekli tüm emniyet ve özen tedbirlerini almanız zorunludur.',
+    'dikkatsizlik ve özen borcuna aykırılık', 'mesleki özen borcunuza, iş sağlığı ve güvenliği kurallarına ve Şirket talimatlarına', 'kural ihlali, dikkatsizlik veya ihmalin'],
+  isg: ['iş sağlığı ve güvenliği kurallarına, aldığınız eğitimlere ve işverenin bu konudaki talimatlarına uygun davranmanız, kendinizin ve hareketlerinizden etkilenen diğer çalışanların sağlık ve güvenliğini tehlikeye düşürmemeniz zorunludur.',
+    'iş sağlığı ve güvenliği kuralı ihlali', 'iş sağlığı ve güvenliği kurallarına, mesleki özen borcunuza ve Şirket talimatlarına', 'kural ihlali, dikkatsizlik veya ihmalin'],
+  devamsizlik: ['çalışma saatlerine uymanız, işe gelemeyeceğiniz hallerde yetkili amirinizden önceden izin almanız ya da mazeretinizi derhal bildirmeniz zorunludur.',
+    'iş görme borcuna aykırı, mazeretsiz devamsızlık', 'çalışma saatlerine, izin ve mazeret bildirim kurallarına', 'devamsızlığın'],
+  gorev: ['görev tanımınızda yer alan işleri ve yöneticilerinizin usule uygun talimatlarını eksiksiz ve zamanında yerine getirmeniz zorunludur.',
+    'görev ve talimatlara aykırılık', 'görev tanımınıza, yöneticilerinizin talimatlarına ve Şirket kurallarına', 'kural ihlali, dikkatsizlik veya ihmalin'],
+  kiyafet: ['Şirketimizde uygulanan ve tarafınıza duyurulmuş olan kılık kıyafet kurallarına uymanız zorunludur.',
+    'kılık kıyafet kurallarına aykırılık', 'kılık kıyafet kurallarına ve Şirket talimatlarına', 'kural ihlalinin'],
+  satasma: ['iş arkadaşlarınıza karşı saygılı davranmanız ve işyerindeki çalışma barışını korumanız zorunludur.',
+    'çalışma barışını bozan uygunsuz davranış', 'iş arkadaşlarınıza karşı saygı ve nezaket kurallarına ve işyerindeki çalışma barışına', 'davranışın'],
+  musteri: ['müşterilerimize karşı nezaket, özen ve saygı kuralları çerçevesinde davranmanız zorunludur.',
+    'müşteriye karşı uygunsuz davranış ve özen borcuna aykırılık', 'müşterilerimize karşı nezaket, özen ve saygı kurallarına', 'davranışın'],
+  dogruluk: ['işverene karşı doğruluk ve bağlılık yükümlülüğüne uygun davranmanız zorunludur.',
+    'doğruluk ve bağlılık yükümlülüğüne aykırılık', 'doğruluk ve bağlılık yükümlülüğünüze ve Şirket kurallarına', 'davranışın'],
+  israr: ['daha önce tarafınıza yazılı olarak hatırlatılan kurallara ve yükümlülüklere uymanız zorunludur.',
+    'hatırlatılan yükümlülüklere aykırılıkta ısrar', 'iş sözleşmenizden ve işyeri kurallarından doğan yükümlülüklerinize', 'kural ihlalinin'],
+  genel: ['iş sözleşmeniz, İşyeri Çalışma ve Disiplin Yönetmeliği ve Şirket talimatlarıyla belirlenen kurallara uymanız zorunludur.',
+    'işyeri kurallarına aykırılık', 'iş sözleşmenizden ve işyeri kurallarından doğan yükümlülüklerinize', 'kural ihlalinin']
 };
-/** UYARI BİLDİRİMİ (hukuk birimi formu; talep kapandıktan sonra). o: { tur, beyan, onceki } — beyan = çalışanın yazılı savunmasının kısa özeti;
-    onceki = aynı çalışanın önceki savunmaları (arşiv): "Dosyanızda daha önce … başlıklı savunmanız bulunmaktadır." ibaresi yazılır,
-    aynı konudan önceki savunma varsa varsayılan tür "israr" (25/II-h). Savunma vermekten imtina edildiyse imtina cümlesi yazılır.
-    PDF'te m.109 tebliğ tutanağı otomatik eklenir. */
+/* 4857 sayılı İş Kanunu m.25/II bentleri (kanun metniyle) + yerleşik Yargıtay ilkesi (künye / karar numarası YAZILMAZ) */
+const IHTAR_H = 'İşçinin yapmakla ödevli bulunduğu görevleri kendisine hatırlatıldığı halde yapmamakta ısrar etmesi işveren açısından haklı fesih sebebi olarak düzenlenmiştir.';
+const IHTAR_25 = {
+  g: ['m. 25/II-g', 'İşçinin işverenden izin almaksızın veya haklı bir sebebe dayanmaksızın ardı ardına iki işgünü veya bir ay içinde iki defa herhangi bir tatil gününden sonraki iş günü, yahut bir ayda üç işgünü işine devam etmemesi işveren açısından haklı fesih sebebi olarak düzenlenmiştir.',
+    'Yargıtay uygulamasında devamsızlığın haklı bir nedene dayanıp dayanmadığı ve işverene zamanında bildirilip bildirilmediği belirleyici kabul edilmektedir.'],
+  h: ['m. 25/II-h', IHTAR_H, 'Yargıtay uygulamasında bu bendin uygulanabilmesi için görevin işçiye açıkça (tercihen yazılı olarak) hatırlatılmış olması ve işçinin buna rağmen aynı davranışı sürdürmesi aranmaktadır; işbu ihtar bu hatırlatma niteliğindedir.'],
+  hIsrar: ['m. 25/II-h', IHTAR_H, 'Aynı konuda daha önce savunmanız alınarak uymanız gereken kurallar tarafınıza yazılı olarak hatırlatılmış olmasına rağmen aynı davranışın tekrarlanması, Yargıtay uygulamasında aranan “hatırlatılmasına rağmen ısrar” niteliği taşımaktadır.'],
+  i: ['m. 25/II-ı', 'İşçinin kendi isteği veya savsaması yüzünden işin güvenliğini tehlikeye düşürmesi, işyerinin malı olan veya malı olmayıp da eli altında bulunan makineleri, tesisatı veya başka eşya ve maddeleri otuz günlük ücretinin tutarıyla ödeyemeyecek derecede hasara ve kayba uğratması işveren açısından haklı fesih sebebi olarak düzenlenmiştir.',
+    'Yargıtay’ın yerleşik içtihatları uyarınca işçinin mesleki özen borcuna aykırı dikkatsiz davranışları, işyeri düzenini bozan ve işverenin güvenini sarsan davranışlar olarak kabul edilmekte; kusurun ve zararın ağırlığına göre geçerli ya da haklı fesih nedeni oluşturabilmektedir.'],
+  iIsg: ['m. 25/II-ı', 'İşçinin kendi isteği veya savsaması yüzünden işin güvenliğini tehlikeye düşürmesi işveren açısından haklı fesih sebebi olarak düzenlenmiştir.',
+    'Yerleşik Yargıtay uygulamasında, iş güvenliği eğitimi ve talimatı verilmiş çalışanın bu kurallara aykırı davranışı iş sözleşmesinin feshini haklı kılabilecek ağırlıkta görülmektedir.'],
+  d: ['m. 25/II-d', 'İşçinin işverene veya onun ailesi üyelerinden birine yahut işverenin başka bir işçisine sataşması işveren açısından haklı fesih sebebi olarak düzenlenmiştir.',
+    'Yerleşik Yargıtay uygulamasında iş arkadaşına yönelik küfür, hakaret ve sataşma niteliğindeki söz ve davranışlar, işyerindeki çalışma barışını bozan ve iş sözleşmesinin haklı nedenle feshini gerektirebilecek haller arasında kabul edilmektedir.'],
+  e: ['m. 25/II-e', 'İşçinin, işverenin güvenini kötüye kullanmak, hırsızlık yapmak, işverenin meslek sırlarını ortaya atmak gibi doğruluk ve bağlılığa uymayan davranışlarda bulunması işveren açısından haklı fesih sebebi olarak düzenlenmiştir.',
+    'Yargıtay uygulamasında bu tür davranışlarda işverenin zarara uğraması aranmamakta, işverene duyulan güvenin sarsılması yeterli görülmektedir.'],
+  m18: ['m. 18 ve m. 25/II-h', 'İşçinin davranışlarından kaynaklanan ve iş ilişkisinin sürdürülmesini işveren açısından önemli ölçüde güçleştiren haller geçerli fesih nedeni (m. 18); görevlerin hatırlatıldığı halde yerine getirilmemesinde ısrar ise haklı fesih nedeni (m. 25/II-h) olarak düzenlenmiştir.',
+    'Yargıtay uygulamasında, Şirket adına hizmet sunulan müşterilere yönelik uygunsuz davranışlar işin normal yürüyüşünü bozan davranışlar arasında değerlendirilmektedir.']
+};
+const IHTAR_BENT = { devamsizlik: 'g', gorev: 'h', kiyafet: 'h', genel: 'h', israr: 'hIsrar', zarar: 'i', isg: 'iIsg', satasma: 'd', dogruluk: 'e', musteri: 'm18' };
+/* süreli olaylarda giriş cümlesinin olay adı ("… tarihinde işe devam etmemenize ilişkin") */
+const IHTAR_OLAY_AD = { 'Devamsızlık (izinsiz işe gelmeme)': 'işe devam etmemenize', 'İşe geç gelme / erken ayrılma': 'çalışma saatlerine uyulmamasına', 'Kılık kıyafet kurallarına aykırılık': 'kılık kıyafet kurallarına aykırılığa' };
+/** "AYŞE ÖRNEK" / "Ayşe Örnek" → "Ayşe ÖRNEK" (resmi yazı hitabı: soyadı büyük harf) */
+export function adResmi(s) {
+  const l = adGoster(s).split(' ').filter(Boolean);
+  return l.length < 2 ? l.join(' ') : l.slice(0, -1).join(' ') + ' ' + trUst(l[l.length - 1]);
+}
+/** Paragraf biçimi: 'baslik' (tamamı kalın, kısa) | 'madde' (“• ” ile başlar) | 'metin' */
+export function paragrafTuru(p) {
+  const s = String(p == null ? '' : p).trim();
+  if (/^\*\*[^*\n]{1,160}\*\*$/.test(s)) return 'baslik';
+  if (/^•\s?/.test(s)) return 'madde';
+  return 'metin';
+}
+/** “**kalın**” işaretli metin → [{ text, bold }] (kapanmayan işaret düz yazılır) */
+export function kalinParcalar(s) {
+  const p = String(s == null ? '' : s).split('**');
+  const dengeli = p.length % 2 === 1, out = [];
+  p.forEach((x, i) => {
+    const kalin = i % 2 === 1 && (dengeli || i < p.length - 1);
+    const t = i % 2 === 1 && !kalin ? '**' + x : x;
+    if (t) out.push({ text: t, bold: kalin });
+  });
+  return out.length ? out : [{ text: '', bold: false }];
+}
+/** Varsayılan uyarı türü: aynı konudan önceki savunma varsa "israr" (25/II-h), yoksa konunun türü */
 export function uyariTuruVarsayilan(t, onceki) { return ayniKonuOnceki(t, onceki).length ? 'israr' : uyariTuruOner(((t && t.olay) || {}).konu); }
 
 /* ---------------------------------------------------------------- SONUÇLANDIRMA (10.12.2026 kullanıcı kararı)
@@ -1594,14 +1657,15 @@ export function uyariOlayKaynak(t, istem, onEk) {
   if (/^Yöneticinizin bildirimine göre söz konusu uygunsuzluk şu olumsuz sonucu doğurmuştur: “/.test(sp)) sp = '';
   return { metin, sonuc: tespitDili(sp || y.sonucMetni), kaynak: sablonMu ? 'sablon' : 'talep' };
 }
-/** UYARI BİLDİRİMİ (hukuk birimi formu; talep kapandıktan sonra). o: { tur, beyan, tutum, belgeSundu, secenek, karar, onceki, istem, alinti, savunmaMetni }
+/** UYARI BİLDİRİMİ = İHTARNAME (17.12.2026; talep kapandıktan sonra). o: { tur, beyan, tutum, belgeSundu, secenek, karar, onceki, istem, alinti, savunmaMetni, tarih }
     beyan = İK'nın çalışan savunmasına ilişkin kısa özeti; tutum = SAVUNMA_TUTUMLARI (yoksa beyan varsa 'kismi'); secenek = savunma
-    paragrafının B / A / C biçimi; karar = 'yazili' | 'son_ihtar' (başlık ve son paragraf); istem = İK onaylı savunma talebi (olay
-    paragrafı oradan alınır). onceki = aynı çalışanın önceki savunmaları (arşiv): "Dosyanızda daha önce …" ibaresi; aynı konudan önceki
-    savunma varsa varsayılan tür "israr" (25/II-h). PDF'te m.109 tebliğ tutanağı otomatik eklenir. */
+    paragrafının B / A / C biçimi; karar = 'yazili' | 'son_ihtar' (başlık, konu ve karar paragrafı); istem = İK onaylı savunma talebi (olay
+    paragrafı oradan, tespit diliyle); onceki = aynı çalışanın önceki savunmaları (arşiv): "Dosyanızda daha önce …" ibaresi; aynı konudan
+    önceki savunma varsa varsayılan tür "israr" (25/II-h); tarih = ihtarnamenin tarihi (ISO, yoksa bugün). Düzen: yukarıdaki İHTARNAME notu. */
 export function uyariSablonu(t, o) {
   o = o || {};
-  const b = bilgi(t), onceki = o.onceki || [], tur = o.tur || uyariTuruVarsayilan(t, onceki);
+  const b = bilgi(t), onceki = o.onceki || [], tur = IHTAR_TUR[o.tur] ? o.tur : uyariTuruVarsayilan(t, onceki);
+  const T = IHTAR_TUR[tur] || IHTAR_TUR.genel;
   const imtina = !!(t.kapanis && t.kapanis.tur === 'imtina');
   const beyan = String(o.beyan || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
   const tutum = imtina ? 'imtina' : (o.tutum || (beyan ? 'kismi' : ''));
@@ -1611,29 +1675,189 @@ export function uyariSablonu(t, o) {
   const sd = savunmaDegerlendirme(t, { tutum, beyan, belgeSundu: o.belgeSundu, alinti: o.alinti, savunmaMetni: o.savunmaMetni });
   const sav = (sd.secenekler.find((s) => s.v === o.secenek) || sd.secenekler[0]).paragraf;
   const son = o.karar === 'son_ihtar';
-  /* tekrarında dayanak: iş arkadaşına sataşmada 25/II-d (her sataşma kendi başına haklı neden), diğerlerinde 25/II-h (ısrar) */
-  const tekrarYolu = tur === 'satasma' ? 'iş sözleşmenizin 4857 sayılı İş Kanunu’nun 25/II-(d) maddesi uyarınca'
-    : 'görevlerinizin hatırlatıldığı halde yerine getirilmemesinde ısrar edildiği kabul edilerek iş sözleşmenizin 4857 sayılı İş Kanunu’nun 25/II-(h) maddesi uyarınca';
-  const sonP = son
-    ? 'Davranışınızın niteliği' + (onceki.length ? ' ve dosyanızdaki önceki kayıtlar' : '') + ' dikkate alınarak Şirket yönetimi bu aşamada iş sözleşmenizin devamına son kez imkân tanımış olup işbu yazı ile tarafınıza KESİN VE SON İHTAR yapılmaktadır. Aynı veya benzer davranışların tekrarı halinde başkaca bir uyarıya gerek kalmaksızın, ' + tekrarYolu + ' haklı nedenle bildirimsiz ve tazminatsız olarak feshedilebileceğini kesin ve son kez ihtaren bildiririz.'
-    : 'Şirket yönetimi bu aşamada iş sözleşmenizin devamına karar vermiş olup davranışınızın işçinin işverene göstermesi gereken bağlılık ve disiplin kurallarına aykırı olduğunu hatırlatmak ve düzeltmenizi sağlamak amacıyla işbu yazı ile tarafınıza YAZILI UYARI yapılmaktadır. Aynı veya benzer davranışların tekrarı halinde, ' + tekrarYolu + ' haklı nedenle bildirimsiz ve tazminatsız feshi dahil yasal haklarımızı saklı tuttuğumuzu ihtaren bildiririz.';
+  const y = olayYorumu(t), arac = y.arac, gozetim = !!(arac && arac.gozetim), yonetim = !!(arac && arac.yonetim);
+  const sk = y.sonuc || { kalemler: [], zarar: false };
+  const tarihIso = /^\d{4}-\d{2}-\d{2}$/.test(o.tarih || '') ? o.tarih : bugunIso();
+  /* giriş: çalışma süresi + olay + savunma (Word örneğindeki gibi tek paragraf) */
+  const olayAd = IHTAR_OLAY_AD[b.konu];
+  const zaman = olayAd ? b.tarih + ' tarihinde ' + olayAd : zamanMetni(b) + ' meydana gelen “' + b.konu + '” konulu olaya';
+  const savCumle = savunmali ? 'tarafınızdan alınan ' + (t.no ? t.no + ' sayılı ' : '') + 'yazılı savunmanız ve olay tespitleri birlikte değerlendirilmiştir.'
+    : 'dosyadaki bilgi ve belgeler değerlendirilmiştir.';
+  const giris = 'Şirketimiz nezdinde ' + (b.giris || teyit('işe giriş tarihi')) + ' tarihinden bu yana ' + (b.unvan || teyit('unvan')) + ' olarak görev yapmaktasınız. '
+    + zaman + ' ilişkin ' + savCumle;
+  /* 1. bölüm: yükümlülük ve davranışın niteliği (gözetim olayında çalışanın kendi gözetim yükümlülüğü — başkasının eylemi yüklenmez) */
+  const yukum = gozetim
+    ? 'gözetiminizde bulunan çalışanların araç kullanımı dahil işlerini gereken özenle ' + (yonetim ? 'yönetmeniz, gözetmeniz ve denetlemeniz' : 'gözetmeniz ve denetlemeniz') + ' zorunludur.'
+    : T[0];
+  const nitelik = gozetim ? (yonetim ? 'yönetim, gözetim ve denetim' : 'gözetim ve denetim') + ' yükümlülüğüne aykırılık' : T[1];
+  const yukumP = (b.unvan ? b.unvan + ' olarak' : 'Görevinizin gereği olarak') + ' iş sözleşmenizden doğan özen ve sadakat yükümlülüğünüz kapsamında; ' + yukum
+    + ' Tespit edilen davranışınız açık bir **' + nitelik + ' niteliğindedir.**';
+  /* 2. bölüm: mevzuat maddeleri */
+  const zararVar = tur === 'zarar' || !!sk.zarar;
+  const tbkNo = [['396', 'Özen ve Sadakat Borcu']].concat(tur === 'gorev' ? [['399', 'Talimatlara Uyma Borcu']] : [], zararVar ? [['400', 'İşçinin Sorumluluğu']] : []);
+  const tbk = '• **6098 sayılı Türk Borçlar Kanunu ' + birlestir(tbkNo.map((x) => 'm. ' + x[0])) + ' (' + tbkNo.map((x) => x[1]).join('; ') + '):** '
+    + 'İşçi, yüklendiği işi özenle yapmak ve işverenin haklı menfaatinin korunmasında sadakatle davranmakla yükümlüdür.'
+    + (tur === 'zarar' || tur === 'isg' || arac ? ' Aynı madde uyarınca işçi, işverene ait makineleri, araç ve gereçleri, teknik sistemleri, tesis ve taşıtları usulüne uygun olarak kullanmak ve kendisine teslim edilen malzemeleri özenle korumakla yükümlüdür.' : '')
+    + (tur === 'gorev' ? ' Kanun’un 399. maddesi uyarınca işçi, işverenin işin görülmesine ve işyerindeki davranışlara ilişkin genel düzenlemelerine ve özel talimatlarına dürüstlük kurallarının gerektirdiği ölçüde uymak zorundadır.' : '')
+    + (zararVar ? ' Kanun’un 400. maddesi uyarınca da işçi, işverene verdiği her türlü zarardan kusuru oranında sorumludur.' : '');
+  const isgD = y.isgD || { durum: 'yok' };
+  let isg = '';
+  if (isgD.durum === 'var' || tur === 'isg') {
+    const og = isgD.durum === 'var' ? (isgD.ogeler || []) : [];
+    const gz = isgD.durum === 'var' && isgD.gozetim;
+    const sonO = og.length ? og[og.length - 1][1] : '';
+    isg = '• **6331 sayılı İş Sağlığı ve Güvenliği Kanunu m. 19' + (gz ? ' ve m. 2' : '') + ':** '
+      + 'Çalışanlar, iş sağlığı ve güvenliği ile ilgili aldıkları eğitim ve işverenin bu konudaki talimatları doğrultusunda, kendilerinin ve hareketlerinden veya yaptıkları işten etkilenen diğer çalışanların sağlık ve güvenliklerini tehlikeye düşürmemekle yükümlüdür'
+      + (!og.length ? '.' : og.length === 1 ? '; aynı maddenin ikinci fıkrasının (' + og[0][0] + ') bendi uyarınca ' + sonO + ' ' + daDe(sonO) + ' çalışanların yükümlülükleri arasındadır.'
+        : '; aynı maddenin ikinci fıkrası uyarınca ' + og.map((x) => x[1] + ' (m. 19/2-' + x[0] + ')').join(', ') + ' ' + daDe(sonO) + ' çalışanların yükümlülükleri arasındadır.')
+      + (gz ? ' Anılan Kanun, 2. maddesi uyarınca çırak ve stajyerler de dahil olmak üzere tüm çalışanlara uygulanmaktadır.' : '')
+      + ((isgD.gerekce || []).length ? ' ' + isgD.gerekce.join(' ') : '')
+      + ' Tespit edilen davranışınız bu ' + (og.length > 1 || gz ? 'yükümlülüklere' : 'yükümlülüğe') + ' aykırılık niteliği taşımaktadır.';
+  }
+  const bent = IHTAR_25[IHTAR_BENT[tur] || 'h'];
+  const is25 = '• **4857 sayılı İş Kanunu ' + bent[0] + ' ve Yargıtay İçtihatları:** ' + bent[1] + ' ' + bent[2];
+  /* iç yönetmelik: yalnız müdürün bildirdiği düzenlemenin ADI (madde numarası / içerik kodda yazılmaz; İK belgeye bakarak ekler) */
+  const kural = kuralReferansi(t);
+  const ozelAd = kural && /^[A-ZÇĞİÖŞÜ0-9“"]/.test(kural) && !/disiplin yönetmeliği/i.test(kural) ? kural : '';
+  const ic = '• **İşyeri Çalışma ve Disiplin Yönetmeliği' + (ozelAd ? ' ve “' + ozelAd.replace(/^[“"]|[”"]$/g, '') + '”' : '') + ':** '
+    + 'İş sözleşmeniz ve İşyeri Çalışma ve Disiplin Yönetmeliği uyarınca işyerinde uygulanan kurallara ve Şirket talimatlarına uymakla yükümlüsünüz.'
+    + (ozelAd ? ' Tespit edilen davranışınız anılan düzenlemeyle belirlenen kurallara aykırıdır.' : kural && /disiplin yönetmeliği/i.test(kural) ? ' Tespit edilen davranışınız ' + kural + ' hükümlerine aykırıdır.' : kural ? ' Tespit edilen davranışınız ' + kural + ' ile bağdaşmamaktadır.' : '')
+    + ' Bu yükümlülüklere aykırılık, iş sözleşmesi ve Yönetmelik çerçevesinde disiplin yaptırımı uygulanmasını gerektirmektedir.';
+  /* 3. bölüm: karar ve ihtar */
+  const kusur = gozetim ? 'olaydaki gözetim eksikliğinin derecesi' : ['zarar', 'isg', 'gorev'].indexOf(tur) >= 0 || arac ? 'olaydaki ihmal ve kusur dereceniz' : 'davranışınızın niteliği';
+  const karar = (savunmali ? 'Savunmanız, ' : 'Dosyadaki tespitler, ') + kusur + (onceki.length ? ', dosyanızdaki önceki kayıtlar' : '') + ' ve mevcut çalışma süreniz birlikte değerlendirilerek; '
+    + 'Şirketimiz tarafından bu aşamada iş sözleşmenizin feshi yoluna gidilmemesi, ancak **' + (son ? 'kesin ve son kez yazılı olarak ihtar edilmeniz' : 'yazılı olarak ihtar edilmeniz') + '** uygun görülmüştür.';
+  const kurallar = gozetim ? 'gözetiminizdeki çalışanların işlerini ' + (yonetim ? 'yönetme, ' : '') + 'gözetme ve denetleme yükümlülüğünüze, iş sağlığı ve güvenliği kurallarına ve Şirket talimatlarına' : T[2];
+  const ihtar = 'Bundan sonraki çalışma hayatınızda; ' + (arac && !gozetim ? 'araç kabul, kullanım, manevra ve park süreçlerinde ' : '') + kurallar + ' azami dikkat göstermenizi ihtaren bildiririz. '
+    + 'Benzer bir ' + (gozetim ? 'gözetim eksikliğinin' : T[3]) + ' tekrarı halinde ' + (son ? 'başkaca bir uyarıya gerek kalmaksızın ' : '')
+    + '**4857 sayılı İş Kanunu’nun ' + (tur === 'satasma' ? '25/II-d maddesi' : 'ilgili maddeleri') + ' uyarınca iş sözleşmenizin tazminatsız olarak (haklı nedenle) feshedileceğini** bilmenizi rica ederiz.';
+  const hasar = sk.kalemler.some((x) => /hasar|tahribat|onarım/.test(x));
+  const sakli = zararVar ? 'Meydana gelen ' + (hasar ? 'hasara ilişkin onarım maliyetleri ve diğer giderlerin' : 'zarara ilişkin giderlerin') + ' tarafınızdan rücu ve tazminine ilişkin **her türlü yasal talep ve dava hakkımız saklıdır.**' : '';
+  const dep = b.dep + (b.bolum ? ' / ' + b.bolum : '');
   return {
-    baslik: son ? 'UYARI BİLDİRİMİ — KESİN VE SON İHTAR' : 'UYARI BİLDİRİMİ',
-    ust: [['Sayın', b.ad], ['Unvanı', b.unvan], ['Departmanı', b.dep + (b.bolum ? ' / ' + b.bolum : '')], ['Konu', (son ? 'Kesin ve son ihtar hk.' : 'Uyarı bildirimi hk.') + (t.no ? ' (' + t.no + ')' : '')]],
+    bicim: 'ihtar',
+    baslik: son ? 'KESİN VE SON İHTAR' : 'YAZILI İHTAR',
+    antet: IHTAR_ANTET.slice(),
+    ust: [['Sayı', 'İK-İHT-' + tarihIso.slice(0, 4) + '/………'], ['Tarih', tarihTr(tarihIso)],
+      ['Konu', (son ? 'Kesin ve Son İhtar' : 'Yazılı İhtar (Uyarı)') + ' ve Yasal Hakların Saklı Tutulması Hk.']],
+    muhatap: ['Sayın ' + adResmi(b.ad), [b.unvan, dep].filter(Boolean).join(' – ')].filter((x) => x && x !== 'Sayın '),
     paragraflar: [
-      girisCumlesi(b, 'bünyesinde') + ' ' + fiilCumlesi(b, true) + ' Bu olay nedeniyle ' + (t.no ? t.no + ' sayılı savunma talebi ile ' : '') + 'tarafınızdan yazılı savunma istenmiştir.',
+      giris,
+      '**1. Olayın Özeti ve Tespit Edilen Kusurlu Davranış**',
       ok.metin,   /* İK onaylı savunma talebindeki olay anlatımı, tespit diliyle (müdürün metni AYNEN yazılmaz — 27.11.2026) */
       ok.sonuc,   /* uygunsuzluğun sonucu savunma talebiyle tutarlı (08.12.2026) */
       taraflarCumlesi(b),
-      dosyaCumlesi(onceki),
       sav,        /* savunmanın değerlendirmesi: tutum + tanınan mazeret, B / A / C (10.12.2026) */
-      UYARI_DAYANAK[tur] || UYARI_DAYANAK.genel,
-      sonP
+      yukumP,
+      dosyaCumlesi(onceki),
+      '**2. Mevzuat, Yargıtay İçtihatları ve İç Yönetmelik Çerçevesinde Değerlendirme**',
+      tbk, isg, is25, ic,
+      '**3. Karar ve İhtar**',
+      karar, ihtar, sakli,
+      IHTAR_KAPANIS
     ].filter(Boolean),
+    dipNot: IHTAR_NOT,
     ozel: 'uyari',
-    imzalar: [{ baslik: 'İŞVEREN', ad: SIRKET, unvan: '' }]
+    imzalar: [Object.assign({}, IHTAR_ISVEREN)]
   };
 }
+/* ---------------------------------------------------------------- İHTARNAME: WORD'DEN METİN (17.12.2026 kullanıcı kararı)
+   İK şablon metni beğenmezse kendi Word (.docx) metnini yükler (ortak/word-oku.js çözümler; dosya tarayıcıdan çıkmaz). Eşleme:
+   başta ortalanmış kısa satırlar → antet · etiketli tablo (Sayı / Tarih / Konu …) → üst bilgi · “Sayın …” paragrafı → muhatap ·
+   İŞVEREN / TEBLİĞ ALAN tablosu → imza (İŞVEREN satırları alınır; TEBLİĞ ALAN çalışanın adıyla otomatik çizilir) · imza tablosundan
+   sonraki metin → not · kalan her şey sırasıyla paragraf (kalın yazı “**”, madde “• ”, numaralı liste numarasıyla, tamamı kalın kısa
+   paragraf bölüm başlığı). Metin DEĞİŞTİRİLMEZ (yalnız boşluk düzeni); eksik parça yerine şablondaki gelir (antet, imza). */
+const UST_ETIKET = /^(sayi|tarih|konu|ilgi|ek|ekler|ek ler|evrak no|evrak sayisi|referans|dosya no)$/;
+const IMZA_SATIR_DISI = /^(imza|kase|imza kase|kase imza|tarih|saat|ad soyad|adi soyadi|unvan)\b/;
+export function ihtarWorddenBelge(cozum, o = {}) {
+  const yedek = o.yedek || {};
+  const bloklar = (cozum && Array.isArray(cozum.bloklar)) ? cozum.bloklar : [];
+  const antet = [], ust = [], par = [], sonrasi = [], uyarilar = [];
+  let muhatap = [], imza = null, imzaGoruldu = false, tabloDuz = 0;
+  const hucreSatirlari = (h) => h.reduce((l, p) => l.concat(String(p.metin || '').split('\n')), []).map((x) => x.trim()).filter(Boolean);
+  const hucreMetni = (h) => hucreSatirlari(h).join(' ');
+  /* kalın parçalar “**” ile işaretlenir; baştaki / sondaki boşluk işaretin dışına alınır */
+  const isaretli = (p) => (p.parcalar || []).map((x) => {
+    const t = String(x.t || '').replace(/\t/g, ' ');
+    if (!x.b || !t.trim()) return t;
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(t);
+    return m[1] + '**' + m[2].replace(/\*\*/g, '*') + '**' + m[3];
+  }).join('').replace(/\*\*(\s*)\*\*/g, '$1').replace(/[ ]{2,}/g, ' ').replace(/ *\n */g, '\n').trim();
+  const paragrafYaz = (p) => {
+    const metin = String(p.metin || '').trim();
+    if (!metin) return '';
+    const kalinlar = (p.parcalar || []).filter((x) => String(x.t || '').trim());
+    const tamKalin = kalinlar.length > 0 && kalinlar.every((x) => x.b);
+    const onEk = p.liste ? (p.liste.madde ? '• ' : (p.liste.isaret ? p.liste.isaret + ' ' : '')) : '';
+    const madde = !!(p.liste && p.liste.madde);
+    if ((tamKalin || p.baslik) && !madde && metin.length <= 150 && metin.indexOf('\n') < 0) return '**' + (onEk + metin).replace(/\*\*/g, '*') + '**';
+    return onEk + isaretli(p);
+  };
+  bloklar.forEach((bl) => {
+    if (bl.tur === 'tablo') {
+      const satirlar = (bl.satirlar || []).filter((s) => s.some((h) => hucreMetni(h)));
+      if (!satirlar.length) return;
+      const etiketli = satirlar.every((s) => s.length >= 2 && UST_ETIKET.test(adAnahtari(hucreMetni(s[0]))));
+      if (etiketli && !ust.length && !par.length) {
+        satirlar.forEach((s) => ust.push([hucreMetni(s[0]).replace(/\s*:\s*$/, ''), s.slice(1).map(hucreMetni).filter(Boolean).join(' ')]));
+        return;
+      }
+      const hucreler = satirlar.reduce((l, s) => l.concat(s), []);
+      const isv = hucreler.find((h) => /^(isveren|is veren)\b/.test(adAnahtari(hucreSatirlari(h)[0] || '')));
+      const teb = hucreler.find((h) => /^(teblig alan|tebellug eden|teblig edilen)\b/.test(adAnahtari(hucreSatirlari(h)[0] || '')));
+      if (isv || teb) {
+        imzaGoruldu = true;
+        if (isv) {
+          const l = hucreSatirlari(isv);
+          const kalan = l.slice(1).filter((x) => !IMZA_SATIR_DISI.test(adAnahtari(x)) && /\p{L}/u.test(x) && !/^[.…\s/:_-]+$/.test(x));
+          imza = { baslik: l[0], ad: kalan[0] || '', unvan: kalan.slice(1).join(' ') };
+        }
+        return;
+      }
+      /* başka tablo: her satır “hücre — hücre” paragrafı */
+      tabloDuz++;
+      satirlar.forEach((s) => { const m = s.map(hucreMetni).filter(Boolean).join(' — '); if (m) (imzaGoruldu ? sonrasi : par).push(m); });
+      return;
+    }
+    const metin = String(bl.metin || '').trim();
+    if (!metin) return;
+    if (imzaGoruldu) { sonrasi.push(paragrafYaz(bl)); return; }
+    if (!ust.length && !muhatap.length && !par.length && antet.length < 3 && bl.hiza === 'center' && metin.length <= 90 && metin.indexOf('\n') < 0 && !/^say[ıi]n\b/i.test(metin)) { antet.push(metin); return; }
+    if (!muhatap.length && !par.length && /^say[ıi]n\b/iu.test(metin)) { muhatap = metin.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 3); return; }
+    par.push(paragrafYaz(bl));
+  });
+  /* imza tablosu yoksa: sondaki “Not: …” paragrafı not olur */
+  if (!imzaGoruldu && par.length && /^not\s*:/i.test(par[par.length - 1].replace(/\*/g, ''))) sonrasi.push(par.pop());
+  const dipNot = sonrasi.filter(Boolean).join('\n').replace(/\*\*/g, '').trim();
+  const paragraflar = par.filter(Boolean);
+  if (!paragraflar.length) return { hata: 'Word dosyasında belgeye alınacak metin bulunamadı (yalnız başlık / tablo var).' };
+  if (paragraflar.length > SINIR.paragrafSay) return { hata: 'Word dosyasında ' + paragraflar.length + ' paragraf var; en çok ' + SINIR.paragrafSay + ' paragraf alınabilir. Kısa paragrafları birleştirip yeniden yükleyin.' };
+  const uzun = paragraflar.findIndex((p) => Array.from(p).length > SINIR.paragraf);
+  if (uzun >= 0) return { hata: uzun + 1 + '. paragraf çok uzun (' + Array.from(paragraflar[uzun]).length + ' karakter; en çok ' + SINIR.paragraf + '). Paragrafı ikiye bölüp yeniden yükleyin.' };
+  if (cozum && cozum.resim) uyarilar.push('Dosyadaki resim / logo alınmadı: PDF’te şirket anteti yazıyla çizilir.');
+  if (tabloDuz) uyarilar.push(tabloDuz + ' tablo düz metne çevrildi (her satır ayrı paragraf).');
+  if (!antet.length) uyarilar.push('Dosyada antet bulunamadı: şirket anteti eklendi.');
+  if (!imza) uyarilar.push('İmza tablosu bulunamadı: İŞVEREN / TEBLİĞ ALAN imza bloğu standart biçimde eklendi.');
+  /* yanlış kişinin dosyası yüklenmesin: çalışanın adı (ya da soyadı) metinde geçmeli */
+  const hepsi = adAnahtari([muhatap.join(' '), paragraflar.join(' ')].join(' '));
+  const adK = adAnahtari(o.calisan || ''), soyad = adK.split(' ').filter(Boolean).slice(-1)[0] || '';
+  const adYok = !!adK && !(hepsi.indexOf(adK) >= 0 || (soyad.length >= 3 && new RegExp('\\b' + soyad + '\\b').test(hepsi)));
+  const noM = /\bSV-\d{4}-[A-Z0-9]{5}\b/.exec(paragraflar.join(' '));
+  const noFarkli = !!(o.no && noM && noM[0] !== o.no);
+  const belge = {
+    bicim: 'ihtar', yukleme: 'word',
+    baslik: yedek.baslik || 'YAZILI İHTAR',
+    antet: antet.length ? antet : (yedek.antet || IHTAR_ANTET).slice(),
+    ust, muhatap, paragraflar, dipNot,
+    ozel: 'uyari',
+    imzalar: [imza && imza.ad ? { baslik: imza.baslik || 'İŞVEREN', ad: imza.ad, unvan: imza.unvan } : Object.assign({}, (yedek.imzalar || [])[0] || IHTAR_ISVEREN)]
+  };
+  return { belge, uyarilar, adYok, noFarkli, noBulunan: noM ? noM[0] : '',
+    ozet: { antet: antet.length, ust: ust.map((r) => r[0]), muhatap: muhatap.length > 0, paragraf: paragraflar.length,
+      baslik: paragraflar.filter((p) => paragrafTuru(p) === 'baslik').length, madde: paragraflar.filter((p) => paragrafTuru(p) === 'madde').length,
+      imza: !!imza, not: !!dipNot } };
+}
+
 /** Olay tespit tutanağı. 11.12.2026 kullanıcı kararı: müdürün anlatımı ve altına yazdıkları (olumsuz sonuç, kural, kayıt) AYNEN girmez —
     tespit paragrafı 3. şahıs hukuki dille (tespitParagrafi), sonuç tanınan kalemlerle, kural düzenlemenin adıyla, kayıt numara / türüyle.
     Tanınamayan anlatım için teyit işareti (İK yazar), tanınamayan sonuç için doldurulacak boş satır. */
@@ -2015,20 +2239,31 @@ export function ikGorusMetni(not, hukukcu, t) {
 
 export function belgeGecerli(d) {
   return !!(d && typeof d.baslik === 'string' && Array.isArray(d.paragraflar) && d.paragraflar.length >= 1 && d.paragraflar.length <= SINIR.paragrafSay
-    && d.paragraflar.every((p) => typeof p === 'string' && p.length <= SINIR.paragraf) && Array.isArray(d.ust) && Array.isArray(d.imzalar));
+    && d.paragraflar.every((p) => typeof p === 'string' && p.length <= SINIR.paragraf) && Array.isArray(d.ust) && Array.isArray(d.imzalar)
+    && (d.antet == null || Array.isArray(d.antet)) && (d.muhatap == null || Array.isArray(d.muhatap)));
 }
+const tekSatir = (s, n) => temiz(String(s == null ? '' : s).replace(/\s*\n\s*/g, ' '), n);
 /** Üst bilgi satırı: şablon/Hukukçu [etiket, değer] dizisi yazar; Firestore'da { e, d } nesnesi durur (Firestore dizi içinde
     dizi kabul etmez — 26.11.2026 hatası). Ekran ve PDF iki biçimi de bununla okur. */
 export const ustSatir = (r) => (Array.isArray(r) ? [r[0], r[1]] : [r && r.e, r && r.d]);
 /** Firestore'a yazılacak belge (temizlenmiş, sınırlı; üst bilgi satırları { e, d } nesnesi) */
 export function belgeTemizle(d) {
-  return {
+  const o = {
     baslik: temiz(d.baslik, 80),
-    ust: (d.ust || []).slice(0, 8).map((r) => { const s = ustSatir(r); return { e: temiz(s[0], 40), d: temiz(s[1], 200) }; }),
+    ust: (d.ust || []).slice(0, 8).map((r) => { const s = ustSatir(r); return { e: tekSatir(s[0], 40), d: tekSatir(s[1], 200) }; }),
     paragraflar: (d.paragraflar || []).slice(0, SINIR.paragrafSay).map((p) => Array.from(String(p == null ? '' : p).replace(/[<>]/g, '').replace(/\r/g, '').trim()).slice(0, SINIR.paragraf).join('')).filter((p) => p),
     ozel: d.ozel === 'savunma' || d.ozel === 'uyari' ? d.ozel : null,
-    imzalar: (d.imzalar || []).slice(0, 6).map((i) => ({ baslik: temiz(i.baslik, 60), ad: temiz(i.ad, 80), unvan: temiz(i.unvan, 80) }))
+    imzalar: (d.imzalar || []).slice(0, 6).map((i) => ({ baslik: temiz(i.baslik, 60), ad: temiz(i.ad, 80), unvan: temiz(i.unvan, 120) }))
   };
+  /* 17.12.2026 ihtarname düzeni: antet, muhatap (“Sayın …” + unvan satırı), not; Word'den yüklendiyse işaret (kural: belge is map) */
+  if (d.bicim === 'ihtar') {
+    o.bicim = 'ihtar';
+    o.antet = (Array.isArray(d.antet) ? d.antet : []).slice(0, 3).map((s) => tekSatir(s, 120)).filter(Boolean);
+    o.muhatap = (Array.isArray(d.muhatap) ? d.muhatap : []).slice(0, 3).map((s) => tekSatir(s, 200)).filter(Boolean);
+    o.dipNot = Array.from(String(d.dipNot == null ? '' : d.dipNot).replace(/[<>]/g, '').replace(/\r/g, '').replace(/[ \t]+/g, ' ').trim()).slice(0, 800).join('');
+    if (d.yukleme === 'word') o.yukleme = 'word';
+  }
+  return o;
 }
 
 /* ---------------------------------------------------------------- BAŞDENETÇİ SON KONTROLÜ (08.12.2026 hukuk talimatı, 2. metin)
@@ -2058,7 +2293,54 @@ export function metinDenetimi(d) {
 const LAC = '#132a46', GRI = '#4f5868', ACIK = '#d8dde5';
 /** Taslak şerhi (hukuk talimatı, aynen): ekrandaki taslakta ve "PDF önizle"de görünür; İK onayından sonraki tebliğ PDF'inde yer almaz */
 export const TASLAK_SERH = 'BU METİN TASLAKTIR. İnsan Kaynakları ve Hukuk onayı alınmadan personele tebliğ edilemez veya işleme alınamaz.';
+/* İHTARNAME PDF düzeni (17.12.2026): kullanıcının Word örneğiyle aynı — A4, kenar 2,3 / 2,0 cm; antet ortada (lacivert kalın + gri,
+   altında kalın lacivert çizgi); Sayı / Tarih / Konu çizgisiz tablo; “Sayın …” kalın + unvan satırı italik gri; metin 11 pt iki yana
+   yaslı; bölüm başlıkları lacivert kalın; maddeler 10,5 pt madde işaretli; İŞVEREN | TEBLİĞ ALAN (Çalışan) tablosu (üst ve orta
+   çizgi); 9 pt italik gri not. Ayrı tebliğ tutanağı sayfası yok (not m.109 şerhini düzenler). */
+const IH_LAC = '#1E3A5F', IH_GRI = '#4B5563', IH_NOT = '#6B7280', IH_CIZGI = '#CBD5E1';
+function ihtarPdfTanimi(d, o) {
+  const icerik = [];
+  const antet = Array.isArray(d.antet) && d.antet.length ? d.antet : IHTAR_ANTET;
+  antet.forEach((s, i) => icerik.push({ text: s, alignment: 'center', bold: i === 0, fontSize: i === 0 ? 15 : 11.5, color: i === 0 ? IH_LAC : IH_GRI, margin: [0, 0, 0, i === 0 ? 2 : 0] }));
+  icerik.push({ canvas: [{ type: 'line', x1: 0, y1: 0, x2: 465, y2: 0, lineWidth: 2.25, lineColor: IH_LAC }], margin: [0, 5, 0, 10] });
+  if (d.ust && d.ust.length) {
+    icerik.push({ table: { widths: [86, '*'], body: d.ust.map(ustSatir).map((r) => {
+      const e = String(r[0] || '').replace(/\s*:\s*$/, '');
+      return [{ text: e ? e + ':' : '', bold: true, color: IH_LAC, fontSize: 10.5 }, { text: metinDuzelt(r[1] || ''), fontSize: 10.5, bold: /^konu$/i.test(e) }];
+    }) }, layout: { hLineWidth: () => 0, vLineWidth: () => 0, paddingLeft: () => 0, paddingRight: () => 6, paddingTop: () => 2, paddingBottom: () => 2 }, margin: [0, 0, 0, 12] });
+  }
+  if (d.muhatap && d.muhatap.length) icerik.push({ stack: d.muhatap.map((s, i) => (i === 0 ? { text: metinDuzelt(s), bold: true, fontSize: 11 } : { text: metinDuzelt(s), italics: true, color: IH_GRI, fontSize: 10.5 })), margin: [0, 2, 0, 9] });
+  (d.paragraflar || []).forEach((p0, i) => {
+    const p = metinDuzelt(p0), tur = paragrafTuru(p);
+    if (tur === 'baslik') icerik.push({ text: p.replace(/^\*\*|\*\*$/g, ''), bold: true, color: IH_LAC, fontSize: 11, margin: [0, 7, 0, 3], headlineLevel: 1 });
+    else if (tur === 'madde') icerik.push({ columns: [{ width: 12, text: '•', fontSize: 10.5 }, { width: '*', text: kalinParcalar(p.replace(/^•\s*/, '')), alignment: 'justify', fontSize: 10.5, lineHeight: 1.15 }], columnGap: 0, margin: [6, 1, 0, 4] });
+    else icerik.push({ text: kalinParcalar(p), alignment: 'justify', fontSize: 11, lineHeight: 1.15, margin: [0, 0, 0, i === 0 ? 8 : 5] });
+  });
+  if (o.taslak) icerik.push({ table: { widths: ['*'], body: [[{ text: TASLAK_SERH, bold: true, fontSize: 9.5, color: '#8a1f17', alignment: 'center', margin: [6, 5, 6, 5] }]] },
+    layout: { hLineColor: () => '#c0392b', vLineColor: () => '#c0392b' }, margin: [0, 4, 0, 6] });
+  const isv = (d.imzalar && d.imzalar[0]) || IHTAR_ISVEREN;
+  const tarih = ((d.ust || []).map(ustSatir).find((r) => /^tarih/i.test(String(r[0] || ''))) || [])[1] || o.tarih || '';
+  const yil = (/(\d{4})\s*$/.exec(String(tarih)) || [])[1] || String(new Date().getFullYear());
+  const sol = { stack: [{ text: isv.baslik || 'İŞVEREN', bold: true, color: IH_LAC }, { text: isv.ad || ' ' }, { text: isv.unvan || ' ' }, { text: ' ' }, { text: ' ' }, { text: 'İmza / Kaşe' }], fontSize: 11, lineHeight: 1.15 };
+  const sag = { stack: [{ text: 'TEBLİĞ ALAN (Çalışan)', bold: true, color: IH_LAC }, { text: 'Ad Soyad: ' + (adResmi(o.calisan) || '……………………………') }, { text: 'Tarih: …… / …… / ' + yil },
+    { text: 'Saat: …… : ……' }, { text: ' ' }, { text: 'İmza: ………………………………' }], fontSize: 11, lineHeight: 1.15 };
+  icerik.push({ table: { widths: ['*', '*'], body: [[sol, sag]] },
+    layout: { hLineWidth: (i) => (i === 0 ? 0.75 : 0), vLineWidth: (i) => (i === 1 ? 0.75 : 0), hLineColor: () => IH_CIZGI, vLineColor: () => IH_CIZGI,
+      paddingLeft: (i) => (i === 0 ? 0 : 8), paddingRight: () => 6, paddingTop: () => 6, paddingBottom: () => 6 }, margin: [0, 14, 0, 0], unbreakable: true });
+  if (d.dipNot) icerik.push({ text: metinDuzelt(d.dipNot), italics: true, fontSize: 9, color: IH_NOT, margin: [0, 12, 0, 0] });
+  return {
+    pageSize: 'A4', pageMargins: [65, 58, 65, 58],
+    ...(o.taslak ? { watermark: { text: 'TASLAK', color: '#c0392b', opacity: 0.08, bold: true } } : {}),
+    info: { title: d.baslik + (o.no ? ' · ' + o.no : ''), author: 'İnciroğlu Otomotiv İK' },
+    defaultStyle: { font: 'Roboto', fontSize: 11, color: '#151a23' },
+    /* bölüm başlığı sayfa sonunda yalnız kalmaz */
+    pageBreakBefore: (node, sonraki) => node.headlineLevel === 1 && sonraki.length === 0,
+    footer: (cur, top) => (top > 1 ? { text: cur + ' / ' + top, alignment: 'center', fontSize: 8, color: '#9aa3b2', margin: [0, 24, 0, 0] } : { text: '' }),
+    content: icerik
+  };
+}
 export function pdfTanimi(d, o = {}) {
+  if (d && d.bicim === 'ihtar') return ihtarPdfTanimi(d, o);
   const icerik = [];
   icerik.push({ columns: [{ text: [{ text: 'İNCİROĞLU OTOMOTİV\n', bold: true, fontSize: 11, color: LAC }, { text: 'İnsan Kaynakları', fontSize: 8.5, color: GRI }] },
     { text: (o.no ? 'Talep No: ' + o.no + '\n' : '') + (o.tarih ? 'Düzenleme: ' + o.tarih : ''), alignment: 'right', fontSize: 8.5, color: GRI }], margin: [0, 0, 0, 6] });
