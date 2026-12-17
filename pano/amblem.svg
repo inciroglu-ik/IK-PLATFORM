@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="İnciroğlu Otomotiv İK amblemi">
-  <!-- A · Ş · S (Alaaddin · Şahin · Sena): üç harf ayrı ve okunur. Harfler Source Serif 4 SemiBold (SIL OFL) anahatlarından. Koyu bordo rozet + beyaz (16.12.2026 bordo-beyaz tema). -->
+  <!-- A · Ş · S (Alaaddin · Şahin · Sena): üç harf ayrı ve okunur. Harfler Source Serif 4 SemiBold (SIL OFL) anahatlarından. Lacivert rozet + gümüş (tema geri alınınca). -->
   <defs>
-    <linearGradient id="zemin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e1f3a"/><stop offset="1" stop-color="#4c0c1c"/></linearGradient>
-    <linearGradient id="harf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+    <linearGradient id="zemin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21497d"/><stop offset="1" stop-color="#0d1f3c"/></linearGradient>
+    <linearGradient id="harf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c2cbd7"/></linearGradient>
   </defs>
   <circle cx="24" cy="24" r="23.5" fill="url(#zemin)"/>
   <circle cx="24" cy="24" r="21.6" fill="none" stroke="#ffffff" stroke-width=".8" opacity=".6"/>

@@ -1,433 +1,285 @@
 /* ==========================================================================
-   İNCİROĞLU OTOMOTİV · TEMA — BORDO + BEYAZ (16.12.2026, 2. sürüm)
-   --------------------------------------------------------------------------
-   Kullanıcı kuralı (16.12.2026): "bordo, beyaz olsun; çok koyu yerlerde
-   BEYAZ yazı, beyaz yerlerde SİYAH yazı."
-     · Koyu yüzeyler (sol menü, üst bant, başlık bölümleri, giriş ekranı):
-       gerçek bordo zemin (siyaha yakın değil) + beyaz yazı; vurgu da beyaz.
-     · Açık yüzeyler: beyaz kart + siyah yazı. Bordo yalnız zemin, çizgi,
-       düğme ve simge rengidir; açık zeminde YAZI rengi olarak kullanılmaz.
-     · Pembe, pirinç, mavimsi ara ton yok; nötrler saf gri.
-   Bu dosya İK Portalı sayfalarında EN SON yüklenir. Sayfaya özgü düzeltmeler
-   :where(:root:has(#…)) ile o sayfaya sınırlanır (özgüllük değişmez, başka
-   sayfaya taşmaz). Grafik veri renkleri (--g1…--g8, gk1…gk8) DEĞİŞMEZ.
-
-   LACİVERTE DÖNÜŞ: bu dosyanın içini boşaltmak yeterli (sayfalara dokunmadan).
-   Amblem: pano/amblem-lacivert.svg → pano/amblem.svg ve
-           pano/amblem-lacivert-192.png → pano/amblem-192.png kopyalanır.
+   İNCİROĞLU OTOMOTİV · TEMA KATMANI — LACİVERT + BEYAZ · "İNCE ÇİZGİ" (17.12.2026)
+   Renkler sayfaların kendi lacivert tasarımından gelir; bu dosya yalnız cila ekler:
+     · koyu yüzeylerde ince diyagonal şerit dokusu + yumuşak mavi ışık
+     · bölümler arasında ince taramalı şeritler
+     · açık sayfalarda yumuşak, ışıklı zemin
+     · doğru yerlerde buzlu cam (açılır menü, ipucu, bildirim, pencere arkası, sabit üst bar)
+   Yazı renklerine ve grafik veri renklerine dokunmaz.
+   Cilayı tamamen kaldırmak için bu dosyanın içini boşaltmak yeterlidir.
    ========================================================================== */
 
+/* Amblem: önbellekteki eski rozet yerine güncel lacivert dosya (sürüm etiketli) */
+.amblem { background-image: url(../pano/amblem.svg?v=20261217); }
+
+/* --------------------------------------------------------------------------
+   1 · KOKPİT KOYU YÜZEYLERİ (üst alan, anket/oryantasyon bandı, açılış ekranı)
+   kokpit.css'teki --kokpit-dokusu katman listesi olarak genişletilir:
+   sağ üstte yumuşak mavi ışık, sol altta derin lacivert ışık, çok ince şerit.
+   -------------------------------------------------------------------------- */
 :root {
-  /* ---------- ortak: bordo + yazı ---------- */
-  --bordo-koyu: #4c0f1e;
-  --bordo: #6b1628;
-  --bordo-acik: #7c1b2f;
-  --yazi: #111111;
-  --yazi-2: #3f3f3f;
-  --yazi-3: #5c5c5c;
-
-  /* ---------- kokpit.css tasarım dili (İK Dashboard + modül sayfaları) ---------- */
-  /* 975–500 bordo (koyu yüzey, düğme, simge); 400–50 saf gri */
-  --lac-975: #420d1a;
-  --lac-950: #4c0f1e;
-  --lac-900: #561122;
-  --lac-850: #5f1325;   /* kokpit yüzeyi: sol menü, üst bant */
-  --lac-800: #6b1628;   /* marka ana tonu: birincil düğme, koyu rozet */
-  --lac-700: #7c1b2f;
-  --lac-600: #8d2138;
-  --lac-500: #9e2b42;
-  --lac-400: #8a8a8a;
-  --lac-300: #c4c4c4;
-  --lac-200: #dcdcdc;
-  --lac-100: #ebebeb;
-  --lac-50:  #f4f4f4;
-
-  /* vurgu skalası (adı tarihsel "pir"): yazı tonları SİYAH, zemin tonları bordo, açık tonlar gri */
-  --pir-900: #4c0f1e;
-  --pir-800: #111111;
-  --pir-700: #111111;
-  --pir-600: #6b1628;
-  --pir-500: #7c1b2f;   /* ana vurgu: düğme, çizgi, onay kutusu */
-  --pir-400: #8d2138;   /* açık zeminde odak / alt çizgi (koyu zeminde aşağıda beyaza çekilir) */
-  --pir-300: #c4c4c4;
-  --pir-200: #dcdcdc;
-  --pir-100: #ebebeb;
-  --pir-50:  #f4f4f4;
-
-  /* nötr: saf gri (beyaz zemin) */
-  --n-0:   #ffffff;
-  --n-25:  #fcfcfc;
-  --n-50:  #f6f6f6;
-  --n-100: #efefef;
-  --n-150: #e5e5e5;
-  --n-200: #d8d8d8;
-  --n-300: #bdbdbd;
-  --n-400: #8a8a8a;
-  --n-500: #5c5c5c;
-  --n-600: #3f3f3f;
-  --n-700: #2b2b2b;
-  --n-800: #1c1c1c;
-  --n-900: #111111;
-
-  /* yazı: açık zeminde siyah, koyu zeminde beyaz */
-  --metin-1: #111111;
-  --metin-2: #3f3f3f;
-  --metin-3: #5c5c5c;
-  --metin-marka: #111111;
-  --metin-vurgu: #111111;
-  --metin-ters-1: #ffffff;
-  --metin-ters-2: #f4f4f4;
-  --metin-ters-3: #e2e2e2;
-  --metin-ters-vurgu: #ffffff;
-
-  --bilgi-100: #efefef;
-  --bilgi-600: #3f3f3f;
-  /* durum renkleri: "iyi/normal" artık mavi değil, nötr (siyah yazı + gri zemin);
-     yalnız uyarı (amber --uy-*) ve risk (kırmızı --ht-*) renkli kalır */
-  --ok-700: #111111;
-  --ok-600: #3f3f3f;
-  --ok-500: #5c5c5c;
-  --ok-200: #d4d4d4;
-  --ok-100: #ececec;
-  --ok-50:  #f5f5f5;
-  --ey-600: #4a4a4a;
-  --ey-400: #8a8a8a;
-  --ey-200: #d6d6d6;
-  --ey-100: #e8e8e8;
-
-  --yuzey-kokpit-2: #6b1628;
-  --kokpit-gradyan: linear-gradient(135deg, #741a2e 0%, #631528 50%, #521122 100%);
-  --cizgi-kokpit: rgba(255, 255, 255, .14);
-  --cizgi-kokpit-2: rgba(255, 255, 255, .26);
-  --odak-halkasi: 0 0 0 3px rgba(124, 27, 47, .25);
-  --parlama-pirinc: 0 0 0 1px rgba(255, 255, 255, .6), 0 0 16px -2px rgba(255, 255, 255, .4);
-  --gol-0: 0 0 0 1px rgba(17, 17, 17, .06);
-  --gol-1: 0 1px 2px rgba(17, 17, 17, .05), 0 0 0 1px rgba(17, 17, 17, .06);
-  --gol-2: 0 1px 2px rgba(17, 17, 17, .04), 0 6px 18px -6px rgba(17, 17, 17, .12), 0 0 0 1px rgba(17, 17, 17, .06);
-  --gol-3: 0 2px 4px rgba(17, 17, 17, .05), 0 18px 40px -14px rgba(17, 17, 17, .24), 0 0 0 1px rgba(17, 17, 17, .07);
-  --gol-yuzen: 0 10px 30px -10px rgba(17, 17, 17, .32), 0 0 0 1px rgba(17, 17, 17, .08);
-  --gol-kokpit: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 -1px 0 rgba(0, 0, 0, .2), 0 24px 48px -24px rgba(40, 8, 16, .5);
-  --gol-ic: inset 0 1px 2px rgba(17, 17, 17, .07);
-
-  /* ---------- portal / MR / tanıtım / çalışan / İK Sistemi ---------- */
-  --navy: #5f1325;
-  --navy-2: #7c1b2f;
-  --navy-900: #4c0f1e;
-  --brass: #7c1b2f;
-  --brass-2: #9e2b42;
-  --seg: #5f1325;
-  --blue: #7c1b2f;
-  --blue-d: #6b1628;
-  --blue-bg: #f2f2f2;
-  --blue-l: #ececec;
-  --blue-2: #c4c4c4;
-  --blue-50: #f4f4f4;
-  --blue-100: #e6e6e6;
-  --page: #f6f6f6;
-  --side: #ffffff;
-  --inbg: #f3f3f3;
-  --ink: #111111;
-  --ink-2: #3f3f3f;
-  --muted: #5c5c5c;
-  --line: #e2e2e2;
-  --line-2: #d4d4d4;
+  --kokpit-dokusu:
+    radial-gradient(46% 120% at 96% -14%, rgba(91, 151, 224, .17), transparent 66%),
+    radial-gradient(38% 90% at -4% 116%, rgba(37, 80, 126, .30), transparent 66%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .022) 0 1px, transparent 1px 7px);
 }
 
-/* ==========================================================================
-   1) BİRİNCİL DÜĞME, AMBLEM, TAM EKRAN / BULANIK ZEMİNLER
-   ========================================================================== */
-.btn-pirinc { background: var(--bordo-acik); border-color: var(--bordo); color: #fff; box-shadow: 0 1px 2px rgba(17, 17, 17, .18); }
-.btn-pirinc:hover { background: var(--bordo); border-color: var(--bordo-koyu); box-shadow: 0 6px 16px -6px rgba(107, 22, 40, .5); }
-/* koyu bantta birincil düğme: beyaz zemin + siyah yazı */
-.ust-sag .btn-pirinc { background: #fff; border-color: #fff; color: var(--yazi); box-shadow: none; }
-.ust-sag .btn-pirinc:hover { background: #ededed; border-color: #ededed; box-shadow: none; }
+/* Üst alanın sağ üstünde belirginleşen, sola doğru sönen şerit dokusu */
+.ust-alan::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(135deg, rgba(160, 194, 238, .075) 0 1px, transparent 1px 7px);
+  -webkit-mask-image: radial-gradient(75% 150% at 100% 0%, #000 0%, rgba(0, 0, 0, .4) 42%, transparent 76%);
+          mask-image: radial-gradient(75% 150% at 100% 0%, #000 0%, rgba(0, 0, 0, .4) 42%, transparent 76%);
+}
 
-.amblem { background-image: url(../pano/amblem.svg?v=20261216b); }
-html .oz-sahne:fullscreen { background: #3e0c18; }
+/* Dar ekranda üst alan uzun olduğundan doku yalnız sağ üst köşede kalır (başlık yazısının arkası temiz) */
+@media (max-width: 720px) {
+  .ust-alan::before {
+    -webkit-mask-image: radial-gradient(100% 46% at 100% 0%, #000 0%, rgba(0, 0, 0, .35) 45%, transparent 80%);
+            mask-image: radial-gradient(100% 46% at 100% 0%, #000 0%, rgba(0, 0, 0, .35) 45%, transparent 80%);
+  }
+}
 
-.sv-sahne { background: linear-gradient(180deg, rgba(40, 8, 16, .5) 0%, rgba(40, 8, 16, .44) 45%, rgba(40, 8, 16, .66) 100%); }
-.sv-sil-ort { background: linear-gradient(180deg, rgba(40, 8, 16, .5) 0%, rgba(40, 8, 16, .62) 100%); }
-.sv-modal-ort { background: linear-gradient(180deg, rgba(40, 8, 16, .42), rgba(40, 8, 16, .58)); }
+/* Üst alanla içerik arası: ince ışık çizgisi + yukarı doğru sönen taramalı etek */
+.ust-alan::after {
+  height: 46px; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent, rgba(91, 151, 224, .6), transparent) left bottom / 100% 1px no-repeat,
+    repeating-linear-gradient(135deg, rgba(150, 188, 238, .12) 0 1px, transparent 1px 6px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, .45) 45%, transparent 100%);
+          mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, .45) 45%, transparent 100%);
+}
 
-/* ==========================================================================
-   2) KOYU YÜZEYLER (İK Dashboard + modül sayfaları): yazı ve vurgu BEYAZ
-   ========================================================================== */
-.yan { box-shadow: inset -1px 0 0 rgba(255, 255, 255, .08); }
-.yan-oge[aria-current="page"] { background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .26); color: #fff; }
-.yan-oge[aria-current="page"]::before { background: #fff; }
-.yan-oge[aria-current="page"] svg,
-.yan-temizle,
-.mobil-sekme[aria-current="page"] svg,
-.kaput-filtre-et,
-.hg-ust,
-.uyg-ad small svg,
-.kaput-meta svg,
-.hg-hafta svg,
-.bildirim svg { color: #fff; }
-.yan-temizle:hover { background: rgba(255, 255, 255, .12); }
-.yan-ara input:focus-visible { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); }
-.dept-liste { scrollbar-color: rgba(255, 255, 255, .28) transparent; }
-.dept-satir .kutu { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); }
-.dept-satir[aria-pressed="true"] .kutu { background: #fff; color: var(--bordo); }
-.dept-satir[aria-pressed="true"] .sayi { color: #fff; }
-.bolumlu.koyu button[aria-pressed="true"] { background: rgba(255, 255, 255, .18); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
-.ust-alan::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .3), transparent); }
-.btn-koyu { border-color: rgba(255, 255, 255, .24); }
-.btn-koyu:hover { border-color: rgba(255, 255, 255, .42); }
-.avatar { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
-.mobil-sekme[aria-current="page"] { background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
-.kaput .filtre-cip { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .42); color: #fff; }
-.kaput .filtre-cip:hover { background: rgba(255, 255, 255, .2); border-color: rgba(255, 255, 255, .6); }
-.acilis-cubuk, .hg-ilerleme { background: rgba(255, 255, 255, .16); }
-.acilis-cubuk i, .hg-ilerleme i { background: #fff; }
-/* üst banttaki rol rozeti ve "hareket" çipi */
-.ust-sag .rozet, .rozet-pirinc, .hareket-cip { background: rgba(255, 255, 255, .14); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .38); }
-/* adım göstergesi (koyu zemin) */
-.adim:not(:last-child)::after { border-top-color: rgba(255, 255, 255, .7); border-right-color: rgba(255, 255, 255, .7); }
-.adim-ray { background: rgba(255, 255, 255, .12); }
-.adim-ray > i { background: #fff; }
-.adim.tamam .adim-no { background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1.5px #fff; color: #fff; }
-.adim.etkin { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
-.adim.etkin .adim-no { background: #fff; color: var(--bordo); }
-/* göstergeler: koyu zeminde beyaz yay (açık zemindeki .gosterge.acik bordo kalır) */
-.gosterge .g-iz { stroke: rgba(255, 255, 255, .16); }
-.gosterge .g-dolu { stroke: #fff; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .3)); }
-.gosterge .g-cizgi { stroke: rgba(255, 255, 255, .3); }
-.gosterge .g-cizgi.ana { stroke: rgba(255, 255, 255, .55); }
-.gosterge .g-cizgi.yanik { stroke: #fff; }
-.gosterge .g-hedef { stroke: #fff; }
-.gosterge .g-uc { fill: #fff; }
-.ipucu { box-shadow: 0 12px 28px -10px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .14); }
+/* Gösterge kümesi: buzlu cam panel (arkadaki ışık ve şerit yumuşakça bulanır) */
+.kadran-kume {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .012) 60%), rgba(6, 12, 22, .34);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+          backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: inset 0 0 0 1px var(--cizgi-kokpit), inset 0 1px 0 rgba(255, 255, 255, .07), 0 24px 48px -30px rgba(0, 0, 0, .8);
+}
 
-/* ==========================================================================
-   3) AÇIK YÜZEYLER (İK Dashboard + modül sayfaları): bordo YAZI → siyah
-      (ikon kutularındaki simgeler bordo kalır; onlar yazı değil)
-   ========================================================================== */
-.cip-bilgi, .filtre-cip, .isi-ort, .sonuc.vurgu b, .hk-oniz-baslik, .hk-oniz-satir em,
-.eg-adimlar li::before,
-.gd-temizle-btn, .gd-tablo td.tel a:hover, .gd-tablo td.ep a:hover, .gd-grup-btn b, .gd-cv-birak u,
-.oy-isimler span, .oy-no, .oy-kisi-cip, .oy-etiket-tasindi,
-.pr-temizle-btn, .pr-tablo tfoot td, .pr-resim figcaption, .pr-marka-baglanti, .pr-tablo tr.pr-grup td,
-.sv-sn-bilgi-cip, .sv-sn-dil .btn[disabled], .sv-sn-pdf, .sv-basari-no { color: var(--yazi); }
-/* pano/sayfa-*.js stilleri sayfa açıldıktan SONRA eklenir → :root ile bir kademe öne geçilir */
-:root .oz-kpi-deger, :root .oz-kutu-baslik, :root .oz-arb-deger, :root .oz-gc-bas-say, :root .oz-gc-daha,
-:root .oz-arac-sag .btn-hayalet:hover, :root .tablo td.mes-pay, :root .rp-hap[aria-pressed="true"] { color: var(--yazi); }
-/* Yönetici Özeti "giriş / çıkış" sayıları seri rengiyle yazılıyordu → siyah (etiket sırayı zaten söylüyor) */
-:root .oz-kpi-deger span[style*="color"] { color: var(--yazi) !important; }
+/* Yan menü: üstte yumuşak ışık + çok ince şerit dokusu */
+.yan {
+  background:
+    radial-gradient(420px 300px at 0% 0%, rgba(91, 151, 224, .12), transparent 70%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 7px),
+    linear-gradient(180deg, var(--lac-900) 0%, var(--lac-950) 100%);
+}
 
-/* ==========================================================================
-   4) PORTAL + MR (eski tasarım): üst bant, giriş ekranı, başlıklar
-   ========================================================================== */
-.topbar { background: linear-gradient(100deg, #4c0f1e, #5f1325 55%, #741a2e); }
-#login .hero { background: radial-gradient(1100px 560px at 15% -10%, rgba(255, 255, 255, .08) 0%, transparent 58%), linear-gradient(155deg, #4c0f1e 0%, #5f1325 55%, #7c1b2f 100%); }
-.topbar .mk, .hero .brand .mk { background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); color: #fff; }
-.topbar .tt small, .hero .brand small { color: #ececec; }
-.topbar .who { color: #f2f2f2; }
-.topbar .pill { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .45); color: #fff; }
-.hero .mid p, .hero .tags span { color: #f0f0f0; }
+/* --------------------------------------------------------------------------
+   2 · AÇIK SAYFA ZEMİNİ (kokpit sayfaları + anket/oryantasyon formu)
+   Sabit, yumuşak ışıklı zemin. html zemini aynı renkte kalır; body şeffaflaşır,
+   ışıklar body::before'da (z-index -1) durur — içerik her zaman üstte.
+   -------------------------------------------------------------------------- */
+body.pano, body.ayrilis, body.erisim, body.gorusme, body.orgsema,
+body.oryantasyon, body.talep, body.prim, body.savunma { background: transparent; }
 
-/* portal.html */
-:where(:root:has(#tiles)) .login-card h2,
-:where(:root:has(#tiles)) .home-head h1,
-:where(:root:has(#tiles)) .home-meta .chip b,
-:where(:root:has(#tiles)) .tile h3,
-:where(:root:has(#tiles)) .tile .foot,
-:where(:root:has(#tiles)) .home-note b,
-:where(:root:has(#tiles)) .vcrumb b,
-:where(:root:has(#tiles)) .vnt { color: var(--yazi); }
-:where(:root:has(#tiles)) .tile .tag { color: var(--yazi); background: #efefef; }
-:where(:root:has(#tiles)) .tile .ico { background: #f4f4f4; border-color: #e4e4e4; }
-:where(:root:has(#tiles)) .fld input:focus { border-color: var(--bordo-acik); box-shadow: 0 0 0 3.5px rgba(124, 27, 47, .13); }
+body.pano::before, body.ayrilis::before, body.erisim::before, body.gorusme::before, body.orgsema::before,
+body.oryantasyon::before, body.talep::before, body.prim::before, body.savunma::before,
+:root:has(.bant) body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1000px 660px at 106% 22%, rgba(91, 151, 224, .13), transparent 68%),
+    radial-gradient(860px 620px at -8% 102%, rgba(51, 100, 154, .09), transparent 68%),
+    radial-gradient(760px 420px at 52% 118%, rgba(140, 183, 238, .10), transparent 70%),
+    linear-gradient(180deg, #f3f6fa 0%, #f6f8fb 55%, #f0f3f8 100%);
+}
 
-/* mr.html */
-:where(:root:has(#footNote)) .head h1,
-:where(:root:has(#footNote)) .tab.on,
-:where(:root:has(#footNote)) .btn.g,
-:where(:root:has(#footNote)) thead th.sortable:hover,
-:where(:root:has(#footNote)) .nm,
-:where(:root:has(#footNote)) .kebab:hover,
-:where(:root:has(#footNote)) .modal .mh h3,
-:where(:root:has(#footNote)) .gate h2,
-:where(:root:has(#footNote)) .foot-note b { color: var(--yazi); }
-:where(:root:has(#footNote)) .badge { color: var(--yazi); background: #efefef; }
+/* --------------------------------------------------------------------------
+   3 · BÖLÜMLER ARASI İNCE ŞERİT (akış başlıkları: "02 Trend ———")
+   -------------------------------------------------------------------------- */
+.akis-cizgi {
+  height: 6px; border-radius: 1px;
+  background: repeating-linear-gradient(135deg, rgba(20, 42, 74, .26) 0 1px, transparent 1px 5px);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, .5) 45%, transparent 100%);
+          mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, .5) 45%, transparent 100%);
+}
 
-/* ==========================================================================
-   5) ÇALIŞAN BİLGİLENDİRME SAYFASI (calisan.html)
-   ========================================================================== */
-body:has(> .brand + .card) { background: linear-gradient(170deg, #6b1628, #4c0f1e); }
-body:has(> .brand + .card) .brand p { color: #ececec; }
-body:has(> .brand + .card) .brand .lg { background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); color: #fff; }
-body:has(> .brand + .card) h2 { color: var(--yazi); }
+/* --------------------------------------------------------------------------
+   4 · BUZLU CAM — açılır menüler, grafik ipucu, bildirim, pencere arkası
+   -------------------------------------------------------------------------- */
+.acilir {
+  background: rgba(255, 255, 255, .95);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+          backdrop-filter: blur(18px) saturate(180%);
+}
+.ipucu {
+  background: rgba(20, 26, 34, .86);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+          backdrop-filter: blur(12px) saturate(150%);
+}
+.bildirim {
+  background: rgba(20, 26, 34, .88);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+          backdrop-filter: blur(14px) saturate(150%);
+}
+.modal-ort {
+  background: rgba(6, 12, 22, .44);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+          backdrop-filter: blur(8px) saturate(120%);
+}
 
-/* ==========================================================================
-   6) TANITIM SAYFASI (tanitim.html)
-   ========================================================================== */
-:where(:root:has(#mnav)) a,
-:where(:root:has(#mnav)) .skip,
-:where(:root:has(#mnav)) .eyebrow,
-:where(:root:has(#mnav)) h1,
-:where(:root:has(#mnav)) h2,
-:where(:root:has(#mnav)) h3,
-:where(:root:has(#mnav)) .brand .tt,
-:where(:root:has(#mnav)) .nav a:hover,
-:where(:root:has(#mnav)) .menu-btn,
-:where(:root:has(#mnav)) .btn-g,
-:where(:root:has(#mnav)) .btn-w,
-:where(:root:has(#mnav)) .ph b,
-:where(:root:has(#mnav)) .mock-h,
-:where(:root:has(#mnav)) .mock-t b,
-:where(:root:has(#mnav)) .stat .n,
-:where(:root:has(#mnav)) .bridge,
-:where(:root:has(#mnav)) .mod .tag,
-:where(:root:has(#mnav)) .mod dd.fay,
-:where(:root:has(#mnav)) th:first-child,
-:where(:root:has(#mnav)) td:first-child,
-:where(:root:has(#mnav)) .story blockquote,
-:where(:root:has(#mnav)) .sign b,
-:where(:root:has(#mnav)) .case .ba .so b,
-:where(:root:has(#mnav)) .case .met,
-:where(:root:has(#mnav)) .quote .who b,
-:where(:root:has(#mnav)) .stack li b,
-:where(:root:has(#mnav)) .stack .bon,
-:where(:root:has(#mnav)) .faq summary,
-:where(:root:has(#mnav)) .faq summary::after,
-:where(:root:has(#mnav)) .fld label,
-:where(:root:has(#mnav)) .next li::before,
-:where(:root:has(#mnav)) .contact b { color: var(--yazi); }
-:where(:root:has(#mnav)) .hero { background: radial-gradient(1200px 500px at 85% -10%, rgba(255, 255, 255, .08), transparent 60%), linear-gradient(180deg, #4c0f1e, #5f1325); }
-:where(:root:has(#mnav)) .final { background: radial-gradient(900px 400px at 15% 0%, rgba(255, 255, 255, .08), transparent 60%), linear-gradient(180deg, #5f1325, #4c0f1e); }
-:where(:root:has(#mnav)) .hero .eyebrow,
-:where(:root:has(#mnav)) .hero h1 em { color: #fff; }
-:where(:root:has(#mnav)) .ph.dark,
-:where(:root:has(#mnav)) .hero p.sub,
-:where(:root:has(#mnav)) .ticks,
-:where(:root:has(#mnav)) .mock-top small,
-:where(:root:has(#mnav)) .price .k,
-:where(:root:has(#mnav)) .price .v small,
-:where(:root:has(#mnav)) .price p,
-:where(:root:has(#mnav)) .cd span,
-:where(:root:has(#mnav)) .final .lead,
-:where(:root:has(#mnav)) footer,
-:where(:root:has(#mnav)) footer a { color: #ececec; }
-:where(:root:has(#mnav)) .mock-pill { background: rgba(255, 255, 255, .16); color: #fff; }
+/* --------------------------------------------------------------------------
+   5 · İK PORTALI (portal.html)
+   -------------------------------------------------------------------------- */
+#home {
+  background:
+    radial-gradient(900px 560px at 102% -4%, rgba(91, 151, 224, .14), transparent 66%),
+    radial-gradient(780px 560px at -4% 104%, rgba(51, 100, 154, .09), transparent 66%),
+    radial-gradient(620px 360px at 56% 108%, rgba(201, 162, 39, .07), transparent 70%),
+    var(--page);
+}
+/* Üst bar: kaydırırken üstte kalır, arkası buzlu cam; ince şerit + pirinç-mavi alt çizgi */
+#home .topbar {
+  position: sticky; top: 0; z-index: 5;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 7px),
+    radial-gradient(520px 150px at 86% -20%, rgba(91, 151, 224, .24), transparent 70%),
+    linear-gradient(100deg, rgba(12, 28, 46, .93), rgba(19, 42, 68, .91) 60%, rgba(28, 61, 95, .90));
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+          backdrop-filter: blur(14px) saturate(160%);
+}
+#home .topbar::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(201, 162, 39, .55) 22%, rgba(91, 151, 224, .55) 70%, transparent 100%);
+}
+/* Karşılama alanının sağında sönen ince şerit motifi */
+#home .home-body { position: relative; isolation: isolate; }
+#home .home-body::before {
+  content: ''; position: absolute; z-index: -1; top: 8px; right: 0; width: min(560px, 90%); height: 250px; pointer-events: none;
+  background: repeating-linear-gradient(135deg, rgba(28, 61, 95, .12) 0 1px, transparent 1px 7px);
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .5) 50%, transparent 100%);
+          mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .5) 50%, transparent 100%);
+}
+/* "Yetkili modülleriniz" başlığından sonra ince taramalı şerit */
+#home .sec-label { display: flex; align-items: center; gap: 14px; color: #5b6673; }  /* soluk gri (2,8:1) → okunur koyu gri (5,2:1) */
+#home .sec-label::after {
+  content: ''; flex: 1; min-width: 24px; height: 6px;
+  background: repeating-linear-gradient(135deg, rgba(28, 61, 95, .24) 0 1px, transparent 1px 5px);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, .5) 45%, transparent 100%);
+          mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, .5) 45%, transparent 100%);
+}
+/* Kutucuk üzerine gelince sağ alt köşede beliren ince şerit */
+#tiles .tile { isolation: isolate; }
+#tiles .tile::before {
+  content: ''; position: absolute; z-index: -1; right: 0; bottom: 0; width: 240px; height: 160px; pointer-events: none;
+  background: repeating-linear-gradient(135deg, rgba(28, 61, 95, .13) 0 1px, transparent 1px 6px);
+  -webkit-mask-image: radial-gradient(240px 160px at 100% 100%, #000 0%, transparent 100%);
+          mask-image: radial-gradient(240px 160px at 100% 100%, #000 0%, transparent 100%);
+  opacity: 0; transition: opacity .25s ease;
+}
+#tiles .tile:hover::before, #tiles .tile:focus-visible::before { opacity: 1; }
 
-/* ==========================================================================
-   7) ORTAK GİRİŞ PENCERESİ (ortak/kimlik.js, çalışma anında eklenir → çift kimlik seçicisi)
-   ========================================================================== */
-#inc-kimlik#inc-kimlik { background: radial-gradient(900px 520px at 12% 8%, rgba(255, 255, 255, .07), transparent 62%), linear-gradient(158deg, #4c0f1e 0%, #5f1325 52%, #7c1b2f 100%); color: var(--yazi); }
-#inc-kimlik#inc-kimlik.inck-pencere { background: rgba(40, 8, 16, .55); }
-#inc-kimlik#inc-kimlik .inck-amblem { background: linear-gradient(145deg, #7c1b2f, #5f1325); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
-#inc-kimlik#inc-kimlik .inck-unvan b,
-#inc-kimlik#inc-kimlik h2,
-#inc-kimlik#inc-kimlik .inck-kutu b { color: var(--yazi); }
-#inc-kimlik#inc-kimlik input:focus { border-color: #7c1b2f; box-shadow: 0 0 0 3px rgba(124, 27, 47, .16); }
-#inc-kimlik#inc-kimlik .inck-goz.inck-acik { color: #7c1b2f; }
-#inc-kimlik#inc-kimlik button.inck-dugme { background: linear-gradient(135deg, #7c1b2f, #6b1628); box-shadow: 0 6px 16px rgba(107, 22, 40, .28); }
-#inc-kimlik#inc-kimlik button.inck-ikincil { background: #fff; color: var(--yazi); box-shadow: none; }
-#inc-kimlik#inc-kimlik .inck-baglanti a { color: var(--yazi); }
-#inc-kimlik#inc-kimlik .inck-donen { border-top-color: #7c1b2f; }
+/* --------------------------------------------------------------------------
+   6 · İK SİSTEMİ (ik.html) — Kolay İK düzeni korunur; yalnız zemin ve cam
+   -------------------------------------------------------------------------- */
+:where(:root:has(#sbLogo)) .khome,
+:where(:root:has(#sbLogo)) .pc.gray {
+  background:
+    radial-gradient(900px 560px at 104% -6%, rgba(47, 111, 237, .07), transparent 66%),
+    radial-gradient(760px 520px at -6% 106%, rgba(51, 100, 154, .07), transparent 66%),
+    var(--page);
+}
+:where(:root:has(#sbLogo)) .pop {
+  background: rgba(255, 255, 255, .95);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+          backdrop-filter: blur(16px) saturate(180%);
+}
+:where(:root:has(#sbLogo)) .ovl {
+  -webkit-backdrop-filter: blur(6px) saturate(115%);
+          backdrop-filter: blur(6px) saturate(115%);
+}
+:where(:root:has(#sbLogo)) .toast {
+  background: rgba(31, 45, 78, .9);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+          backdrop-filter: blur(12px) saturate(150%);
+}
 
-/* ==========================================================================
-   8) İK SİSTEMİ (ik.html): bağlantı, isim, sekme yazıları siyah; seçili menü bordo zemin + beyaz
-   ========================================================================== */
-:where(:root:has(#sbLogo)) a,
-:where(:root:has(#sbLogo)) .sb .coll:hover,
-:where(:root:has(#sbLogo)) .sb a.item.talep,
-:where(:root:has(#sbLogo)) .pop .pop-h b,
-:where(:root:has(#sbLogo)) .ph .ph-back,
-:where(:root:has(#sbLogo)) .ktab:hover,
-:where(:root:has(#sbLogo)) .ktab.on,
-:where(:root:has(#sbLogo)) .lnk,
-:where(:root:has(#sbLogo)) .f label .ops,
-:where(:root:has(#sbLogo)) .ar,
-:where(:root:has(#sbLogo)) .nmc a,
-:where(:root:has(#sbLogo)) .nmc .nm,
-:where(:root:has(#sbLogo)) .subtab.on,
-:where(:root:has(#sbLogo)) .tab.on,
-:where(:root:has(#sbLogo)) .ctool .fbtn.sec .v,
-:where(:root:has(#sbLogo)) .og-p,
-:where(:root:has(#sbLogo)) .og-more,
-:where(:root:has(#sbLogo)) .btn.ob,
-:where(:root:has(#sbLogo)) .pfc-dep,
-:where(:root:has(#sbLogo)) .kv2 .v.l,
-:where(:root:has(#sbLogo)) .kv2 .v a,
-:where(:root:has(#sbLogo)) .kv1 .v a,
-:where(:root:has(#sbLogo)) .kc2-h .ed,
-:where(:root:has(#sbLogo)) .crow b,
-:where(:root:has(#sbLogo)) .cp,
-:where(:root:has(#sbLogo)) .mgr2 b,
-:where(:root:has(#sbLogo)) .ast .a b,
-:where(:root:has(#sbLogo)) .bk-h small,
-:where(:root:has(#sbLogo)) .kdots,
-:where(:root:has(#sbLogo)) .izad[data-izpf]:hover span,
-:where(:root:has(#sbLogo)) .ir-f.sec .v,
-:where(:root:has(#sbLogo)) .irtbl tbody td.ad,
-:where(:root:has(#sbLogo)) .os-ok,
-:where(:root:has(#sbLogo)) .gn-n[data-izpf]:hover span,
-:where(:root:has(#sbLogo)) .tk-more,
-:where(:root:has(#sbLogo)) .ay-yonet,
-:where(:root:has(#sbLogo)) .pf-back,
-:where(:root:has(#sbLogo)) .mgr b,
-:where(:root:has(#sbLogo)) .pz td.nm,
-:where(:root:has(#sbLogo)) .gc-link,
-:where(:root:has(#sbLogo)) .kc-tools,
-:where(:root:has(#sbLogo)) .kc-link,
-:where(:root:has(#sbLogo)) .kli .t b,
-:where(:root:has(#sbLogo)) .kprof .kp-r b.lk,
-:where(:root:has(#sbLogo)) .kd-box .row a,
-:where(:root:has(#sbLogo)) .kd-item a,
-:where(:root:has(#sbLogo)) .flow .ar2,
-:where(:root:has(#sbLogo)) .g-pw button.on,
-:where(:root:has(#sbLogo)) .g-msg a,
-:where(:root:has(#sbLogo)) .g-alt a,
-:where(:root:has(#sbLogo)) .zc td.zn a,
-:where(:root:has(#sbLogo)) .br-tes:hover { color: var(--yazi); }
-/* JS'in satır içi yazdığı bordo yazılar */
-:where(:root:has(#sbLogo)) [style^="color:var(--navy)"],
-:where(:root:has(#sbLogo)) [style*=";color:var(--navy)"],
-:where(:root:has(#sbLogo)) [style^="color:var(--blue)"],
-:where(:root:has(#sbLogo)) [style*=";color:var(--blue)"],
-:where(:root:has(#sbLogo)) [style*=";color:var(--navy,"] { color: var(--yazi) !important; }
-:where(:root:has(#sbLogo)) [style*="border-left:4px solid #1e3a5f"] { border-left-color: var(--bordo) !important; }
-:where(:root:has(#sbLogo)) [style*="background:#eef3fb"] { background: #f2f2f2 !important; }
-/* JS bildirim balonu (style.cssText ile lacivert) */
-:where(:root:has(#sbLogo)) [style*="rgb(19, 42, 68)"] { background: var(--bordo) !important; }
-/* avatarlar: rastgele pastel + beyaz harf yerine bordo zemin + beyaz harf */
-:where(:root:has(#sbLogo)) .hav,
-:where(:root:has(#sbLogo)) .kav,
-:where(:root:has(#sbLogo)) .kp-av { background: var(--bordo) !important; color: #fff; }
-/* açık mavi seçim / üzerine gelme zeminleri → gri */
-:where(:root:has(#sbLogo)) .ctool .fbtn.sec,
-:where(:root:has(#sbLogo)) .ir-f.sec { background: #ececec; }
-:where(:root:has(#sbLogo)) .cp:hover,
-:where(:root:has(#sbLogo)) .kdots:hover,
-:where(:root:has(#sbLogo)) .kc2-h .ed:hover { background: #f0f0f0; }
-:where(:root:has(#sbLogo)) table.tbl tbody tr.clk:hover td,
-:where(:root:has(#sbLogo)) .og-p:hover,
-:where(:root:has(#sbLogo)) .btn.ob:hover { background: #f5f5f5; }
-:where(:root:has(#sbLogo)) .tk-d.bg { background: #f6f6f6; box-shadow: inset 0 0 0 1px var(--bordo-acik); }
-:where(:root:has(#sbLogo)) .hs-rol { background: #ececec; color: var(--yazi); }
-:where(:root:has(#sbLogo)) .og-root { border-top-color: var(--bordo); }
-:where(:root:has(#sbLogo)) .og-bos { background: #e8e8e8 !important; color: #5c5c5c !important; }
-:where(:root:has(#sbLogo)) .fbtn { color: #6b6b6b; }
-/* sol menü: beyaz zemin; üzerine gelince açık gri; seçili satır bordo zemin + beyaz yazı */
-:where(:root:has(#sbLogo)) .sb { box-shadow: inset -1px 0 0 var(--line); }
-:where(:root:has(#sbLogo)) .sb a.item:hover { background: #f0f0f0; }
-:where(:root:has(#sbLogo)) .sb a.item.on,
-:where(:root:has(#sbLogo)) .sb a.item.on:hover { background: var(--bordo); color: #fff; }
-:where(:root:has(#sbLogo)) .pop .on { background: #ececec; color: var(--yazi); }
-/* logo: "Otomotiv" siyah, "40." altı bordo çizgi */
-.sb .logo .w2, .gate .g-logo .w2 { color: var(--yazi); }
-.sb .logo .w2 u, .gate .g-logo .w2 u { border-bottom-color: var(--bordo-acik); }
-/* sabit renkli öğeler */
-.btn.o { color: var(--yazi); border-color: var(--bordo); }
-.og-logo { background: var(--bordo); }
-.pop.koyu { background: var(--bordo); border-color: var(--bordo); }
-.pop.koyu button:hover { background: var(--bordo-acik); }
-.toast { background: var(--bordo); }
-.ay-ic { background: var(--bordo); }
-.hs-chip.on { background: var(--bordo); border-color: var(--bordo); }
-.kc-ic[style*="#1f2a44"], .ati[style*="#1f2a44"] { background: var(--bordo) !important; }
-.kc-ic[style*="background:#2f6fed"], .rp-mini[style*="background:#2f6fed"] { background: var(--bordo-acik) !important; }
-/* Raporlar › "Çalışan" kategorisi: açık mavi zemin + mavi simge → gri zemin + bordo simge */
-:where(:root:has(#sbLogo)) [style*="background:#e3effd"] { background: #f2f2f2 !important; color: var(--bordo-acik) !important; }
+/* --------------------------------------------------------------------------
+   7 · MR (personel listesi) · TANITIM · ÇALIŞAN GİRİŞİ · FORM ALT/ÜST BARLARI
+   -------------------------------------------------------------------------- */
+:root:has(#footNote) body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 560px at 104% 10%, rgba(91, 151, 224, .11), transparent 66%),
+    radial-gradient(760px 520px at -6% 104%, rgba(51, 100, 154, .08), transparent 66%);
+}
+:where(:root:has(#footNote)) .topbar {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 7px),
+    radial-gradient(520px 150px at 86% -20%, rgba(91, 151, 224, .22), transparent 70%),
+    linear-gradient(100deg, var(--navy-900), var(--navy) 60%, #1c3d5f);
+}
+:where(:root:has(#footNote)) .ovl {
+  -webkit-backdrop-filter: blur(6px) saturate(115%);
+          backdrop-filter: blur(6px) saturate(115%);
+}
+
+:where(:root:has(#mnav)) .hero {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 7px),
+    radial-gradient(1200px 500px at 85% -10%, rgba(150, 186, 226, .22), transparent 60%),
+    linear-gradient(180deg, var(--navy-900), var(--navy));
+}
+:where(:root:has(#mnav)) .final {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 7px),
+    radial-gradient(900px 400px at 15% 0%, rgba(150, 186, 226, .2), transparent 60%),
+    linear-gradient(180deg, var(--navy), var(--navy-900));
+}
+:where(:root:has(#mnav)) .sticky {
+  background: rgba(255, 255, 255, .88);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+          backdrop-filter: blur(14px) saturate(160%);
+}
+
+body:has(> .brand + .card) {
+  background:
+    radial-gradient(720px 440px at 88% -4%, rgba(91, 151, 224, .20), transparent 66%),
+    radial-gradient(640px 420px at -4% 104%, rgba(201, 162, 39, .09), transparent 66%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 7px),
+    linear-gradient(170deg, #16304e, #0e2036);
+  background-attachment: fixed;
+}
+
+:where(:root:has(.bant)) .ilerleme,
+:where(:root:has(.bant)) .kaydet-bar {
+  background: rgba(255, 255, 255, .86);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+          backdrop-filter: blur(14px) saturate(160%);
+}
+
+/* --------------------------------------------------------------------------
+   8 · GİRİŞ EKRANI (ortak/kimlik.js) — çift kimlik seçici sonradan eklenen stili geçer
+   -------------------------------------------------------------------------- */
+#inc-kimlik#inc-kimlik {
+  background:
+    radial-gradient(900px 520px at 12% 8%, rgba(181, 137, 47, .14), transparent 62%),
+    radial-gradient(820px 600px at 92% 100%, rgba(91, 151, 224, .20), transparent 64%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 7px),
+    linear-gradient(158deg, #0a1c31 0%, #122a45 52%, #1b3858 100%);
+}
+#inc-kimlik#inc-kimlik.inck-pencere {
+  background: rgba(8, 20, 36, .5);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+          backdrop-filter: blur(8px) saturate(120%);
+}
+
+/* --------------------------------------------------------------------------
+   9 · ERİŞİLEBİLİRLİK VE BASKI
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-transparency: reduce) {
+  .acilir, :where(:root:has(#sbLogo)) .pop { background: #fff; }
+  .ipucu, .bildirim { background: #141a22; }
+  #home .topbar { background: linear-gradient(100deg, #0c1c2e, #132a44 60%, #1c3d5f); }
+  .acilir, .ipucu, .bildirim, .kadran-kume, .modal-ort, #home .topbar,
+  :where(:root:has(#sbLogo)) .pop, :where(:root:has(#sbLogo)) .ovl, :where(:root:has(#sbLogo)) .toast,
+  :where(:root:has(#footNote)) .ovl, :where(:root:has(#mnav)) .sticky,
+  :where(:root:has(.bant)) .ilerleme, :where(:root:has(.bant)) .kaydet-bar,
+  #inc-kimlik#inc-kimlik.inck-pencere { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media print {
+  body::before, .ust-alan::before, #home .home-body::before, #tiles .tile::before { display: none !important; }
+  .ust-alan::after { height: 1px; background: linear-gradient(90deg, transparent, rgba(91, 151, 224, .6), transparent); -webkit-mask-image: none; mask-image: none; }
+  .akis-cizgi { height: 1px; background: #d5dbe3; -webkit-mask-image: none; mask-image: none; }
+}
