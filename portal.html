@@ -178,6 +178,10 @@ var PANOLAR={
     svg:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6"/><polyline points="9 16.2 10.6 17.8 14.5 14"/>'},
   pozisyon:{ad:'Açık Pozisyonlar', tag:'Kadro', url:'https://inciroglu-ik.github.io/IK-PLATFORM/personel-talep.html#/pozisyonlar', aciklama:'Onaylı açık pozisyonlar ve personel taleplerinin onay durumu.',
     svg:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/>'},
+  /* 360 Derece Değerlendirme (18.12.2026): tüm yönetim rolleri görür. Süreci 360 yöneticisi (kurucu İK + listesi) yürütür; katılımcı kendi
+     sürecini, onaylayan yönetici ekibinin onay işlerini görür. Ham yanıtlar ve raporlar Firestore kuralıyla kilitli (d360* koleksiyonları). */
+  d360:    {ad:'360 Derece Değerlendirme', tag:'Liderlik Gelişimi', url:'https://inciroglu-ik.github.io/IK-PLATFORM/d360.html', aciklama:'Yöneticiler için gelişim amaçlı 360° geri bildirim: değerlendirici seçimi, anket, rapor ve gelişim planı.',
+    svg:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>'},
   ayrilis: {ad:'İşten Ayrılış Anketleri', tag:'Geri Bildirim', url:'https://inciroglu-ik.github.io/IK-PLATFORM/ayrilis.html', aciklama:'İstifa edenlerin ayrılış anketi sonuçları ve kişiye özel anket bağlantısı.',
     svg:'<rect x="5" y="3.5" width="14" height="17.5" rx="2"/><path d="M9 3.5h6v2.5H9z"/><polyline points="8.5 12.5 10.5 14.5 15.5 9.5"/><line x1="8.5" y1="17.5" x2="15.5" y2="17.5"/>'},
   oryantasyon: {ad:'Oryantasyon Formları', tag:'Uyum Süreci', url:'https://inciroglu-ik.github.io/IK-PLATFORM/oryantasyon.html', aciklama:'Unvanlara göre oryantasyon formları; inceleme, düzenleme ve öneriler.',
@@ -215,11 +219,11 @@ var PANOLAR={
    ROL -> GÖRÜNEN KUTUCUKLAR
    ============================================================ */
 var ROL_KUTU={
-  ik:           ['ikdash','satis','servis','yetenek','isealim','talep','pozisyon','ayrilis','oryantasyon','orgsema','mr','savunma'],   /* İK Sistemi portalda GÖSTERİLMEZ — ayrı link (ik.html) olarak erişilir */
-  direktor:     ['ikdash','satis','servis','yetenek','isealim','talep','pozisyon','ayrilis','oryantasyon','orgsema','mr','savunma'],   /* Direktör: İK Sistemi YOK. Ayrılış anketleri: yalnız İK + direktör (12.11.2026) */
-  satis_mudur:  ['satis','yetenek','isealim','talep','pozisyon','oryantasyon','orgsema','mr','savunma'],                     /* Satış müdürü: servis YOK, İK Sistemi YOK */
-  servis_mudur: ['servis','yetenek','isealim','talep','pozisyon','oryantasyon','orgsema','mr','savunma'],                    /* Servis müdürü: satış YOK, İK Sistemi YOK */
-  idari_mudur:  ['ikdash','yetenek','isealim','talep','pozisyon','oryantasyon','orgsema','mr','savunma']                     /* İdari müdür: İK Sistemi YOK */
+  ik:           ['ikdash','satis','servis','yetenek','d360','isealim','talep','pozisyon','ayrilis','oryantasyon','orgsema','mr','savunma'],   /* İK Sistemi portalda GÖSTERİLMEZ — ayrı link (ik.html) olarak erişilir */
+  direktor:     ['ikdash','satis','servis','yetenek','d360','isealim','talep','pozisyon','ayrilis','oryantasyon','orgsema','mr','savunma'],   /* Direktör: İK Sistemi YOK. Ayrılış anketleri: yalnız İK + direktör (12.11.2026) */
+  satis_mudur:  ['satis','yetenek','d360','isealim','talep','pozisyon','oryantasyon','orgsema','mr','savunma'],                     /* Satış müdürü: servis YOK, İK Sistemi YOK */
+  servis_mudur: ['servis','yetenek','d360','isealim','talep','pozisyon','oryantasyon','orgsema','mr','savunma'],                    /* Servis müdürü: satış YOK, İK Sistemi YOK */
+  idari_mudur:  ['ikdash','yetenek','d360','isealim','talep','pozisyon','oryantasyon','orgsema','mr','savunma']                     /* İdari müdür: İK Sistemi YOK */
 };                                                                       /* Oryantasyon formları: tüm yönetim rolleri (13.11.2026) · Personel talepleri + açık pozisyonlar: tüm yönetim rolleri (16.11.2026) · Organizasyon şeması: tüm yönetim rolleri (21.11.2026) */
 var ROL_ETIKET={ik:'İK / Tam Yetki',direktor:'Direktör',satis_mudur:'Satış Müdürü',servis_mudur:'Servis Müdürü',idari_mudur:'İdari Müdür'};
 
@@ -229,7 +233,7 @@ var ROL_ETIKET={ik:'İK / Tam Yetki',direktor:'Direktör',satis_mudur:'Satış M
    rolleri ve kapsamı (marka vb.) İK'nın yönettiği 'hesaplar' kaydından gelir. Verilere erişim
    Firestore güvenlik kurallarıyla sunucuda denetlenir.
    ============================================================ */
-ROL_KUTU.mudur=['yetenek','isealim','talep','pozisyon','oryantasyon','orgsema','mr','savunma'];       /* Departman müdürü */
+ROL_KUTU.mudur=['yetenek','d360','isealim','talep','pozisyon','oryantasyon','orgsema','mr','savunma'];       /* Departman müdürü */
 ROL_ETIKET.mudur='Departman Müdürü';
 var ROL_ONCELIK=['ik','direktor','idari_mudur','satis_mudur','servis_mudur','mudur'];
 var $=function(id){return document.getElementById(id);};
@@ -263,7 +267,7 @@ function kutularim(k){
   if(k.kurucu) set.push('bordro');                                     /* yalnız kurucu: bordro & bütçe planlama (16.12.2026) */
   if(k.kurucu||k.prim) set.push('prim');                               /* yalnız erişim listesi (+ listeyi kuran kurucu) */
   if(k.kurucu||k.gorusme) set.push('gorusme');                         /* yalnız görüşme erişim listesi (+ kurucu) */
-  return ['ikdash','satis','servis','yetenek','isealim','gorusme','talep','pozisyon','savunma','ayrilis','oryantasyon','orgsema','mr','prim','bordro','erisim','ajanofisi'].filter(function(id){ return set.indexOf(id)>=0; });
+  return ['ikdash','satis','servis','yetenek','d360','isealim','gorusme','talep','pozisyon','savunma','ayrilis','oryantasyon','orgsema','mr','prim','bordro','erisim','ajanofisi'].filter(function(id){ return set.indexOf(id)>=0; });
 }
 /* Erişim Gözden Geçirme rozeti (yalnız kurucu): { ton:'kotu'|'uyari'|'iyi', metin, aciklama } — modül hesaplayınca çağırır */
 window.portalErisimRozet=function(r){

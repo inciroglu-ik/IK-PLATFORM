@@ -10,9 +10,10 @@ rules_version = '2';
 //            uidBag/{uid}   (Firebase oturumu ↔ hesap bağı; kişi yalnız geçerli
 //                            aktivasyon koduyla KENDİ bağını kurar)
 //  hid     : SHA-256("inciroglu-hesap|" + TC Kimlik No) — belge adlarında TC yoktur.
-//  Herkese açık yalnız dört uç vardır: iş başvurusu OLUŞTURMA ve portal erişim talebi
+//  Herkese açık yalnız beş uç vardır: iş başvurusu OLUŞTURMA ve portal erişim talebi
 //  OLUŞTURMA (ikisi de sıkı alan denetimiyle, okuma yok) ve tahmin edilemez anahtarla
-//  tek bir sınav kaydı (aday sınavı) ile tek bir ayrılış anketi kaydı (12.11.2026).
+//  tek bir sınav kaydı (aday sınavı), tek bir ayrılış anketi kaydı (12.11.2026) ve tek bir 360 değerlendirme
+//  bağlantısı (18.12.2026; yalnız dönem açıkken ve son gün geçmeden, bir kez).
 //  Ayrıntılı açıklama ve değişiklik süreci: guvenlik/README.md
 //  Yayın   : Firebase Konsolu → Firestore Database → Kurallar (Rules) → Yayınla.
 // =============================================================================
@@ -147,7 +148,13 @@ service cloud.firestore {
     function svKorumasi(h) {
       return !exists(yol('savunmaAyar', 'erisim')) || (!(h in svListe()) && !(h in svTamListe())) || kurucuHesap() || (gecerli() && benimHid() == h);
     }
-    function listeKorumasi(h) { return primKorumasi(h) && gorusmeKorumasi(h) && svKorumasi(h); }
+    // 360 KORUMASI (18.12.2026): 360 Derece Değerlendirme yöneticileri listesindeki (d360Ayar/erisim) hesaplar da aynı biçimde
+    // korunur (ham değerlendirme yanıtlarına başka bir İK kullanıcısı listedeki hesabı devralarak erişemez).
+    function d360Liste() { return get(yol('d360Ayar', 'erisim')).data.hidler; }
+    function d360Korumasi(h) {
+      return !exists(yol('d360Ayar', 'erisim')) || !(h in d360Liste()) || kurucuHesap() || (gecerli() && benimHid() == h);
+    }
+    function listeKorumasi(h) { return primKorumasi(h) && gorusmeKorumasi(h) && svKorumasi(h) && d360Korumasi(h); }
     // Savunma Talepleri İK ekibi = kurucu hesap + savunmaAyar/erisim listesi (kullanımı: SAVUNMA TALEPLERİ bölümü ve svEposta)
     function svIk() { return kurucuHesap() || (gecerli() && exists(yol('savunmaAyar', 'erisim')) && (benimHid() in svListe() || benimHid() in svTamListe())); }
     // (12.12.2026) SİLME YETKİSİ (savunmaAyar/erisim.silme, isteğe bağlı, en çok 5, İK ekibinin alt kümesi; listeyi yalnız kurucu
@@ -654,7 +661,7 @@ service cloud.firestore {
     match /epostaKuyrugu/{id} {
       allow read: if ik();
       allow create: if request.resource.data.keys().hasOnly(['kime', 'kimeAd', 'konu', 'html', 'kaynak', 'ilgili', 'durum', 'olusturma', 'olusturan', 'sablon'])
-        && (!('sablon' in request.resource.data) || request.resource.data.sablon in ['direktor', 'ik', 'onay', 'kapanis', 'revize'])
+        && (!('sablon' in request.resource.data) || request.resource.data.sablon in ['direktor', 'ik', 'onay', 'kapanis', 'revize', 'davet', 'hatirlatma'])
         && request.resource.data.kime is string && request.resource.data.kime.matches('[a-z0-9._%+-]+@inciroglu[.]com[.]tr')
         && metin(request.resource.data.kimeAd, 120) && !request.resource.data.kimeAd.matches('.*[@,;"].*')
         && metin(request.resource.data.konu, 200)
@@ -1435,6 +1442,309 @@ service cloud.firestore {
       allow get, list: if kurucuHesap();
       allow create, update: if kurucuHesap() && ay.matches('20[0-9]{2}-(0[1-9]|1[0-2])') && egGecerli(request.resource.data);
       allow delete: if false;
+    }
+
+    // ====================================================== 360 DERECE DEĞERLENDİRME (18.12.2026)
+    // Sayfalar: d360.html (portal kutucuğu) · d360-anket.html#d_<32 onaltılık> (değerlendiricinin bağlantısı; oturum gerekmez).
+    // Model, kural seti (1–24) ve rapor motoru: ortak/d360-model.js. İlke: yalnız gelişim amaçlı; kimin ne puan verdiği hiçbir
+    // ekranda gösterilmez. 360 YÖNETİCİSİ = kurucu İK hesabı + kurucunun d360Ayar/erisim listesine eklediği İK hesapları (en çok 5).
+    //  · d360Donem/{YYYY-N}          dönem ve aşama — her geçerli hesap okur (kişisel veri yok), 360 yöneticisi yazar
+    //  · d360Katilimci/{dönem__hid}  katılımcı + değerlendirici listesi — 360 yöneticisi, kişinin kendisi, onaylayan yöneticisi.
+    //                                "ref" (k_ + 24 onaltılık, rastgele, değişmez) davet kayıtlarındaki katılımcı bağıdır: bağlantıyı
+    //                                tutan değerlendirici hid'i (TC özeti) görmez. 360 yöneticisi katılımcı olamaz (ham yanıtı okur).
+    //  · d360Davet/{d_…}             kişiye özel bağlantı + HAM YANIT — bağlantıyla YALNIZ bekleyen kayıt okunur ve dönem açıkken,
+    //                                son gün geçmeden BİR KEZ tamamlanır ya da geri çevrilir; ham yanıtları yalnız 360 yöneticisi
+    //                                okur; yanıtı hiç kimse (360 yöneticisi dahil) sonradan yazamaz/değiştiremez
+    //  · d360Oz/{dönem__hid}         öz değerlendirme bağlantısı (yöneticisi göremesin diye katılımcı kaydından ayrı tutulur)
+    //  · d360Rapor/{dönem__hid}      rapor — kişi yalnız YAYINLANMIŞ kendi raporunu okur; yöneticisi raporu OKUYAMAZ;
+    //                                yayınlanan raporun sonucu donar
+    //  · d360Plan/{dönem__hid}       gelişim planı — kişi yazar; yöneticisi (taslak dışında) okur, onaylar, takip notu EKLER
+    //  · d360Kurum/{dönem}           isimsiz kurum raporu — yayınlanınca direktörler ve İK okur
+    //  · d360Ayar/erisim             360 yöneticileri listesi — yalnız kurucu yazar
+    function d360Yon() {
+      return kurucuHesap()
+        || (ik() && exists(yol('d360Ayar', 'erisim')) && benimHid() in get(yol('d360Ayar', 'erisim')).data.hidler);
+    }
+    function d360KimlikUygun(id, d) {
+      return d.donem is string && d.donem.matches('20[0-9]{2}-[1-9]')
+        && d.hid is string && d.hid.matches('[0-9a-f]{64}') && id == d.donem + '__' + d.hid;
+    }
+    match /d360Ayar/{id} {
+      allow get: if ik();
+      allow create, update: if kurucuHesap() && id == 'erisim'
+        && request.resource.data.keys().hasOnly(['hidler', 'guncelleme', 'guncelleyen'])
+        && request.resource.data.hidler is list && request.resource.data.hidler.size() <= 5
+        && request.resource.data.guncelleme == request.time && request.resource.data.guncelleyen == hesap().ad;
+      allow delete: if kurucuHesap();
+    }
+
+    // Aşama yalnız İLERİ gider (hazirlik → aday → anket → rapor → gelisim → kapandi); yeni dönem hazırlıkta açılır.
+    function d360DonemGecerli(d) {
+      let y = request.resource.data;
+      let sira = {'hazirlik': 0, 'aday': 1, 'anket': 2, 'rapor': 3, 'gelisim': 4, 'kapandi': 5};
+      return d.matches('20[0-9]{2}-[1-9]')
+        && y.keys().hasOnly(['ad', 'durum', 'tarihler', 'model', 'uzatma', 'imha', 'olusturma', 'olusturan', 'guncelleme', 'guncelleyen'])
+        && metin(y.ad, 80) && y.ad.size() > 0
+        && y.durum in ['hazirlik', 'aday', 'anket', 'rapor', 'gelisim', 'kapandi']
+        && (resource == null ? y.durum == 'hazirlik' : sira[y.durum] >= sira[resource.data.durum])
+        && y.tarihler is map && y.tarihler.keys().hasOnly(['adayBitis', 'anketBas', 'anketBitis'])
+        && y.guncelleme == request.time;
+    }
+    match /d360Donem/{d} {
+      allow get, list: if gecerli();
+      allow create, update: if d360Yon() && d360DonemGecerli(d);
+      allow delete: if d360Yon() && resource.data.durum == 'hazirlik';
+    }
+
+    function d360KatAlanlari() {
+      return ['donem', 'hid', 'ref', 'ad', 'unvan', 'departman', 'birim', 'yoneticiHid', 'yoneticiAd', 'durum', 'liste', 'sayac', 'planDurum',
+              'yoneticiNot', 'gonderim', 'onay', 'gorusme', 'olusturma', 'olusturan', 'guncelleme', 'guncelleyen'];
+    }
+    function d360KatYonetim(id) {
+      let y = request.resource.data;
+      return d360Yon() && y.keys().hasOnly(d360KatAlanlari()) && d360KimlikUygun(id, y)
+        && y.ref is string && y.ref.matches('k_[0-9a-f]{24}') && (resource == null || y.ref == resource.data.ref)
+        && metin(y.ad, 80) && y.yoneticiHid is string
+        && y.durum in ['hazirlik', 'aday', 'onayda', 'onaylandi', 'kesin', 'anket', 'rapor', 'yayinda']
+        && y.liste is list && y.liste.size() <= 20;
+    }
+    // 360 yöneticisi (listedeki ya da kurucu hesap) katılımcı olarak eklenemez: kendi ham yanıtlarını okuyabilirdi.
+    function d360KatilimciOlabilir(h) {
+      return (!exists(yol('d360Ayar', 'erisim')) || !(h in d360Liste()))
+        && (!exists(yol('hesaplar', h))
+            || (get(yol('hesaplar', h)).data.get('olusturan', '') != 'kurulum'
+                && (!exists(yol('kurulum', 'tek')) || get(yol('hesaplar', h)).data.get('uid', '') != get(yol('kurulum', 'tek')).data.uid)));
+    }
+    // Saklama süresi (Kural 23, 24 ay) dolan KAPANMIŞ dönemin kayıtlarını yalnız kurucu hesap siler.
+    function d360SaklamaSilme(donem) {
+      return kurucuHesap() && get(yol('d360Donem', donem)).data.durum == 'kapandi';
+    }
+    // Katılımcı: seçim aşamasında listesini düzenler ve yöneticisine gönderir (aday → aday | onayda).
+    function d360KatKisi() {
+      let o = resource.data;
+      let y = request.resource.data;
+      return gecerli() && o.hid == benimHid()
+        && o.durum == 'aday' && y.durum in ['aday', 'onayda']
+        && y.diff(o).affectedKeys().hasOnly(['liste', 'durum', 'gonderim', 'guncelleme', 'guncelleyen'])
+        && y.liste is list && y.liste.size() <= 20
+        && y.guncelleme == request.time && y.guncelleyen == hesap().ad
+        && get(yol('d360Donem', o.donem)).data.durum == 'aday';
+    }
+    // Onaylayan yönetici: onaydaki listeyi onaylar ya da gerekçe yazarak geri gönderir (onayda → onaylandi | aday).
+    function d360KatYonetici() {
+      let o = resource.data;
+      let y = request.resource.data;
+      return gecerli() && o.yoneticiHid == benimHid() && o.hid != benimHid()
+        && o.durum == 'onayda' && y.durum in ['onaylandi', 'aday']
+        && y.diff(o).affectedKeys().hasOnly(['liste', 'durum', 'yoneticiNot', 'onay', 'guncelleme', 'guncelleyen'])
+        && y.liste is list && y.liste.size() <= 20
+        && metin(y.get('yoneticiNot', ''), 600)
+        && (y.durum == 'onaylandi' || y.get('yoneticiNot', '').size() > 0)
+        && y.guncelleme == request.time && y.guncelleyen == hesap().ad;
+    }
+    // Gelişim planı durumunun katılımcı kaydındaki yansıması (yönetici taslak planı okuyamadığı için):
+    // kişi taslak/onayda, yöneticisi onaylandi/revize yazar. Yansıma, aynı toplu yazmadaki planın durumuyla aynı olmalı
+    // (getAfter): planla katılımcı kaydı birbirinden kopamaz.
+    function d360KatPlan(id) {
+      let o = resource.data;
+      let y = request.resource.data;
+      return gecerli() && o.durum == 'yayinda'
+        && y.diff(o).affectedKeys().hasOnly(['planDurum', 'guncelleme']) && y.guncelleme == request.time
+        && ((o.hid == benimHid() && y.planDurum in ['taslak', 'onayda'])
+          || (o.yoneticiHid == benimHid() && o.hid != benimHid() && y.planDurum in ['onaylandi', 'revize']))
+        && getAfter(yol('d360Plan', id)).data.durum == y.planDurum;
+    }
+    match /d360Katilimci/{id} {
+      allow get, list: if d360Yon() || (gecerli() && (resource.data.hid == benimHid() || resource.data.yoneticiHid == benimHid()));
+      allow create: if d360KatYonetim(id) && d360KatilimciOlabilir(request.resource.data.hid);
+      allow update: if d360KatYonetim(id) || d360KatKisi() || d360KatYonetici() || d360KatPlan(id);
+      // Anket başladıktan sonra katılımcı silinemez (davetler ve rapor ona bağlıdır); seçim aşamasında çıkarılabilir.
+      allow delete: if (d360Yon() && resource.data.durum in ['hazirlik', 'aday', 'onayda', 'onaylandi', 'kesin'])
+        || d360SaklamaSilme(resource.data.donem);
+    }
+
+    function d360Anahtar(t) { return t is string && t.matches('d_[0-9a-f]{32}'); }
+    function d360Maddeler() {
+      return ['so1', 'so2', 'so3', 'so4', 'ey1', 'ey2', 'ey3', 'ey4', 'il1', 'il2', 'il3', 'il4', 'ib1', 'ib2', 'ib3', 'ib4',
+              'kv1', 'kv2', 'kv3', 'kv4', 'do1', 'do2', 'do3', 'do4', 'ge1', 'ge2', 'ge3', 'ge4', 'mo1', 'mo2', 'mo3', 'mo4',
+              'mu1', 'mu2', 'mu3', 'mu4'];
+    }
+    // 36 maddenin TAMAMI 0–5 tam sayı (0 = gözlemlemedim), en az yarısı (18) puanlı; açık uçlular metin (≤1000, HTML yok).
+    function d360CevapGecerli(c) {
+      return c is map && c.keys().hasOnly(['p', 'devam', 'basla', 'birak']) && c.keys().hasAll(['p', 'devam', 'basla', 'birak'])
+        && c.p is map && c.p.keys().hasOnly(d360Maddeler()) && c.p.keys().hasAll(d360Maddeler())
+        && c.p.values().hasOnly([0, 1, 2, 3, 4, 5])
+        && c.p.values().removeAll([0]).size() >= 18
+        && metin(c.devam, 1000) && metin(c.basla, 1000) && metin(c.birak, 1000);
+    }
+    // Son gün (YYYY-AA-GG) dahil; dönem "anket" aşamasında değilse bağlantı çalışmaz.
+    function d360SonGun(son) {
+      let p = son.split('-');
+      return son is string && son.matches('20[0-9]{2}-[0-9]{2}-[0-9]{2}')
+        && request.time < timestamp.date(int(p[0]), int(p[1]), int(p[2])) + duration.value(1, 'd');
+    }
+    function d360Acik(o) { return get(yol('d360Donem', o.donem)).data.durum == 'anket' && d360SonGun(o.son); }
+    function d360Tamamlama() {
+      let o = resource.data;
+      let y = request.resource.data;
+      return o.durum == 'bekliyor' && y.durum == 'tamamlandi'
+        && y.diff(o).affectedKeys().hasOnly(['durum', 'cevaplar', 'tamamlanma'])
+        && y.tamamlanma == request.time
+        && d360CevapGecerli(y.cevaplar)
+        && d360Acik(o);
+    }
+    function d360Cekilme() {
+      let o = resource.data;
+      let y = request.resource.data;
+      return o.durum == 'bekliyor' && o.grup != 'oz' && y.durum == 'cekildi'
+        && y.diff(o).affectedKeys().hasOnly(['durum', 'cekilmeNedeni', 'tamamlanma'])
+        && y.tamamlanma == request.time
+        && y.cekilmeNedeni in ['gozlem', 'cikar', 'diger']
+        && d360Acik(o);
+    }
+    function d360DavetAlanlari() {
+      return ['donem', 'donemAd', 'katilimci', 'kAd', 'kUnvan', 'grup', 'ad', 'unvan', 'dept', 'eposta', 'son', 'ozet', 'durum',
+              'bildirim', 'sonBildirim', 'olusturma', 'olusturan'];
+    }
+    function d360EpostaUygun(e) { return e is string && (e == '' || e.matches('[a-z0-9._%+-]+@inciroglu[.]com[.]tr')); }
+    // Bağlantıyı yalnız 360 yöneticisi üretir; "ozet" anahtarın SHA-256 özetidir (e-posta göndericisi kaydı bununla bulur,
+    // anahtar kuyruğa yazılmaz). Yeni kayıtta yanıt alanı YOKTUR.
+    function d360DavetOlustur(t) {
+      let y = request.resource.data;
+      return d360Yon() && d360Anahtar(t)
+        && y.keys().hasOnly(d360DavetAlanlari())
+        && y.durum == 'bekliyor'
+        && y.grup in ['oz', 'yonetici', 'ast', 'esduzey', 'diger']
+        && y.donem is string && y.donem.matches('20[0-9]{2}-[1-9]')
+        && y.katilimci is string && y.katilimci.matches('k_[0-9a-f]{24}')
+        && y.ozet == hashing.sha256(t).toHexString().lower()
+        && metin(y.ad, 80) && metin(y.kAd, 80) && metin(y.kUnvan, 80) && metin(y.unvan, 80) && metin(y.dept, 60) && metin(y.donemAd, 80)
+        && d360EpostaUygun(y.eposta)
+        && y.olusturma == request.time;
+    }
+    // 360 yöneticisi: e-posta, son gün, gönderim sayacı; bekleyen bağlantıyı iptal eder ya da kapatır. Yanıta DOKUNAMAZ.
+    function d360DavetYonetim() {
+      let o = resource.data;
+      let y = request.resource.data;
+      return d360Yon()
+        && y.diff(o).affectedKeys().hasOnly(['durum', 'eposta', 'son', 'bildirim', 'sonBildirim'])
+        && (y.durum == o.durum || (o.durum == 'bekliyor' && y.durum in ['iptal', 'kapandi']))
+        && d360EpostaUygun(y.eposta);
+    }
+    match /d360Davet/{t} {
+      allow get: if (d360Anahtar(t) && resource.data.durum == 'bekliyor') || d360Yon();
+      allow list: if d360Yon();
+      allow create: if d360DavetOlustur(t);
+      allow update: if (d360Anahtar(t) && (d360Tamamlama() || d360Cekilme())) || d360DavetYonetim();
+      // Ham yanıt yalnız tüm raporlar teslim edilip gelişim aşamasına geçildikten sonra (KVKK imhası) silinir:
+      // raporlar hesaplanmadan istenmeyen yanıtlar ayıklanamaz (aşama da geri alınamaz).
+      allow delete: if d360Yon() && get(yol('d360Donem', resource.data.donem)).data.durum in ['gelisim', 'kapandi'];
+    }
+
+    match /d360Oz/{id} {
+      allow get: if d360Yon() || (gecerli() && resource.data.hid == benimHid());
+      allow list: if d360Yon();
+      allow create, update: if d360Yon()
+        && request.resource.data.keys().hasOnly(['donem', 'hid', 'anahtar']) && d360KimlikUygun(id, request.resource.data)
+        && d360Anahtar(request.resource.data.anahtar);
+      allow delete: if d360Yon();
+    }
+
+    function d360RaporGecerli(id) {
+      let y = request.resource.data;
+      return d360Yon()
+        && y.keys().hasOnly(['donem', 'hid', 'ad', 'unvan', 'departman', 'birim', 'durum', 'sonuc', 'yayin', 'gorusme', 'guncelleme', 'guncelleyen'])
+        && d360KimlikUygun(id, y) && y.durum in ['taslak', 'yayinda', 'yetersiz'] && y.sonuc is map
+        && (resource == null || resource.data.durum != 'yayinda'
+            || !y.diff(resource.data).affectedKeys().hasAny(['sonuc', 'hid', 'donem', 'durum']));
+    }
+    match /d360Rapor/{id} {
+      allow get: if d360Yon() || (gecerli() && resource.data.hid == benimHid() && resource.data.durum == 'yayinda');
+      allow list: if d360Yon();
+      allow create, update: if d360RaporGecerli(id);
+      // yayınlanan (kişiyle paylaşılan) rapor silinmez; saklama süresi dolan kapanmış dönemde yalnız kurucu siler
+      allow delete: if (d360Yon() && resource.data.durum != 'yayinda') || d360SaklamaSilme(resource.data.donem);
+    }
+
+    function d360PlanAlani(a) {
+      return a is map && a.keys().hasOnly(['y', 'neden', 'hedef', 'e70', 'e20', 'e10', 'olcut', 'destek', 'tarih'])
+        && a.y in ['so', 'ey', 'il', 'ib', 'kv', 'do', 'ge', 'mo', 'mu']
+        && metin(a.neden, 300) && metin(a.hedef, 300) && metin(a.e70, 400) && metin(a.e20, 400) && metin(a.e10, 300)
+        && metin(a.olcut, 300) && metin(a.destek, 300) && a.tarih is string && a.tarih.size() <= 10;
+    }
+    function d360PlanIcerik(l) {
+      return l is list && l.size() >= 1 && l.size() <= 3 && d360PlanAlani(l[0])
+        && (l.size() < 2 || d360PlanAlani(l[1])) && (l.size() < 3 || d360PlanAlani(l[2]));
+    }
+    function d360EkipGecerli(e) {
+      return e is map && e.keys().hasOnly(['yapildi', 'tarih', 'not']) && e.yapildi is bool
+        && e.tarih is string && e.tarih.size() <= 10 && metin(e.not, 300);
+    }
+    // Takip notu yalnız EKLENİR (öncekiler değişmez, en çok 12); yazanın rolü ve adı sabittir.
+    function d360TakipEki(o, y, yazan) {
+      let n = o.takip.size();
+      return y.takip is list && n < 12 && y.takip.size() == n + 1 && y.takip[0:n] == o.takip
+        && y.takip[n] is map && y.takip[n].keys().hasOnly(['ay', 'tarih', 'ilerleme', 'not', 'yazan', 'ad'])
+        && y.takip[n].ay in [3, 6] && y.takip[n].ilerleme in [1, 2, 3, 4, 5]
+        && metin(y.takip[n].not, 600) && y.takip[n].not.size() > 0
+        && y.takip[n].yazan == yazan && y.takip[n].ad == hesap().ad
+        && y.takip[n].tarih is string && y.takip[n].tarih.size() == 10;
+    }
+    function d360PlanAlanlari() {
+      return ['donem', 'hid', 'ad', 'yoneticiHid', 'yoneticiAd', 'durum', 'alanlar', 'ekip', 'takip', 'yoneticiNot', 'onay',
+              'olusturma', 'guncelleme', 'guncelleyen'];
+    }
+    // Plan yalnız raporu YAYINLANMIŞ katılımcı tarafından, katılımcı kaydındaki yöneticiyle oluşturulur.
+    function d360PlanOlustur(id) {
+      let y = request.resource.data;
+      let k = get(yol('d360Katilimci', id)).data;
+      return gecerli() && y.keys().hasOnly(d360PlanAlanlari())
+        && d360KimlikUygun(id, y) && y.hid == benimHid() && k.hid == benimHid()
+        && k.durum == 'yayinda' && get(yol('d360Rapor', id)).data.durum == 'yayinda'
+        && y.donem == k.donem && y.ad == k.ad && y.yoneticiHid == k.yoneticiHid && y.yoneticiAd == k.yoneticiAd
+        && y.durum in ['taslak', 'onayda'] && d360PlanIcerik(y.alanlar)
+        && y.ekip == { 'yapildi': false, 'tarih': '', 'not': '' } && y.takip == []
+        && y.olusturma == request.time && y.guncelleme == request.time && y.guncelleyen == hesap().ad;
+    }
+    function d360PlanKisi() {
+      let o = resource.data;
+      let y = request.resource.data;
+      return gecerli() && o.hid == benimHid()
+        && y.guncelleme == request.time && y.guncelleyen == hesap().ad
+        && ((o.durum in ['taslak', 'revize', 'onaylandi'] && y.durum in ['taslak', 'onayda']
+              && y.diff(o).affectedKeys().hasOnly(['alanlar', 'durum', 'guncelleme', 'guncelleyen']) && d360PlanIcerik(y.alanlar))
+          || (y.diff(o).affectedKeys().hasOnly(['ekip', 'guncelleme', 'guncelleyen']) && d360EkipGecerli(y.ekip))
+          || (o.durum == 'onaylandi' && y.diff(o).affectedKeys().hasOnly(['takip', 'guncelleme', 'guncelleyen'])
+              && d360TakipEki(o, y, 'kisi')));
+    }
+    function d360PlanYonetici() {
+      let o = resource.data;
+      let y = request.resource.data;
+      return gecerli() && o.yoneticiHid == benimHid() && o.hid != benimHid()
+        && y.guncelleme == request.time && y.guncelleyen == hesap().ad
+        && ((o.durum == 'onayda' && y.durum in ['onaylandi', 'revize']
+              && y.diff(o).affectedKeys().hasOnly(['durum', 'yoneticiNot', 'onay', 'guncelleme', 'guncelleyen'])
+              && metin(y.get('yoneticiNot', ''), 600) && (y.durum == 'onaylandi' || y.get('yoneticiNot', '').size() > 0))
+          || (o.durum == 'onaylandi' && y.diff(o).affectedKeys().hasOnly(['takip', 'guncelleme', 'guncelleyen'])
+              && d360TakipEki(o, y, 'yonetici')));
+    }
+    match /d360Plan/{id} {
+      allow get: if d360Yon()
+        || (gecerli() && (resource.data.hid == benimHid() || (resource.data.yoneticiHid == benimHid() && resource.data.durum != 'taslak')));
+      allow list: if d360Yon();
+      allow create: if d360PlanOlustur(id);
+      allow update: if d360PlanKisi() || d360PlanYonetici();
+      allow delete: if d360Yon();
+    }
+
+    match /d360Kurum/{d} {
+      allow get: if d360Yon() || ((rol('direktor') || ik()) && resource.data.yayin == true);
+      allow list: if d360Yon();
+      allow create, update: if d360Yon() && d.matches('20[0-9]{2}-[1-9]')
+        && request.resource.data.keys().hasOnly(['donem', 'sonuc', 'yayin', 'guncelleme', 'guncelleyen'])
+        && request.resource.data.sonuc is map && request.resource.data.yayin is bool
+        && request.resource.data.guncelleme == request.time;
+      allow delete: if d360Yon();
     }
   }
 }

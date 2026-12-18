@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>360 Derece Değerlendirme · İnciroğlu Otomotiv</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f1b2d">
+<link rel="icon" href="pano/amblem.svg?v=20261217" type="image/svg+xml">
+<link rel="icon" href="pano/amblem-192.png?v=20261217" sizes="192x192">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pano/kokpit.css">
+<style>
+/* 360 Derece Değerlendirme — değerlendiricinin bağlantıyla açtığı tek sayfa (giriş gerektirmez; telefon öncelikli).
+   Renk ve yazı tokenları pano/kokpit.css'ten gelir; burada yalnız sayfa yerleşimi var. */
+html { background: var(--yuzey-sayfa); }
+body { margin: 0; min-height: 100vh; color: var(--metin-1); font-family: var(--font-sans); -webkit-text-size-adjust: 100%; }
+.bant { background: var(--kokpit-dokusu), var(--kokpit-gradyan); color: var(--metin-ters-1); padding: 22px 16px 70px; }
+.bant-ic, .govde { max-width: 780px; margin: 0 auto; }
+.marka { display: flex; align-items: center; gap: 12px; }
+.marka-isaret { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(191,205,226,.22); font-family: var(--font-serif); font-weight: 600; font-size: 17px; color: #fff; flex: none; }
+.marka b { display: block; font-size: 14px; font-weight: 600; letter-spacing: .01em; }
+.marka small { display: block; font-size: 12px; color: var(--metin-ters-3); margin-top: 1px; }
+.ust-etiket-b { display: inline-block; margin-top: 24px; font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--pir-300, #e9d5a8); }
+.bant h1 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(24px, 5.4vw, 32px); line-height: 1.2; margin: 8px 0 8px; color: #fff; }
+.bant p { margin: 0; color: var(--metin-ters-2); font-size: 15px; line-height: 1.6; max-width: 640px; }
+.govde { padding: 0 16px 56px; margin-top: -46px; position: relative; }
+.kart { background: var(--yuzey-kart); border-radius: 18px; box-shadow: var(--gol-2); border: 1px solid var(--cizgi-1); padding: 22px 20px; margin-bottom: 16px; }
+.kart h2 { font-family: var(--font-serif); font-size: 19px; font-weight: 600; color: var(--metin-marka); margin: 0 0 4px; }
+.kart .alt { font-size: 13.5px; color: var(--metin-3); margin: 0 0 14px; line-height: 1.55; }
+.kisi-kart { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
+.kisi-kart b { display: block; font-size: 18px; font-weight: 700; line-height: 1.3; }
+.kisi-kart span { display: block; font-size: 13.5px; color: var(--metin-3); margin-top: 2px; }
+.kisi-kart .kisi-avatar { width: 54px; height: 54px; margin: 0; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(145deg, var(--lac-600, #2e5e8c), var(--lac-800, #132a46)); color: #fff; font-weight: 700; font-size: 18px; line-height: 1; letter-spacing: .04em; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.rol-bant { margin-top: 14px; padding: 11px 14px; border-radius: 12px; background: var(--pir-50); border: 1px solid var(--pir-200, #ecdcb8); font-size: 14px; line-height: 1.5; color: var(--metin-1); }
+.rol-bant b { color: var(--pir-800, #6b4f1d); }
+.guvence { display: grid; gap: 10px; margin-top: 14px; }
+.guvence div { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; font-size: 14px; line-height: 1.55; color: var(--metin-2); }
+.guvence svg { width: 20px; height: 20px; color: var(--pir-600); margin-top: 1px; }
+details.ipucu { margin-top: 14px; border-top: 1px solid var(--cizgi-1); padding-top: 12px; }
+details.ipucu summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--metin-marka); }
+details.ipucu ul { margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: var(--metin-2); }
+.yetkinlik-bas { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.yetkinlik-bas small { font-size: 12px; font-weight: 600; color: var(--metin-3); white-space: nowrap; }
+.olcek-satir { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.15fr); gap: 5px; margin: 2px 0 4px; position: sticky; top: 46px; z-index: 5; background: var(--yuzey-kart); padding: 6px 0; }
+.olcek-satir span { font-size: 10.5px; text-align: center; color: var(--metin-3); font-weight: 600; line-height: 1.2; }
+.madde { padding: 14px 0; border-top: 1px solid var(--cizgi-1); }
+.madde:first-of-type { border-top: 0; }
+.madde-metin { display: flex; gap: 8px; align-items: baseline; font-size: 15px; font-weight: 600; line-height: 1.45; margin-bottom: 10px; }
+.madde-metin i { font-style: normal; color: var(--metin-3); font-size: 12px; font-weight: 700; min-width: 24px; }
+.madde.eksik .madde-metin { color: var(--ht-700); }
+.puanlar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.15fr); gap: 5px; }
+.puan { position: relative; display: grid; place-items: center; align-content: center; gap: 1px; min-height: 52px; padding: 4px 2px; border: 1px solid var(--cizgi-2); border-radius: 11px; cursor: pointer; text-align: center; color: var(--metin-2); background: var(--yuzey-kart); transition: background .15s, border-color .15s, color .15s; }
+.puan b { font-size: 17px; font-weight: 700; line-height: 1; color: var(--metin-1); }
+.puan small { font-size: 10px; font-weight: 600; line-height: 1.15; }
+.puan.gy { background: var(--n-50); }
+.puan.gy small { font-size: 10.5px; }
+.puan input { position: absolute; opacity: 0; pointer-events: none; }
+.puan:hover { border-color: var(--pir-300); }
+.puan:has(input:checked) { background: var(--lac-700, #1b3a5e); border-color: var(--lac-700, #1b3a5e); color: #fff; }
+.puan:has(input:checked) b { color: #fff; }
+.puan.gy:has(input:checked) { background: var(--n-600, #4b5565); border-color: var(--n-600, #4b5565); }
+.puan:has(input:focus-visible) { box-shadow: var(--odak-halkasi); }
+.uyari-metni { display: none; font-size: 12.5px; color: var(--ht-700); margin-top: 8px; font-weight: 500; }
+.madde.eksik .uyari-metni { display: block; }
+.soru { padding: 14px 0; border-top: 1px solid var(--cizgi-1); }
+.soru:first-of-type { border-top: 0; padding-top: 2px; }
+.soru label { display: block; font-size: 15px; font-weight: 600; line-height: 1.45; margin: 0 0 8px; }
+.soru label small { font-weight: 500; color: var(--metin-3); font-size: 12.5px; }
+textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; color: var(--metin-1); border: 1px solid var(--cizgi-2); border-radius: 12px; padding: 11px 13px; background: var(--yuzey-kart); min-height: 92px; resize: vertical; line-height: 1.5; }
+textarea:focus { outline: none; border-color: var(--pir-500); box-shadow: var(--odak-halkasi); }
+.sayac { font-size: 11.5px; color: var(--metin-3); text-align: right; margin-top: 4px; }
+.ilerleme { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--cizgi-1); padding: 10px 16px; display: none; }
+.ilerleme.acik { display: block; }
+.ilerleme-ic { max-width: 780px; margin: 0 auto; display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--metin-2); font-weight: 600; }
+.ilerleme-cubuk { flex: 1; height: 6px; border-radius: 6px; background: var(--n-150); overflow: hidden; }
+.ilerleme-cubuk i { display: block; height: 100%; width: 0; background: var(--pir-600); border-radius: 6px; transition: width .25s; }
+.gonder-alan { display: grid; gap: 10px; }
+.btn-gonder { height: 52px; font-size: 16px; font-weight: 600; border-radius: 14px; justify-content: center; width: 100%; }
+.btn-gonder[disabled] { opacity: .6; cursor: progress; }
+.hata-kutu { display: none; background: var(--ht-50); color: var(--ht-700); border: 1px solid var(--ht-200); border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5; }
+.hata-kutu.acik { display: block; }
+.cekil-dugme { background: none; border: 0; color: var(--metin-3); font: inherit; font-size: 13.5px; text-decoration: underline; cursor: pointer; justify-self: center; padding: 6px; }
+.cekil-panel { display: none; }
+.cekil-panel.acik { display: block; }
+.secenek { position: relative; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 10px 14px; border: 1px solid var(--cizgi-2); border-radius: 12px; cursor: pointer; font-size: 15px; background: var(--yuzey-kart); margin-top: 8px; }
+.secenek input { position: absolute; opacity: 0; pointer-events: none; }
+.secenek .isaret { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--cizgi-3); flex: none; }
+.secenek input:checked + .isaret { border-color: var(--pir-600); background: var(--pir-600); box-shadow: inset 0 0 0 3px #fff; }
+.secenek:has(input:checked) { border-color: var(--pir-500); background: var(--pir-50); }
+.dipnot { font-size: 12.5px; color: var(--metin-3); line-height: 1.6; text-align: center; margin-top: 10px; }
+.durum { text-align: center; padding: 34px 22px; }
+.durum-ikon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 14px; background: var(--ok-50); color: var(--ok-700); box-shadow: inset 0 0 0 1px var(--ok-200); }
+.durum-ikon.hata { background: var(--uy-50); color: var(--uy-700); box-shadow: inset 0 0 0 1px var(--uy-200); }
+.durum-ikon svg { width: 30px; height: 30px; }
+.durum h2 { font-size: 22px; margin-bottom: 8px; }
+.durum p { color: var(--metin-2); font-size: 15px; line-height: 1.65; margin: 0 auto; max-width: 480px; }
+.yukleniyor { text-align: center; padding: 40px 20px; color: var(--metin-3); font-size: 14px; }
+.yukleniyor i { display: block; width: 34px; height: 34px; margin: 0 auto 12px; border-radius: 50%; border: 3px solid var(--n-150); border-top-color: var(--pir-600); animation: don 0.9s linear infinite; }
+@keyframes don { to { transform: rotate(360deg); } }
+[hidden] { display: none !important; }
+@media (max-width: 520px) {
+  .kart { padding: 18px 14px; border-radius: 16px; }
+  .puanlar { gap: 4px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .puan { min-height: 50px; border-radius: 10px; }
+  .puan.gy { grid-column: 1 / -1; min-height: 38px; }
+  .puan small { font-size: 9px; }
+  .olcek-satir { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+<link rel="stylesheet" href="ortak/tema.css?v=20261217">
+</head>
+<body>
+<div class="ilerleme" id="ilerleme" aria-hidden="true"><div class="ilerleme-ic"><span id="ilerlemeMetin">0 / 36</span><div class="ilerleme-cubuk"><i id="ilerlemeCubuk"></i></div></div></div>
+<header class="bant">
+  <div class="bant-ic">
+    <div class="marka"><span class="marka-isaret" aria-hidden="true">İ</span><div><b>İnciroğlu Otomotiv</b><small>İnsan Kaynakları</small></div></div>
+    <span class="ust-etiket-b" id="ustEtiket">360 Derece Değerlendirme</span>
+    <h1 id="baslik">360 Derece Değerlendirme</h1>
+    <p id="giris">Bağlantınız denetleniyor…</p>
+  </div>
+</header>
+<main class="govde" id="govde">
+  <div class="kart yukleniyor" id="yukleniyor"><i></i>Değerlendirme yükleniyor…</div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { initializeFirestore, doc, getDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import * as M from "./ortak/d360-model.js";
+
+/* Bağlantı: d360-anket.html#d_<32 onaltılık>. Anahtar adresin # bölümünde durur (sunucuya ve başka sitelere gönderilmez).
+   Güvenlik kuralı (guvenlik/firestore.rules → d360Davet): bu anahtarla yalnız BEKLEYEN kayıt okunur ve BİR KEZ tamamlanır
+   (ya da "değerlendiremiyorum" ile kapatılır); dönem anket aşamasında değilse yanıt kabul edilmez. Yanıtlar ayrı ayrı
+   kimseye gösterilmez: rapor yalnız grup ortalamasıyla (en az 3 yanıt) üretilir, sonra ham yanıtlar imha edilir. */
+const app = initializeApp({
+  apiKey: "AIzaSyCWlB0nU-ETZxuo9xa6gG4VMYVu09P3fnE",
+  authDomain: "yetenek-havuzu.firebaseapp.com",
+  projectId: "yetenek-havuzu",
+  storageBucket: "yetenek-havuzu.firebasestorage.app",
+  messagingSenderId: "714642441227",
+  appId: "1:714642441227:web:bf49ac51367c6d9437b30e"
+}, "d360-anket");
+const db = initializeFirestore(app, { experimentalForceLongPolling: true });
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const trKucuk = (s) => String(s || '').replace(/İ/g, 'i').replace(/I/g, 'ı').toLocaleLowerCase('tr');
+const baslikYap = (s) => trKucuk(s).split(/\s+/).filter(Boolean).map((w) => w.charAt(0).toLocaleUpperCase('tr') + w.slice(1)).join(' ');
+const tarihYaz = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); return m ? m[3] + '.' + m[2] + '.' + m[1] : ''; };
+const SVG = (y) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + y + '</svg>';
+const IKON_OK = SVG('<polyline points="20 6 9 17 4 12"/>');
+const IKON_UYARI = SVG('<circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12.5"/><circle cx="12" cy="16" r=".6" fill="currentColor"/>');
+const IKON_KILIT = SVG('<rect x="5.5" y="10.5" width="13" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>');
+const IKON_HEDEF = SVG('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>');
+const IKON_SAAT = SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>');
+
+const anahtar = (location.hash || '').replace(/^#/, '').trim();
+/* Taslak anahtarı bağlantı kodunun kendisi değil, özetidir: cihazın yerel deposunu gören biri
+   (ortak bilgisayar, tarayıcı eklentisi) buradan çalışır bir anket bağlantısı elde edemez. */
+let TASLAK = '';
+async function taslakAnahtari(a) {
+  try {
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('d360-taslak|' + a));
+    return 'd360-taslak-' + [...new Uint8Array(h)].slice(0, 12).map((x) => x.toString(16).padStart(2, '0')).join('');
+  } catch (e) { return ''; } /* güvenli bağlam yoksa taslak tutulmaz */
+}
+const taslakSil = () => { if (!TASLAK) return; try { localStorage.removeItem(TASLAK); } catch (e) { /* yok say */ } };
+let K = null;           /* davet kaydı */
+let OZ = false;         /* öz değerlendirme mi */
+
+function durumGoster(tur, baslik, metin, eylem) {
+  $('ilerleme').classList.remove('acik');
+  $('giris').textContent = tur === 'ok' ? 'Katkınız için teşekkür ederiz.' : 'İnciroğlu Otomotiv · İnsan Kaynakları';
+  const k = document.createElement('section');
+  k.className = 'kart durum';
+  k.setAttribute('role', tur === 'ok' ? 'status' : 'alert');
+  k.innerHTML = '<div class="durum-ikon' + (tur === 'ok' ? '' : ' hata') + '">' + (tur === 'ok' ? IKON_OK : IKON_UYARI) + '</div><h2>' + esc(baslik) + '</h2><p>' + esc(metin) + '</p>';
+  if (eylem) { const b = document.createElement('button'); b.className = 'btn btn-pirinc'; b.style.marginTop = '18px'; b.type = 'button'; b.textContent = eylem.metin; b.onclick = eylem.fn; k.append(b); }
+  $('govde').replaceChildren(k);
+  window.scrollTo({ top: 0 });
+  window.__ANKET_DURUM = tur;
+}
+const GECERSIZ = ['Bağlantı geçersiz ya da kapanmış', 'Bu değerlendirme bağlantısı geçersiz, daha önce kullanılmış ya da anket süresi dolmuş. Bir sorun olduğunu düşünüyorsanız İnsan Kaynakları ile iletişime geçebilirsiniz.'];
+
+/* ---------------------------------------------------------------- yükle */
+async function yukle() {
+  if (!M.anahtarGecerli(anahtar)) { durumGoster('hata', GECERSIZ[0], GECERSIZ[1]); return; }
+  TASLAK = await taslakAnahtari(anahtar);
+  let snap;
+  try {
+    snap = await Promise.race([getDoc(doc(db, 'd360Davet', anahtar)), new Promise((_, r) => setTimeout(() => r(Object.assign(new Error('zaman aşımı'), { code: 'zaman' })), 20000))]);
+  } catch (e) {
+    if (e && e.code === 'permission-denied') { taslakSil(); durumGoster('hata', GECERSIZ[0], GECERSIZ[1]); return; }
+    durumGoster('hata', 'Bağlantı kurulamadı', 'İnternet bağlantınızı kontrol edip tekrar deneyin.', { metin: 'Tekrar dene', fn: () => location.reload() });
+    return;
+  }
+  if (!snap.exists() || snap.data().durum !== 'bekliyor' || !M.GRUPLAR[snap.data().grup]) { taslakSil(); durumGoster('hata', GECERSIZ[0], GECERSIZ[1]); return; }
+  K = snap.data();
+  OZ = K.grup === 'oz';
+  /* Kural 14: son gün dahil açık; sonrası güvenlik kuralınca da reddedilir */
+  const sonGun = M.tarihCoz(K.son);
+  if (sonGun && Date.now() >= new Date(sonGun.getFullYear(), sonGun.getMonth(), sonGun.getDate() + 1).getTime()) {
+    taslakSil();
+    durumGoster('hata', 'Anket süresi doldu', 'Bu değerlendirmenin son günü ' + tarihYaz(K.son) + ' idi. Süre uzatıldıysa İnsan Kaynakları size bağlantıyı yeniden iletecektir.');
+    return;
+  }
+  formuKur();
+}
+
+/* ---------------------------------------------------------------- form */
+function formuKur() {
+  const kAd = baslikYap(K.kAd || '');
+  const ilk = baslikYap(String(K.ad || '').trim().split(/\s+/)[0] || '');
+  const bas = kAd.split(/\s+/).filter(Boolean);
+  $('ustEtiket').textContent = '360 Derece Değerlendirme' + (K.donemAd ? ' · ' + K.donemAd : '');
+  $('baslik').textContent = ilk ? 'Merhaba ' + ilk : '360 Derece Değerlendirme';
+  $('giris').textContent = OZ
+    ? 'Kendi liderlik davranışlarınızı, çalışma arkadaşlarınızın da yanıtlayacağı aynı sorularla değerlendirin. Yaklaşık 10–15 dakika sürer.'
+    : 'Birlikte çalıştığınız bir yöneticinin gelişimine katkıda bulunmanızı rica ediyoruz. Yaklaşık 10–15 dakika sürer.';
+  const son = tarihYaz(K.son);
+  const grupMetni = OZ
+    ? 'Bu sizin <b>öz değerlendirmenizdir</b>; raporunuzda “Kendisi” olarak yer alır ve diğerlerinin görüşüyle karşılaştırılır.'
+    : K.grup === 'yonetici'
+      ? '<b>Yönetici</b> olarak yanıtınız raporda ayrı gösterilir. Adınız yazılmaz, ancak tek yönetici olduğunuz için bilinir.'
+      : 'Yanıtınız <b>en az 3 kişilik grup ortalaması</b> içinde gösterilir; kimin ne puan verdiği hiç kimseye gösterilmez. Yorumlar kimliğinizi ele vermeyecek biçimde, karışık sırayla verilir.';
+  const olcekBas = '<div class="olcek-satir" aria-hidden="true">' + M.OLCEK.map((o) => '<span>' + esc(o.ad) + '</span>').join('') + '<span>' + esc(M.GOZLEM_YOK.kisa) + '</span></div>';
+  let sira = 0;
+  const yetkinlikHtml = M.YETKINLIKLER.map((y, yi) =>
+    '<section class="kart" aria-labelledby="y_' + y.k + '"><div class="yetkinlik-bas"><h2 id="y_' + y.k + '">' + esc(y.ad) + '</h2><small>' + (yi + 1) + ' / ' + M.YETKINLIKLER.length + '</small></div>' +
+      '<p class="alt">' + esc(y.tanim) + '</p>' + olcekBas +
+      y.maddeler.map((m) => {
+        sira++;
+        return '<div class="madde" data-madde="' + m.k + '" role="radiogroup" aria-label="' + esc(m.m) + '">' +
+          '<div class="madde-metin"><i>' + sira + '.</i><span>' + esc(m.m) + '</span></div>' +
+          '<div class="puanlar">' + M.OLCEK.map((o) => '<label class="puan" title="' + esc(o.ad) + '"><input type="radio" name="p_' + m.k + '" value="' + o.v + '" aria-label="' + esc(o.ad) + '"><b>' + o.v + '</b><small>' + esc(o.kisa) + '</small></label>').join('') +
+            '<label class="puan gy" title="' + esc(M.GOZLEM_YOK.ad) + '"><input type="radio" name="p_' + m.k + '" value="0" aria-label="' + esc(M.GOZLEM_YOK.ad) + '"><small>' + esc(M.GOZLEM_YOK.kisa) + '</small></label></div>' +
+          '<span class="uyari-metni">Lütfen bir seçenek işaretleyin (gözlemlemediyseniz son seçeneği).</span></div>';
+      }).join('') + '</section>').join('');
+  $('govde').innerHTML =
+    '<section class="kart" aria-labelledby="b0"><h2 id="b0" class="gizli-baslik" style="position:absolute;left:-9999px">Değerlendirdiğiniz kişi</h2>' +
+      '<div class="kisi-kart"><span class="kisi-avatar" aria-hidden="true">' + esc(((bas[0] || '?')[0] + ((bas[bas.length - 1] || ' ')[0] || '')).toLocaleUpperCase('tr')) + '</span>' +
+        '<div><b>' + esc(kAd) + '</b><span>' + esc(K.kUnvan || '') + (OZ ? '' : ' · değerlendirdiğiniz kişi') + '</span></div></div>' +
+      '<div class="rol-bant">' + esc(M.GRUPLAR[K.grup].rol) + '.' + (son ? ' Son gün: <b>' + esc(son) + '</b>.' : '') + '</div>' +
+      '<div class="guvence">' +
+        '<div>' + IKON_HEDEF + '<span>Bu değerlendirme <b>yalnız gelişim amaçlıdır</b>; prim, ücret, terfi ya da disiplin kararlarında kullanılmaz.</span></div>' +
+        '<div>' + IKON_KILIT + '<span>' + grupMetni + ' Rapor hazırlandıktan sonra tek tek yanıtlar silinir.</span></div>' +
+        '<div>' + IKON_SAAT + '<span>' + M.MADDELER.length + ' kısa madde ve 3 isteğe bağlı açık uçlu soru. Yanıtlarınız gönderene kadar yalnız bu cihazda taslak olarak saklanır.</span></div>' +
+      '</div>' +
+      '<details class="ipucu"><summary>Adil değerlendirme için 5 ipucu</summary><ul>' + M.PUANLAMA_IPUCLARI.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></details>' +
+    '</section>' +
+    yetkinlikHtml +
+    '<section class="kart" aria-labelledby="bA"><h2 id="bA">Açık uçlu sorular</h2><p class="alt">İsteğe bağlıdır ama en değerli kısım burasıdır. Davranışı ve etkisini yazın; isim, sağlık, din gibi kişisel bilgi yazmayın.</p>' +
+      M.ACIK_UCLU.map((a) => '<div class="soru"><label for="a_' + a.k + '">' + esc(OZ ? a.ozSoru : a.soru) + ' <small>(isteğe bağlı)</small></label><textarea id="a_' + a.k + '" maxlength="' + M.ACIK_SINIR + '"></textarea><div class="sayac" id="s_' + a.k + '">0 / ' + M.ACIK_SINIR + '</div></div>').join('') +
+    '</section>' +
+    '<section class="gonder-alan"><div class="hata-kutu" id="hataKutu" role="alert"></div>' +
+      '<button class="btn btn-pirinc btn-gonder" id="gonder" type="button">Değerlendirmeyi gönder</button>' +
+      (OZ ? '' : '<button class="cekil-dugme" id="cekilAc" type="button">Bu kişiyi değerlendiremiyorum</button>' +
+        '<div class="kart cekil-panel" id="cekilPanel"><h2>Değerlendiremiyorum</h2><p class="alt">Nedeninizi seçin. Anket kapanır ve İnsan Kaynakları gerekirse başka bir değerlendirici belirler.</p>' +
+          [['gozlem', 'Bu kişiyle yeterince birlikte çalışmadım / gözlemleme fırsatım olmadı'], ['cikar', 'Yakınlık ya da çıkar çatışması nedeniyle tarafsız olamam'], ['diger', 'Başka bir neden']]
+            .map(([v, t]) => '<label class="secenek"><input type="radio" name="cekil" value="' + v + '"><span class="isaret"></span><span>' + esc(t) + '</span></label>').join('') +
+          '<div class="hata-kutu" id="cekilHata" role="alert" style="margin-top:10px"></div>' +
+          '<button class="btn btn-gonder" id="cekilGonder" type="button" style="margin-top:12px">Anketi kapat</button></div>') +
+      '<p class="dipnot">Gönderdikten sonra yanıtlar değiştirilemez; bağlantı tek kullanımlıktır.</p></section>';
+  $('ilerleme').classList.add('acik');
+  const form = $('govde');
+  form.addEventListener('change', (e) => { const m = e.target.closest('.madde'); if (m) m.classList.remove('eksik'); ilerlemeGuncelle(); taslakKaydet(); });
+  form.addEventListener('input', (e) => { if (e.target.matches('textarea')) { sayacGuncelle(e.target); taslakKaydet(); } });
+  $('gonder').addEventListener('click', gonder);
+  if (!OZ) {
+    $('cekilAc').addEventListener('click', () => { $('cekilPanel').classList.toggle('acik'); if ($('cekilPanel').classList.contains('acik')) $('cekilPanel').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    $('cekilGonder').addEventListener('click', cekil);
+  }
+  taslakYukle();
+  ilerlemeGuncelle();
+  window.__ANKET_DURUM = 'form';
+}
+function sayacGuncelle(t) { const s = $('s_' + t.id.slice(2)); if (s) s.textContent = t.value.length + ' / ' + M.ACIK_SINIR; }
+const secili = (ad) => { const x = document.querySelector('input[name="' + ad + '"]:checked'); return x ? x.value : ''; };
+function ilerlemeGuncelle() {
+  const n = M.MADDE_ANAHTARLARI.filter((k) => secili('p_' + k) !== '').length;
+  $('ilerlemeMetin').textContent = n + ' / ' + M.MADDE_ANAHTARLARI.length + ' madde';
+  $('ilerlemeCubuk').style.width = Math.round((n / M.MADDE_ANAHTARLARI.length) * 100) + '%';
+}
+function cevaplariTopla() {
+  const p = {};
+  M.MADDE_ANAHTARLARI.forEach((k) => { const v = secili('p_' + k); if (v !== '') p[k] = +v; });
+  const c = { p };
+  M.ACIK_UCLU.forEach((a) => { c[a.k] = M.metinTemizle($('a_' + a.k).value, M.ACIK_SINIR); });
+  return c;
+}
+function taslakKaydet() { if (!TASLAK) return; try { localStorage.setItem(TASLAK, JSON.stringify(cevaplariTopla())); } catch (e) { /* yok say */ } }
+function taslakYukle() {
+  if (!TASLAK) return;
+  let t = null; try { t = JSON.parse(localStorage.getItem(TASLAK) || 'null'); } catch (e) { t = null; }
+  if (!t || typeof t !== 'object') return;
+  Object.entries(t.p || {}).forEach(([k, v]) => { const x = document.querySelector('input[name="p_' + CSS.escape(k) + '"][value="' + CSS.escape(String(v)) + '"]'); if (x) x.checked = true; });
+  M.ACIK_UCLU.forEach((a) => { if (typeof t[a.k] === 'string' && $('a_' + a.k)) { $('a_' + a.k).value = t[a.k]; sayacGuncelle($('a_' + a.k)); } });
+}
+
+/* ---------------------------------------------------------------- gönder / değerlendiremiyorum */
+const zamanAsimi = () => new Promise((_, r) => setTimeout(() => r(Object.assign(new Error('zaman aşımı'), { code: 'zaman' })), 20000));
+let gonderiliyor = false;
+async function gonder() {
+  if (gonderiliyor) return;
+  const hk = $('hataKutu'); hk.classList.remove('acik');
+  document.querySelectorAll('.madde.eksik').forEach((x) => x.classList.remove('eksik'));
+  const c = cevaplariTopla();
+  const eksik = M.MADDE_ANAHTARLARI.filter((k) => !(k in c.p)).map((k) => document.querySelector('[data-madde="' + k + '"]')).filter(Boolean);
+  if (eksik.length) {
+    eksik.forEach((x) => x.classList.add('eksik'));
+    hk.textContent = eksik.length + ' madde yanıtlanmadı. Kırmızıyla işaretlenen maddeleri tamamlayın (gözlemlemediyseniz “Gözlemlemedim”i seçin).';
+    hk.classList.add('acik');
+    eksik[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  const gerekli = Math.ceil(M.MADDE_ANAHTARLARI.length * M.KURAL.GECERLI_ORAN);
+  if (M.puanliSayi(c.p) < gerekli) {
+    hk.textContent = 'Maddelerin en az yarısını (' + gerekli + ') puanlamanız gerekiyor; şu an ' + M.puanliSayi(c.p) + ' madde puanlı.' + (OZ ? '' : ' Bu kişiyi yeterince gözlemlemediyseniz aşağıdaki “Bu kişiyi değerlendiremiyorum” bağlantısını kullanın.');
+    hk.classList.add('acik');
+    return;
+  }
+  const hata = M.cevapDenetle(c);
+  if (hata) { hk.textContent = 'Yanıtlar doğrulanamadı (' + hata + '). Sayfayı yenileyip tekrar deneyin.'; hk.classList.add('acik'); return; }
+  gonderiliyor = true;
+  const b = $('gonder'); b.disabled = true; b.textContent = 'Gönderiliyor…';
+  try {
+    await Promise.race([updateDoc(doc(db, 'd360Davet', anahtar), { durum: 'tamamlandi', cevaplar: c, tamamlanma: serverTimestamp() }), zamanAsimi()]);
+    taslakSil();
+    durumGoster('ok', 'Değerlendirmeniz alındı', OZ
+      ? 'Teşekkür ederiz. Raporunuz, çalışma arkadaşlarınızın yanıtları tamamlandıktan sonra İnsan Kaynakları ile yapacağınız geri bildirim görüşmesinde sizinle paylaşılacak.'
+      : 'Zaman ayırıp görüşlerinizi paylaştığınız için teşekkür ederiz. Yanıtınız yalnız grup ortalaması içinde kullanılacak.');
+  } catch (e) {
+    gonderiliyor = false; b.disabled = false; b.textContent = 'Değerlendirmeyi gönder';
+    if (e && e.code === 'permission-denied') taslakSil();
+    hk.textContent = e && e.code === 'permission-denied'
+      ? 'Değerlendirme gönderilemedi: bağlantı artık geçerli değil (daha önce gönderilmiş ya da anket süresi dolmuş olabilir). İnsan Kaynakları ile görüşün.'
+      : 'Değerlendirme gönderilemedi. İnternet bağlantınızı kontrol edip yeniden “Değerlendirmeyi gönder”e basın; yanıtlarınız bu cihazda saklanıyor.';
+    hk.classList.add('acik');
+  }
+}
+async function cekil() {
+  if (gonderiliyor) return;
+  const h = $('cekilHata'); h.classList.remove('acik');
+  const n = secili('cekil');
+  if (!n) { h.textContent = 'Lütfen bir neden seçin.'; h.classList.add('acik'); return; }
+  gonderiliyor = true;
+  const b = $('cekilGonder'); b.disabled = true; b.textContent = 'Kapatılıyor…';
+  try {
+    await Promise.race([updateDoc(doc(db, 'd360Davet', anahtar), { durum: 'cekildi', cekilmeNedeni: n, tamamlanma: serverTimestamp() }), zamanAsimi()]);
+    taslakSil();
+    durumGoster('ok', 'Anket kapatıldı', 'Bildiriminiz için teşekkür ederiz. İnsan Kaynakları gerekirse başka bir değerlendirici belirleyecek.');
+  } catch (e) {
+    gonderiliyor = false; b.disabled = false; b.textContent = 'Anketi kapat';
+    h.textContent = e && e.code === 'permission-denied' ? 'Bağlantı artık geçerli değil.' : 'İşlem tamamlanamadı; internet bağlantınızı kontrol edip tekrar deneyin.';
+    h.classList.add('acik');
+  }
+}
+
+yukle();
+</script>
+</body>
+</html>

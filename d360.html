@@ -1,0 +1,1922 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>360 Derece Değerlendirme · İnciroğlu Otomotiv</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1b2d">
+<link rel="icon" href="pano/amblem.svg?v=20261217" type="image/svg+xml">
+<link rel="icon" href="pano/amblem-192.png?v=20261217" sizes="192x192">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pano/kokpit.css">
+<link rel="stylesheet" href="pano/pano.css">
+<style>
+/* 360 Derece Değerlendirme — İK Portalı kutucuğu. Kabuk ve bileşenler İK Dashboard ile ortaktır (pano/*.css, pano/ortak.js);
+   burada yalnız sekme çubuğu, süreç adımları, liste düzenleyici, rapor ve baskı düzeni var. */
+body.d360 .ust-marka { display: flex; }
+.d3-sekmeler { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 18px; padding: 6px; background: var(--yuzey-kart); border: 1px solid var(--cizgi-1); border-radius: 14px; box-shadow: var(--gol-1); }
+.d3-sekmeler button { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 10px; border: 0; background: transparent; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--metin-2); cursor: pointer; }
+.d3-sekmeler button svg { width: 16px; height: 16px; }
+.d3-sekmeler button:hover { background: var(--n-100); color: var(--metin-1); }
+.d3-sekmeler button[aria-selected="true"] { background: var(--lac-700, #1b3a5e); color: #fff; }
+.d3-sekmeler .rozet-sayi { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--ht-600, #c0392b); color: #fff; font-size: 11px; display: inline-grid; place-items: center; }
+.d3-pg { display: grid; gap: 18px; }
+.d3-adimlar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.d3-adim { position: relative; border: 1px solid var(--cizgi-1); border-radius: 12px; padding: 12px 12px 12px 14px; background: var(--n-50); min-width: 0; }
+.d3-adim b { display: block; font-size: 13px; font-weight: 700; color: var(--metin-1); }
+.d3-adim small { display: block; font-size: 11.5px; color: var(--metin-3); margin-top: 3px; line-height: 1.4; }
+.d3-adim i { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--metin-3); }
+.d3-adim.bitti { background: var(--ok-50, #eef8f1); border-color: var(--ok-200, #bfe3cb); }
+.d3-adim.bitti i { color: var(--ok-700); }
+.d3-adim.simdi { background: var(--lac-700, #1b3a5e); border-color: var(--lac-700, #1b3a5e); box-shadow: 0 10px 24px -12px rgba(15,27,45,.6); }
+.d3-adim.simdi b, .d3-adim.simdi i { color: #fff; }
+.d3-adim.simdi small { color: rgba(255,255,255,.78); }
+.d3-ara { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.d3-ara .btn { height: 34px; padding: 0 12px; font-size: 13px; }
+.d3-ara .bosluk { flex: 1; }
+.d3-tablo { width: 100%; border-collapse: collapse; font-size: 13px; }
+.d3-tablo th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--metin-3); padding: 9px 10px; border-bottom: 1px solid var(--cizgi-2); background: var(--n-50); white-space: nowrap; }
+.d3-tablo td { padding: 10px; border-bottom: 1px solid var(--cizgi-1); vertical-align: middle; }
+.d3-tablo td.sag, .d3-tablo th.sag { text-align: right; font-variant-numeric: tabular-nums; }
+.d3-tablo td.orta, .d3-tablo th.orta { text-align: center; }
+.d3-tablo tr.tik { cursor: pointer; }
+.d3-tablo tr.tik:hover td { background: var(--n-50); }
+.d3-tablo tr.acik td { background: var(--lac-50, #eef3f9); }
+.d3-tablo .ad b { display: block; font-weight: 600; color: var(--metin-1); }
+.d3-tablo .ad small { display: block; color: var(--metin-3); font-size: 12px; margin-top: 1px; }
+.d3-tablo-kap { overflow-x: auto; }
+.d3-islem { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.d3-islem .btn { height: 30px; padding: 0 10px; font-size: 12px; white-space: nowrap; }
+.d3-islem .btn svg { width: 14px; height: 14px; }
+.d3-esik { display: inline-flex; align-items: baseline; gap: 3px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.d3-esik.ok { color: var(--ok-700); }
+.d3-esik.ht { color: var(--ht-700); }
+.d3-esik.bos { color: var(--metin-3); font-weight: 500; }
+.d3-sorun { display: grid; gap: 6px; }
+.d3-sorun div { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; font-size: 13px; line-height: 1.45; padding: 8px 10px; border-radius: 10px; }
+.d3-sorun svg { width: 16px; height: 16px; margin-top: 1px; }
+.d3-sorun .hata { background: var(--ht-50); color: var(--ht-700); }
+.d3-sorun .uyari { background: var(--uy-50); color: var(--uy-700); }
+.d3-sorun .tamam { background: var(--ok-50, #eef8f1); color: var(--ok-700); }
+.d3-grup { border: 1px solid var(--cizgi-1); border-radius: 14px; overflow: hidden; }
+.d3-grup + .d3-grup { margin-top: 10px; }
+.d3-grup-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: var(--n-50); border-bottom: 1px solid var(--cizgi-1); }
+.d3-grup-bas b { font-size: 13.5px; }
+.d3-grup-bas small { font-size: 12px; color: var(--metin-3); }
+.d3-kisi { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--cizgi-1); }
+.d3-kisi:first-of-type { border-top: 0; }
+.d3-kisi b { font-size: 13.5px; font-weight: 600; }
+.d3-kisi small { display: block; font-size: 12px; color: var(--metin-3); }
+.d3-kisi select { height: 30px; font-size: 12.5px; border: 1px solid var(--cizgi-2); border-radius: 8px; padding: 0 6px; background: var(--yuzey-kart); }
+.d3-kisi .btn { height: 30px; width: 30px; padding: 0; justify-content: center; }
+.d3-kisi-bos { padding: 10px 14px; font-size: 12.5px; color: var(--metin-3); }
+.d3-ekle { display: grid; grid-template-columns: minmax(0, 1fr) 170px auto; gap: 8px; align-items: end; position: relative; }
+.d3-oneriler { position: absolute; left: 0; right: 0; top: 100%; z-index: 30; background: var(--yuzey-kart); border: 1px solid var(--cizgi-2); border-radius: 12px; box-shadow: var(--gol-3, 0 18px 40px -16px rgba(4,11,22,.35)); max-height: 260px; overflow: auto; margin-top: 4px; }
+.d3-oneriler button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.d3-oneriler button:hover, .d3-oneriler button.secili { background: var(--n-100); }
+.d3-oneriler small { color: var(--metin-3); margin-left: 6px; }
+.d3-sayilar { display: flex; gap: 6px; flex-wrap: wrap; }
+.d3-not { font-size: 12.5px; color: var(--metin-3); line-height: 1.55; }
+.d3-iki { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.d3-uc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.d3-kutu { border: 1px solid var(--cizgi-1); border-radius: 14px; padding: 14px 16px; background: var(--yuzey-kart); min-width: 0; }
+.d3-kutu h4 { margin: 0 0 6px; font-size: 13.5px; }
+.d3-kutu p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--metin-2); }
+.d3-yapilacak { display: grid; gap: 8px; }
+.d3-yapilacak div { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--cizgi-1); border-radius: 12px; font-size: 13px; line-height: 1.45; }
+.d3-yapilacak svg { width: 18px; height: 18px; color: var(--pir-600); }
+.d3-yapilacak .btn { height: 30px; font-size: 12px; padding: 0 10px; }
+.d3-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.d3-form .tam { grid-column: 1 / -1; }
+.d3-form textarea, .modal textarea.girdi { height: auto; min-height: 74px; padding: 9px 12px; line-height: 1.5; resize: vertical; font: inherit; font-size: 13.5px; }
+.d3-hata { background: var(--ht-50); color: var(--ht-700); border: 1px solid var(--ht-200); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+.d3-modal .modal { width: min(860px, 100%); }
+.d3-modal.dar .modal { width: min(560px, 100%); }
+.d3-modal.genis .modal { width: min(1080px, 100%); }
+.d3-kapat { margin-left: auto; height: 34px; width: 34px; padding: 0; justify-content: center; }
+/* tam ekran panel (rapor önizleme, davet kartları) */
+.d3-tam { position: fixed; inset: 0; z-index: 900; background: rgba(4, 11, 22, .55); backdrop-filter: blur(4px); overflow: auto; padding: 24px 16px 60px; }
+.d3-tam-ic { max-width: 1020px; margin: 0 auto; }
+.d3-tam-ust { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; align-items: center; justify-content: flex-end; padding: 10px 0 12px; }
+.d3-tam-ust .btn { height: 36px; }
+/* ===== RAPOR ===== */
+.r3 { background: #fff; color: #151a23; border-radius: 18px; box-shadow: 0 30px 80px -24px rgba(4,11,22,.5); overflow: hidden; }
+.r3-kapak { background: var(--kokpit-dokusu), var(--kokpit-gradyan); color: #fff; padding: 28px 32px 26px; }
+.r3-kapak .et { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--pir-300, #e9d5a8); }
+.r3-kapak h1 { font-family: var(--font-serif); font-size: 30px; font-weight: 600; margin: 8px 0 4px; color: #fff; }
+.r3-kapak p { margin: 0; color: rgba(255,255,255,.82); font-size: 14px; }
+.r3-kapak .gizli { display: inline-flex; gap: 6px; align-items: center; margin-top: 14px; padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,.1); font-size: 12px; color: #fff; }
+.r3-kapak .gizli svg { width: 14px; height: 14px; }
+.r3-govde { padding: 24px 32px 30px; display: grid; gap: 26px; }
+.r3-bolum { break-inside: avoid-page; }
+.r3-bolum > h2 { font-family: var(--font-serif); font-size: 20px; font-weight: 600; color: var(--metin-marka); margin: 0 0 4px; display: flex; align-items: baseline; gap: 10px; }
+.r3-bolum > h2 span { font-family: var(--font-sans); font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--pir-600); }
+.r3-bolum > p.ac { margin: 0 0 12px; font-size: 13px; color: var(--metin-3); line-height: 1.55; }
+.r3-ozet { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.r3-ozet div { border: 1px solid var(--cizgi-1); border-radius: 12px; padding: 12px 14px; background: var(--n-50); }
+.r3-ozet span { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--metin-3); }
+.r3-ozet b { display: block; font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; color: #151a23; }
+.r3-ozet small { display: block; font-size: 12px; color: var(--metin-3); }
+.r3-metin { font-size: 14px; line-height: 1.7; color: var(--metin-2); margin: 0; }
+.r3-lejant { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--metin-2); margin: 0 0 10px; }
+.r3-lejant span { display: inline-flex; align-items: center; gap: 6px; }
+.r3-lejant i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.r3-lejant i.cizgi { width: 2px; height: 14px; border-radius: 0; background: #151a23; }
+.r3-yet { border: 1px solid var(--cizgi-1); border-radius: 14px; padding: 12px 14px; break-inside: avoid; }
+.r3-yet + .r3-yet { margin-top: 10px; }
+.r3-yet-bas { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.r3-yet-bas b { font-size: 14px; }
+.r3-yet-bas small { font-size: 11.5px; color: var(--metin-3); margin-left: 6px; font-weight: 600; }
+.r3-yet-bas em { font-style: normal; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.r3-bar { display: grid; grid-template-columns: 190px minmax(0, 1fr) 44px; gap: 10px; align-items: center; height: 20px; }
+.r3-bar > span { font-size: 12px; color: var(--metin-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r3-bar > span small { color: var(--metin-3); }
+.r3-bar > b { font-size: 12.5px; text-align: right; font-variant-numeric: tabular-nums; }
+.r3-iz { position: relative; height: 12px; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), var(--cizgi-1) calc(25% - 1px), var(--cizgi-1) 25%); border-radius: 3px; }
+.r3-iz i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; }
+.r3-iz u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #151a23; text-decoration: none; }
+.r3-olcek { display: grid; grid-template-columns: 190px minmax(0, 1fr) 44px; gap: 10px; font-size: 10.5px; color: var(--metin-3); margin-bottom: 6px; }
+.r3-olcek div { display: flex; justify-content: space-between; }
+.r3-tablo { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.r3-tablo th { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--metin-3); text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--cizgi-2); }
+.r3-tablo th:first-child { text-align: left; }
+.r3-tablo td { padding: 8px; border-bottom: 1px solid var(--cizgi-1); text-align: right; font-variant-numeric: tabular-nums; }
+.r3-tablo td:first-child { text-align: left; line-height: 1.4; }
+.r3-tablo tr.yet td { background: var(--n-50); font-weight: 700; }
+.r3-tablo td.yuksek { color: var(--ok-700); font-weight: 700; }
+.r3-tablo td.dusuk { color: var(--ht-700); font-weight: 700; }
+.r3-tablo td small { color: var(--metin-3); }
+.r3-iki { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.r3-liste { border: 1px solid var(--cizgi-1); border-radius: 14px; overflow: hidden; break-inside: avoid; }
+.r3-liste h3 { margin: 0; padding: 10px 14px; font-size: 13.5px; background: var(--n-50); border-bottom: 1px solid var(--cizgi-1); display: flex; align-items: center; gap: 8px; }
+.r3-liste h3 i { width: 10px; height: 10px; border-radius: 50%; }
+.r3-liste ol { margin: 0; padding: 6px 14px 10px 32px; }
+.r3-liste li { font-size: 13px; line-height: 1.5; padding: 5px 0; }
+.r3-liste li b { float: right; margin-left: 10px; font-variant-numeric: tabular-nums; }
+.r3-liste li small { display: block; color: var(--metin-3); font-size: 11.5px; }
+.r3-liste .bos { padding: 12px 14px; font-size: 13px; color: var(--metin-3); }
+.r3-yorum-grup { border: 1px solid var(--cizgi-1); border-radius: 14px; padding: 12px 16px; break-inside: avoid; }
+.r3-yorum-grup + .r3-yorum-grup { margin-top: 10px; }
+.r3-yorum-grup h3 { margin: 0 0 8px; font-size: 14px; }
+.r3-yorum { font-size: 13.5px; line-height: 1.6; padding: 8px 0 8px 14px; border-left: 3px solid var(--cizgi-2); margin: 6px 0; white-space: pre-wrap; }
+.r3-yorum.yon { border-left-color: #6B4E9B; }
+.r3-yorum.yon::before { content: 'Yönetici · '; font-weight: 700; color: #6B4E9B; }
+.r3-gelisim { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.r3-gelisim div { border: 1px solid var(--cizgi-1); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; }
+.r3-gelisim div b { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--pir-700); margin-bottom: 4px; }
+.r3-dip { font-size: 11.5px; color: var(--metin-3); line-height: 1.6; border-top: 1px solid var(--cizgi-1); padding-top: 12px; }
+/* yöntem sekmesi */
+.d3-kural { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid var(--cizgi-1); }
+.d3-kural:first-child { border-top: 0; }
+.d3-kural > i { font-style: normal; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--lac-700, #1b3a5e); color: #fff; font-weight: 700; font-size: 13px; }
+.d3-kural b { display: block; font-size: 14.5px; margin-bottom: 4px; }
+.d3-kural p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--metin-1); }
+.d3-kural p.neden { margin-top: 6px; color: var(--metin-2); font-size: 13px; }
+.d3-kural p.neden::before { content: 'Neden: '; font-weight: 700; color: var(--pir-700); }
+.d3-kaynak-cip { display: inline-flex; margin: 6px 6px 0 0; font-size: 11.5px; padding: 2px 8px; border-radius: 6px; background: var(--n-100); color: var(--metin-2); text-decoration: none; }
+a.d3-kaynak-cip:hover { background: var(--pir-100); color: var(--pir-800); }
+.d3-bolum-et { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--pir-600); margin: 14px 0 0; }
+.d3-arastirma h4 { margin: 0 0 4px; font-size: 14px; }
+.d3-arastirma p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--metin-2); }
+.d3-arastirma > div { padding: 12px 0; border-top: 1px solid var(--cizgi-1); }
+.d3-arastirma > div:first-child { border-top: 0; }
+.d3-sss details { border-top: 1px solid var(--cizgi-1); padding: 10px 0; }
+.d3-sss summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.d3-sss p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--metin-2); }
+.d3-zaman { display: grid; gap: 0; }
+.d3-zaman > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; padding: 10px 0; border-top: 1px solid var(--cizgi-1); font-size: 13px; line-height: 1.55; }
+.d3-zaman > div:first-child { border-top: 0; }
+.d3-zaman b { color: var(--metin-1); }
+.d3-zaman small { display: block; color: var(--metin-3); font-size: 12px; }
+/* plan */
+.d3-plan-alan { border: 1px solid var(--cizgi-1); border-radius: 14px; padding: 14px 16px; }
+.d3-plan-alan + .d3-plan-alan { margin-top: 12px; }
+.d3-plan-alan h4 { margin: 0 0 10px; display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 14px; }
+.d3-oku dt { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--metin-3); margin-top: 8px; }
+.d3-oku dd { margin: 2px 0 0; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; }
+/* davet kartları (QR) */
+.d3-kartlar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.d3-davet-kart { background: #fff; color: #151a23; border: 1px dashed #9aa5b5; border-radius: 12px; padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 12px; break-inside: avoid; }
+.d3-davet-kart .et { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8a6a2a; }
+.d3-davet-kart h3 { margin: 4px 0 2px; font-size: 16px; }
+.d3-davet-kart p { margin: 4px 0 0; font-size: 11.5px; line-height: 1.5; color: #3d4654; }
+.d3-davet-kart .qr svg { width: 132px; height: 132px; display: block; }
+.d3-davet-kart code { display: block; font-size: 9px; word-break: break-all; color: #5b6472; margin-top: 6px; }
+[hidden] { display: none !important; }
+@media (max-width: 980px) {
+  .d3-adimlar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .r3-ozet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .r3-gelisim, .d3-uc { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .d3-iki, .r3-iki, .d3-form, .d3-kartlar { grid-template-columns: minmax(0, 1fr); }
+  .d3-adimlar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .r3-bar, .r3-olcek { grid-template-columns: 112px minmax(0, 1fr) 38px; }
+  .r3-kapak, .r3-govde { padding-left: 18px; padding-right: 18px; }
+  .d3-ekle { grid-template-columns: minmax(0, 1fr); }
+  .d3-zaman > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .d3-kisi { grid-template-columns: minmax(0, 1fr) auto; }
+  .d3-kisi select { grid-column: 1 / -1; }
+}
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body.d3-baski > *:not(.d3-tam) { display: none !important; }
+  body.d3-baski .d3-tam { position: static; background: none; backdrop-filter: none; padding: 0; overflow: visible; }
+  body.d3-baski .d3-tam-ust { display: none !important; }
+  body.d3-baski .r3 { box-shadow: none; border-radius: 0; }
+  body.d3-baski .r3-kapak { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.d3-baski .r3-iz i, body.d3-baski .r3-lejant i, body.d3-baski .r3-liste h3 i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.d3-baski .d3-tam-ic { max-width: none; }
+}
+</style>
+<link rel="stylesheet" href="ortak/tema.css?v=20261217">
+</head>
+<!--
+  360 DERECE DEĞERLENDİRME (d360.html) — İK Portalı kutucuğu.
+  Görünümler: 360 yöneticisi (kurucu İK + d360Ayar/erisim listesindeki İK) tüm süreci yönetir · katılımcı "Benim 360'ım"
+  (değerlendirici önerisi, öz değerlendirme, rapor, gelişim planı) · katılımcının yöneticisi "Ekibim" (liste onayı, plan onayı) ·
+  direktör / İK yayınlanan kurum raporunu görür · herkes "Yöntem ve Kurallar"ı görür.
+  Veri: d360Donem, d360Katilimci, d360Davet (ham yanıt; yalnız 360 yöneticisi), d360Oz, d360Rapor, d360Plan, d360Kurum, d360Ayar.
+  Değerlendiricinin doldurduğu sayfa: d360-anket.html#d_<anahtar>. Model, kural seti ve rapor motoru: ortak/d360-model.js.
+-->
+<body class="d360">
+<div class="acilis" id="acilis" role="status" aria-live="polite">
+  <div class="acilis-ic">
+    <span class="amblem buyuk" role="img" aria-label="İnciroğlu Otomotiv İK amblemi"></span>
+    <div class="acilis-baslik">360 Derece Değerlendirme</div>
+    <div class="acilis-metin" id="acilisMetin">Oturum denetleniyor…</div>
+    <div class="acilis-cubuk"><i></i></div>
+  </div>
+</div>
+<div class="ana">
+  <div class="ust-alan kokpit">
+    <header class="ust-bant">
+      <div class="ic ust-ic">
+        <div class="ust-marka"><span class="amblem" role="img" aria-label="İnciroğlu Otomotiv İK amblemi"></span></div>
+        <div class="uyg-ad"><span>360 Derece Değerlendirme</span><small id="ustAlt">İnsan Kaynakları</small></div>
+        <div class="ust-sag" id="ustSag"></div>
+      </div>
+    </header>
+    <div id="kaputYuva"></div>
+  </div>
+  <main class="ic icerik" id="icerik"></main>
+</div>
+
+<script type="module">
+import { doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { db, kimlikBaslat, cikisYap, adBasliklari, hesapId, sha256hex } from "./ortak/kimlik.js";
+import * as O from "./pano/ortak.js";
+import * as M from "./ortak/d360-model.js";
+
+const $ = (id) => document.getElementById(id);
+const acilisMetni = (t) => { const e = $('acilisMetin'); if (e) e.textContent = t; };
+const acilisGizle = () => { const a = $('acilis'); if (a) { a.classList.add('gizle'); setTimeout(() => a.remove(), 600); } };
+const SVG = (yol) => '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + yol + '</svg>';
+const IK_LINK = SVG('<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>');
+const IK_GONDER = SVG('<path d="M20.5 3.5 3.5 10.5l7 3 3 7z"/><path d="m10.5 13.5 4-4"/>');
+const IK_SIL = SVG('<path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l1 12.5h9l1-12.5"/>');
+const IK_YAZDIR = SVG('<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>');
+const IK_KALEM = SVG('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 7.5 3 3"/>');
+const IK_GOZ = SVG('<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>');
+const IK_360 = SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17"/><circle cx="12" cy="12" r="2.6"/>');
+const IK_WA = SVG('<path d="M4.5 19.5l1.2-3.6A7.8 7.8 0 1 1 8.4 18.6z"/><path d="M9.2 8.8c.3 2.6 2.4 4.9 5.2 5.6l1-1.3-1.6-.9-.8.6a4.5 4.5 0 0 1-2-2l.6-.8-.8-1.7z"/>');
+const IK_KART = SVG('<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M14 9.5h3.5M14 12.5h3.5M6.5 9.5h4v4h-4z"/>');
+
+/* ============================================================== OTURUM */
+const OTURUM = await kimlikBaslat({ uygulama: '360 Derece Değerlendirme', roller: ['ik', 'direktor', 'satis_mudur', 'servis_mudur', 'idari_mudur', 'mudur', 'calisan'] });
+const HID = OTURUM.hid;
+const ROLLER = OTURUM.hesap.roller || [];
+const IK = ROLLER.indexOf('ik') >= 0;
+const DIREKTOR = ROLLER.indexOf('direktor') >= 0;
+const KURUCU = IK && OTURUM.hesap.olusturan === 'kurulum';
+const AD = adBasliklari(OTURUM.hesap.ad || '');
+const AD_HAM = String(OTURUM.hesap.ad || '');   /* kurallar guncelleyen == hesap().ad ister: kırpılmaz */
+let YON = KURUCU;          /* 360 yöneticisi (kurucu ya da d360Ayar/erisim listesindeki İK) */
+let ERISIM = { hidler: [] };
+acilisMetni('360 verisi yükleniyor…');
+
+/* ============================================================== YARDIMCILAR */
+const tc = M.tarihCoz;
+const tsTarih = (x) => (!x ? null : typeof x.toDate === 'function' ? x.toDate() : typeof x.seconds === 'number' ? new Date(x.seconds * 1000) : tc(x));
+const isoGun = (d) => (d ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : '');
+const gunYaz = (d) => (d ? String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear() : '—');
+const gunEkle = (d, n) => (d ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + n) : null);
+const bugun = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const katla = M.adAnahtari;
+const adB = (s) => O.trBaslik(String(s || '').trim());
+const temiz = (s, n) => String(s == null ? '' : s).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n || 120);
+const temizUzun = (s, n) => M.metinTemizle(s, n || 600);
+const yuzde = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+const rastgele = (n) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return Array.from(b, (x) => (x % 36).toString(36)).join(''); };
+const yetkiHatasi = (e) => !!(e && (e.code === 'permission-denied' || /permission/i.test(e.message || '')));
+const hataMetni = (e) => (yetkiHatasi(e) ? 'yetki reddedildi (güvenlik kuralı yayınlanmamış olabilir)' : (e && e.message) || 'bilinmeyen hata');
+async function kopyala(metin, bildirim) {
+  try { await navigator.clipboard.writeText(metin); }
+  catch (e) { const t = document.createElement('textarea'); t.value = metin; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch (e2) { /* elle */ } t.remove(); }
+  O.bildirim(bildirim || 'Kopyalandı');
+}
+/** Parçalı toplu yazım (varsayılan 440 işlem; kural belge erişimi gerektiren yazımlarda daha küçük parça verilir) */
+function topluYazici(boy = 440) {
+  const parcalar = [writeBatch(db)]; let n = 0;
+  const b = () => { if (n >= boy) { parcalar.push(writeBatch(db)); n = 0; } n++; return parcalar[parcalar.length - 1]; };
+  return {
+    set: (r, v, s) => (s ? b().set(r, v, s) : b().set(r, v)), update: (r, v) => b().update(r, v), delete: (r) => b().delete(r),
+    async bitir() { for (const p of parcalar) await p.commit(); }
+  };
+}
+const anketLinki = (t) => new URL('d360-anket.html', location.href).href.split('#')[0].split('?')[0] + '#' + t;
+function davetMesaji(d) {
+  const ilk = adB(String(d.ad || '').split(/\s+/)[0] || '');
+  const son = d.son ? gunYaz(tc(d.son)) : '';
+  return d.grup === 'oz'
+    ? 'Merhaba ' + ilk + ',\n\n360 Derece Değerlendirme kapsamında öz değerlendirmenizi rica ederiz (yaklaşık 10–15 dakika):\n\n' + anketLinki(d.id) + '\n\n' + (son ? 'Son gün: ' + son + '. ' : '') + 'Bağlantı size özeldir ve tek kullanımlıktır.\nİnciroğlu Otomotiv · İnsan Kaynakları'
+    : 'Merhaba ' + ilk + ',\n\n' + adB(d.kAd) + ' için 360 derece değerlendirmede görüşünüzü rica ederiz (yaklaşık 10–15 dakika). Yanıtınız yalnız en az 3 kişilik grup ortalaması içinde kullanılır; kimin ne yanıt verdiği kimseye gösterilmez. Değerlendirme yalnız gelişim amaçlıdır.\n\n' + anketLinki(d.id) + '\n\n' + (son ? 'Son gün: ' + son + '. ' : '') + 'Bağlantı size özeldir ve tek kullanımlıktır.\nİnciroğlu Otomotiv · İnsan Kaynakları';
+}
+const epostaGecerli = (e) => /^[a-z0-9._%+-]+@inciroglu\.com\.tr$/i.test(String(e || '').trim());
+
+/* ============================================================== DURUM */
+let DONEMLER = [];           /* d360Donem (herkes okur) */
+let SEC = '';                /* seçili dönem kimliği */
+let KAT = [];                /* 360 yöneticisi: seçili dönemin katılımcıları */
+let DAV = [];                /* 360 yöneticisi: seçili dönemin davetleri (ham yanıt dahil — ekranda kişi bazında GÖSTERİLMEZ) */
+let RAP = [];                /* 360 yöneticisi: seçili dönemin raporları */
+let PLN = [];                /* 360 yöneticisi: seçili dönemin gelişim planları */
+let KURUM = null;            /* d360Kurum/{SEC} */
+let BENIM = [];              /* katılımcı olduğum kayıtlar (tüm dönemler) */
+let EKIP = [];               /* yöneticisi olduğum katılımcı kayıtları */
+const BENIM_RAPOR = new Map(), BENIM_PLAN = new Map(), BENIM_OZ = new Map(), EKIP_PLAN = new Map(), KURUM_OKU = new Map();
+let PERSONEL = [];           /* 360 yöneticisi: satisVeri/mrPersonel aktif (TC'li) · diğerleri: oryantasyonAyar/personel (ad, unvan, dept) */
+let PERSONEL_TC = false;
+let EPOSTALAR = [];
+let HESAPLAR = new Map();    /* hid → { ad, roller, aktif, kurulum } (yalnız 360 yöneticisi) */
+/* 360 yöneticisi (kurulum hesabı ya da erişim listesinde) katılımcı OLAMAZ: ham yanıtlara erişimi olan kişi kendi
+   değerlendiricilerinin yanıtını görebilirdi (denetim 18.12.2026; kural katılımcı oluşturmada da zorlar). */
+const yonHesabiMi = (hid) => !!hid && (hid === (KURUCU ? HID : '') || (ERISIM.hidler || []).indexOf(hid) >= 0 || !!(HESAPLAR.get(hid) || {}).kurulum);
+/* Davet kaydındaki katılımcı bağı opak rastgele kimliktir (k_…): bağlantıyı açan kişi hesap kimliğinden (TC özeti) TC’ye ulaşamasın */
+const katRef = () => { const b = new Uint8Array(12); crypto.getRandomValues(b); return 'k_' + [...b].map((x) => x.toString(16).padStart(2, '0')).join(''); };
+const GECERLI_LISTE_GRUP = ['yonetici', 'ast', 'esduzey', 'diger'];
+const listeTemiz = (l) => (Array.isArray(l) ? l : []).filter((x) => x && GECERLI_LISTE_GRUP.indexOf(x.grup) >= 0 && String(x.ad || '').trim());
+let SEKME = '';
+let ILK = true;
+let ACIK = null;             /* açık pencere */
+let BEKLEYEN_CIZIM = false;
+const ABONE = [];
+const donem = () => DONEMLER.find((d) => d.id === SEC) || null;
+const donemAdi = (id) => { const d = DONEMLER.find((x) => x.id === id); return d ? d.ad : id; };
+
+/* ============================================================== YÜKLEME */
+async function erisimYukle() {
+  if (!IK) return;
+  try { const s = await getDoc(doc(db, 'd360Ayar', 'erisim')); ERISIM = s.exists() ? s.data() : { hidler: [] }; if (!KURUCU) YON = Array.isArray(ERISIM.hidler) && ERISIM.hidler.indexOf(HID) >= 0; }
+  catch (e) { console.warn('360 erişim listesi okunamadı', e); }
+}
+function donemAbone() {
+  ABONE.push(onSnapshot(collection(db, 'd360Donem'), (s) => {
+    DONEMLER = s.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.id < b.id ? 1 : -1));
+    if (!SEC || !DONEMLER.some((d) => d.id === SEC)) SEC = (DONEMLER.find((d) => d.durum !== 'kapandi') || DONEMLER[0] || {}).id || '';
+    if (YON) yonAbone(); else kurumOkuTazele();
+    cizPlanla();
+  }, (e) => { console.warn('Dönemler okunamadı', e); cizPlanla(); }));
+}
+let YON_DONEM = null; const YON_ABONE = [];
+function yonAbone() {
+  if (YON_DONEM === SEC) return;
+  YON_ABONE.splice(0).forEach((f) => f());
+  YON_DONEM = SEC; KAT = []; DAV = []; RAP = []; PLN = []; KURUM = null;
+  if (!SEC) return;
+  const q = (k) => query(collection(db, k), where('donem', '==', SEC));
+  const al = (k, f) => YON_ABONE.push(onSnapshot(q(k), (s) => { f(s.docs.map((d) => Object.assign({ id: d.id }, d.data()))); cizPlanla(); }, (e) => console.warn(k + ' okunamadı', e)));
+  al('d360Katilimci', (x) => { KAT = x.sort((a, b) => O.trKarsilastir(a.ad, b.ad)); });
+  al('d360Davet', (x) => { DAV = x; sayacEsitlePlanla(); });
+  al('d360Rapor', (x) => { RAP = x; });
+  al('d360Plan', (x) => { PLN = x; });
+  YON_ABONE.push(onSnapshot(doc(db, 'd360Kurum', SEC), (s) => { KURUM = s.exists() ? s.data() : null; cizPlanla(); }, () => {}));
+}
+async function kisiselYukle() {
+  const kisiTazele = async () => {
+    await Promise.all(BENIM.map(async (k) => {
+      try { const r = await getDoc(doc(db, 'd360Rapor', k.id)); if (r.exists()) BENIM_RAPOR.set(k.id, r.data()); else BENIM_RAPOR.delete(k.id); } catch (e) { BENIM_RAPOR.delete(k.id); }
+      try { const p = await getDoc(doc(db, 'd360Plan', k.id)); if (p.exists()) BENIM_PLAN.set(k.id, p.data()); else BENIM_PLAN.delete(k.id); } catch (e) { BENIM_PLAN.delete(k.id); }
+      try {
+        const o = await getDoc(doc(db, 'd360Oz', k.id));
+        if (o.exists()) {
+          let bekliyor = false; try { const d = await getDoc(doc(db, 'd360Davet', o.data().anahtar)); bekliyor = d.exists() && d.data().durum === 'bekliyor'; } catch (e) { bekliyor = false; }
+          BENIM_OZ.set(k.id, { anahtar: o.data().anahtar, bekliyor });
+        } else BENIM_OZ.delete(k.id);
+      } catch (e) { BENIM_OZ.delete(k.id); }
+    }));
+    cizPlanla();
+  };
+  const ekipTazele = async () => {
+    await Promise.all(EKIP.map(async (k) => {
+      try { const p = await getDoc(doc(db, 'd360Plan', k.id)); if (p.exists()) EKIP_PLAN.set(k.id, p.data()); else EKIP_PLAN.delete(k.id); } catch (e) { EKIP_PLAN.delete(k.id); }
+    }));
+    cizPlanla();
+  };
+  ABONE.push(onSnapshot(query(collection(db, 'd360Katilimci'), where('hid', '==', HID)), (s) => { BENIM = s.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.donem < b.donem ? 1 : -1)); kisiTazele(); }, (e) => console.warn('Katılımcı kaydı okunamadı', e)));
+  ABONE.push(onSnapshot(query(collection(db, 'd360Katilimci'), where('yoneticiHid', '==', HID)), (s) => { EKIP = s.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => O.trKarsilastir(a.ad, b.ad)); ekipTazele(); }, (e) => console.warn('Ekip kayıtları okunamadı', e)));
+}
+async function kurumOkuTazele() {
+  if (!(DIREKTOR || IK) || YON) return;
+  await Promise.all(DONEMLER.map(async (d) => { try { const s = await getDoc(doc(db, 'd360Kurum', d.id)); if (s.exists() && s.data().yayin) KURUM_OKU.set(d.id, s.data()); else KURUM_OKU.delete(d.id); } catch (e) { KURUM_OKU.delete(d.id); } }));
+  cizPlanla();
+}
+async function personelYukle() {
+  if (YON) {
+    try { const s = await getDoc(doc(db, 'satisVeri', 'mrPersonel')); if (s.exists() && Array.isArray(s.data().aktif)) { PERSONEL = s.data().aktif.filter((p) => p && p.ad); PERSONEL_TC = true; } } catch (e) { console.warn('Personel listesi okunamadı', e); }
+    try { const s = await getDoc(doc(db, 'oryantasyonAyar', 'epostalar')); EPOSTALAR = s.exists() && Array.isArray(s.data().liste) ? s.data().liste : []; } catch (e) { EPOSTALAR = []; }
+    try { const s = await getDocs(collection(db, 'hesaplar')); HESAPLAR = new Map(s.docs.map((d) => [d.id, { ad: d.data().ad, roller: d.data().roller || [], aktif: d.data().aktif !== false, kurulum: d.data().olusturan === 'kurulum' }])); } catch (e) { console.warn('Hesaplar okunamadı', e); }
+  }
+  if (!PERSONEL.length) {
+    try { const s = await getDoc(doc(db, 'oryantasyonAyar', 'personel')); if (s.exists() && Array.isArray(s.data().liste)) PERSONEL = s.data().liste.map((p) => ({ ad: p.ad, unvan: p.unvan, departman: p.dept })); } catch (e) { /* yetki yoksa liste yok */ }
+  }
+}
+const epostaBul = (ad) => { const k = katla(ad); const x = EPOSTALAR.find((e) => katla(e.ad) === k); return x && epostaGecerli(x.eposta) ? String(x.eposta).trim().toLowerCase() : ''; };
+const personelBul = (ad) => { const k = katla(ad); return k ? PERSONEL.find((p) => katla(p.ad) === k) || null : null; };
+
+/* ============================================================== ÇİZİM PLANLAMA + PENCERE */
+let cizZaman = null;
+function cizPlanla() {
+  if (cizZaman) clearTimeout(cizZaman);
+  cizZaman = setTimeout(() => { cizZaman = null; if (ACIK) { BEKLEYEN_CIZIM = true; return; } ciz(); if (ILK) { ILK = false; acilisGizle(); } }, ILK ? 60 : 200);
+}
+function pencereKapat() {
+  if (!ACIK) return;
+  const p = ACIK; ACIK = null;
+  document.removeEventListener('keydown', p.tus, true);
+  p.ort.classList.remove('acik'); setTimeout(() => p.ort.remove(), 180);
+  if (p.onceki && p.onceki.focus) try { p.onceki.focus({ preventScroll: true }); } catch (e) { /* yok */ }
+  if (BEKLEYEN_CIZIM) { BEKLEYEN_CIZIM = false; setTimeout(ciz, 0); }
+}
+function pencereAc(etiket, parcalar, { sinif = '' } = {}) {
+  const onceki = ACIK ? ACIK.onceki : document.activeElement;
+  if (ACIK) { const p = ACIK; ACIK = null; document.removeEventListener('keydown', p.tus, true); p.ort.remove(); }
+  const pen = O.el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': etiket }, ...parcalar);
+  const ort = O.el('div', { class: 'modal-ort d3-modal ' + sinif }, pen);
+  const tus = (e) => { if (e.key === 'Escape') { e.preventDefault(); pencereKapat(); } };
+  ort.addEventListener('mousedown', (e) => { if (e.target === ort) pencereKapat(); });
+  document.addEventListener('keydown', tus, true);
+  document.body.append(ort);
+  ACIK = { ort, onceki, tus };
+  requestAnimationFrame(() => ort.classList.add('acik'));
+  return pen;
+}
+const ustParca = (baslik, alt) => O.el('div', { class: 'modal-ust' }, O.el('div', null, O.el('h3', { text: baslik }), alt ? (alt instanceof Node ? alt : O.el('p', { text: alt })) : null),
+  O.el('button', { class: 'btn btn-hayalet d3-kapat', type: 'button', 'aria-label': 'Kapat', html: O.ikon('carpi'), on: { click: pencereKapat } }));
+function onayla(baslik, metin, eylemMetni, fn, { tehlikeli = false } = {}) {
+  const h = O.el('div', { class: 'd3-hata', hidden: true });
+  const b = O.el('button', { class: 'btn ' + (tehlikeli ? 'btn-lacivert' : 'btn-pirinc'), type: 'button', text: eylemMetni });
+  b.addEventListener('click', async () => {
+    b.disabled = true; h.hidden = true;
+    try { await fn(); pencereKapat(); } catch (e) { h.textContent = 'İşlem tamamlanamadı: ' + hataMetni(e); h.hidden = false; b.disabled = false; }
+  });
+  pencereAc(baslik, [ustParca(baslik), O.el('div', { class: 'modal-govde' }, typeof metin === 'string' ? O.el('p', { class: 'd3-not', style: { fontSize: '14px', color: 'var(--metin-1)' }, text: metin }) : metin, h),
+    O.el('div', { class: 'modal-alt' }, O.el('button', { class: 'btn', type: 'button', text: 'Vazgeç', on: { click: pencereKapat } }), b)], { sinif: 'dar' });
+}
+/** tam ekran panel (rapor, kartlar) — yazdırılabilir */
+function tamAc(icerik, { baslik = '', yazdir = true } = {}) {
+  const kap = O.el('div', { class: 'd3-tam', role: 'dialog', 'aria-modal': 'true', 'aria-label': baslik || 'Önizleme' });
+  const kapat = () => { kap.remove(); document.body.classList.remove('d3-baski'); document.removeEventListener('keydown', tus, true); if (BEKLEYEN_CIZIM && !ACIK) { BEKLEYEN_CIZIM = false; ciz(); } TAM = null; };
+  const tus = (e) => { if (e.key === 'Escape') { e.preventDefault(); kapat(); } };
+  const ust = O.el('div', { class: 'd3-tam-ust' });
+  if (yazdir) ust.append(O.el('button', { class: 'btn btn-pirinc', type: 'button', html: IK_YAZDIR + '<span>Yazdır / PDF</span>', on: { click: () => { document.body.classList.add('d3-baski'); setTimeout(() => { window.print(); }, 60); } } }));
+  ust.append(O.el('button', { class: 'btn', type: 'button', html: O.ikon('carpi') + '<span>Kapat</span>', on: { click: kapat } }));
+  kap.append(O.el('div', { class: 'd3-tam-ic' }, ust, icerik));
+  document.addEventListener('keydown', tus, true);
+  window.addEventListener('afterprint', () => document.body.classList.remove('d3-baski'), { once: true });
+  document.body.append(kap);
+  TAM = { kap, kapat };
+  return kap;
+}
+let TAM = null;
+
+/* ============================================================== ÜST BANT + SEKMELER */
+const SEKMELER = {
+  genel: { ad: 'Genel Bakış', ikon: O.ikon('genel') },
+  katilimci: { ad: 'Katılımcılar', ikon: O.ikon('kisiler') },
+  takip: { ad: 'Anket Takibi', ikon: O.ikon('saat') },
+  rapor: { ad: 'Raporlar', ikon: O.ikon('rapor') },
+  gelisim: { ad: 'Gelişim Planları', ikon: O.ikon('hedef') },
+  kurum: { ad: 'Kurum Raporu', ikon: O.ikon('performans') },
+  benim: { ad: 'Benim 360’ım', ikon: IK_360 },
+  ekip: { ad: 'Ekibim', ikon: O.ikon('kisiler') },
+  yontem: { ad: 'Yöntem ve Kurallar', ikon: O.ikon('terazi') },
+  ayar: { ad: 'Ayarlar', ikon: O.ikon('anahtar') }
+};
+function sekmeler() {
+  const s = [];
+  if (YON) s.push('genel', 'katilimci', 'takip', 'rapor', 'gelisim', 'kurum');
+  if (BENIM.length) s.push('benim');
+  if (EKIP.length) s.push('ekip');
+  if (!YON && [...KURUM_OKU.keys()].length) s.push('kurum');
+  s.push('yontem');
+  if (YON) s.push('ayar');
+  return s;
+}
+function ustBantKur() {
+  const sag = $('ustSag'); sag.textContent = '';
+  if (DONEMLER.length > 1 && (YON || SEKME === 'kurum')) {
+    const secenekler = (YON ? DONEMLER : DONEMLER.filter((d) => KURUM_OKU.has(d.id))).map((d) => ({ v: d.id, ad: d.ad }));
+    if (secenekler.length > 1) O.bolumlu(sag, { secenekler: secenekler.map((x) => ({ v: x.v, ad: x.v, ipucu: x.ad })), deger: SEC, kucuk: true, koyu: true, etiket: 'Dönem', degisince: (v) => { SEC = v; if (YON) yonAbone(); ciz(); } });
+  }
+  const bas = AD.split(/\s+/).filter(Boolean);
+  const rolAd = YON ? '360 yöneticisi' : IK ? 'İnsan Kaynakları' : DIREKTOR ? 'Direktör' : 'Yönetici';
+  sag.append(O.el('div', { class: 'kisi' }, O.el('span', { class: 'avatar', text: ((bas[0] || '?')[0] + ((bas[bas.length - 1] || ' ')[0] || '')).toLocaleUpperCase('tr') }),
+    O.el('div', { class: 'kisi-ad' }, O.el('div', { text: AD }), O.el('span', { class: 'rozet', text: rolAd }))));
+  if (window.top === window.self) sag.append(O.el('button', { class: 'btn btn-koyu', type: 'button', html: O.ikon('cikis') + '<span class="etk">Çıkış</span>', on: { click: () => cikisYap('cikis') } }));
+}
+let SEKME_KILIT = false;   /* kullanıcı sekme seçti ya da adres eşleşti: açılış sekmesi artık kendiliğinden değişmez */
+function sekmeSec(k, cizilsin = true) {
+  SEKME = k; SEKME_KILIT = true;
+  try { history.replaceState(null, '', '#' + k); } catch (e) { /* yok */ }
+  if (cizilsin) ciz();
+}
+function sekmeCubugu(kok, liste) {
+  const bar = O.el('nav', { class: 'd3-sekmeler', role: 'tablist', 'aria-label': '360 bölümleri' });
+  liste.forEach((k) => {
+    const s = SEKMELER[k];
+    const rozet = sekmeRozeti(k);
+    const b = O.el('button', { type: 'button', role: 'tab', id: 't-' + k, 'aria-selected': String(k === SEKME), html: s.ikon + '<span>' + O.esc(s.ad) + '</span>' + (rozet ? '<span class="rozet-sayi">' + rozet + '</span>' : '') });
+    b.addEventListener('click', () => { if (SEKME === k) return; sekmeSec(k); window.scrollTo({ top: 0 }); });
+    bar.append(b);
+  });
+  kok.append(bar);
+}
+function sekmeRozeti(k) {
+  if (k === 'ekip') return EKIP.filter((x) => x.durum === 'onayda').length + EKIP.filter((x) => { const p = EKIP_PLAN.get(x.id); return p && p.durum === 'onayda'; }).length;
+  if (k === 'benim') { const x = BENIM[0]; return x && x.durum === 'aday' ? 1 : 0; }
+  return 0;
+}
+
+/* ============================================================== ANA ÇİZİM */
+function ciz() {
+  const kaydirma = window.scrollY;
+  const liste = sekmeler();
+  const istenen = (location.hash || '').replace('#', '');
+  /* Kişisel veriler (Benim 360'ım, Ekibim, yayınlanmış kurum raporu) ilk çizimden sonra gelebilir: kullanıcı bir sekme
+     seçene ya da adresteki #sekme eşleşene kadar açılış sekmesi her çizimde listenin ilk sekmesi olarak yeniden belirlenir. */
+  if (!SEKME_KILIT) { if (liste.indexOf(istenen) >= 0) { SEKME = istenen; SEKME_KILIT = true; } else SEKME = liste[0]; }
+  if (liste.indexOf(SEKME) < 0) SEKME = liste[0];
+  ustBantKur();
+  const kok = O.el('section', { class: 'pg on d3-pg', id: 'p-d360' });
+  $('icerik').replaceChildren(kok);
+  const d = donem();
+  $('ustAlt').innerHTML = O.ikon('takvim') + (d ? '<b>' + O.esc(d.ad) + '</b>&nbsp;· ' + O.esc(asamaAd(d.durum)) : 'İnsan Kaynakları');
+  kaputCiz(kok);
+  sekmeCubugu(kok, liste);
+  try {
+    ({ genel: genelCiz, katilimci: katilimciCiz, takip: takipCiz, rapor: raporlarCiz, gelisim: gelisimCiz, kurum: kurumSekmeCiz,
+       benim: benimCiz, ekip: ekipCiz, yontem: yontemCiz, ayar: ayarCiz })[SEKME](kok);
+  } catch (e) { console.error(e); O.bosDurum(kok, { ikon: 'uyari', baslik: 'Bu bölüm çizilemedi', metin: String(e && e.message || e) }); }
+  window.scrollTo({ top: kaydirma });
+  window.__TEST_HAZIR = true;
+}
+const asamaAd = (k) => (M.ASAMALAR.find((a) => a.k === k) || { ad: k || '—' }).ad;
+function kaputCiz(kok) {
+  const d = donem();
+  let ozet;
+  if (YON) ozet = d ? '<b>' + O.esc(d.ad) + '</b> · aşama: <b>' + O.esc(asamaAd(d.durum)) + '</b> · ' + O.sayi(KAT.length) + ' katılımcı, ' + O.sayi(DAV.filter((x) => x.grup !== 'oz' && x.durum !== 'iptal').length) + ' değerlendirici daveti.'
+    : 'Henüz açılmış bir 360 dönemi yok. Yeni dönem açarak başlayın.';
+  else if (BENIM.length || EKIP.length) ozet = 'Gelişim amaçlı 360 derece değerlendirme: kendi sürecinizi ve ekibinizin onay bekleyen işlerini buradan yürütürsünüz.';
+  else ozet = 'Gelişim amaçlı 360 derece değerlendirmenin yöntemi, kuralları ve araştırma notları. Size atanmış bir değerlendirme olduğunda burada görünür.';
+  O.kaput(kok, { ustEtiket: 'İnsan Kaynakları · Gelişim', baslik: '360 Derece Değerlendirme', ozetHtml: ozet,
+    meta: [{ ikon: 'kilit', html: 'Yalnız gelişim amaçlı · anonimlik eşiği <b>' + M.KURAL.ANONIM_ESIK + '</b> yanıt' }, { ikon: 'saat', html: 'Canlı veri' }] });
+}
+
+/* ============================================================== ORTAK PARÇALAR */
+const KAT_DURUM = {
+  hazirlik: ['Hazırlanıyor', ''], aday: ['Liste düzenlemede', 'cip-bilgi'], onayda: ['Yönetici onayında', 'cip-uy'], onaylandi: ['Yönetici onayladı', 'cip-pirinc'],
+  kesin: ['Liste kesin', 'cip-ok'], anket: ['Anket sürüyor', 'cip-bilgi'], rapor: ['Rapor hazırlanıyor', 'cip-pirinc'], yayinda: ['Rapor teslim edildi', 'cip-ok']
+};
+const PLAN_DURUM = { '': ['Plan yok', ''], taslak: ['Taslak', 'cip-bilgi'], onayda: ['Yönetici onayında', 'cip-uy'], onaylandi: ['Onaylandı', 'cip-ok'], revize: ['Düzeltme istendi', 'cip-ht'] };
+const cip = (m, s) => O.el('span', { class: 'cip ' + (s || ''), text: m });
+const katCip = (k) => { const x = KAT_DURUM[k.durum] || [k.durum || '—', '']; return cip(x[0], x[1]); };
+function kart(kok, baslik, aciklama, sag) { return O.kart(kok, { baslik, aciklama, sag: sag || null }); }
+function adimlar(kap, aktif) {
+  const i = M.ASAMA_SIRA.indexOf(aktif);
+  const s = O.el('div', { class: 'd3-adimlar' });
+  M.ASAMALAR.forEach((a, j) => s.append(O.el('div', { class: 'd3-adim' + (j < i || aktif === 'kapandi' ? ' bitti' : j === i ? ' simdi' : '') },
+    O.el('i', { text: (j < i || aktif === 'kapandi' ? '✓ ' : '') + (j + 1) + '. ADIM' }), O.el('b', { text: a.ad }), O.el('small', { text: a.sure + ' · ' + a.kim }))));
+  kap.append(s);
+  return s;
+}
+function sorunlarCiz(kap, sonuc) {
+  const s = O.el('div', { class: 'd3-sorun' });
+  if (!sonuc.sorunlar.length) s.append(O.el('div', { class: 'tamam', html: O.ikon('onay') + '<span>Liste tüm kurallara uygun.</span>' }));
+  sonuc.sorunlar.forEach((x) => s.append(O.el('div', { class: x.tur === 'hata' ? 'hata' : 'uyari', html: O.ikon(x.tur === 'hata' ? 'uyari' : 'bilgi') + '<span>' + O.esc(x.metin) + '</span>' })));
+  kap.append(s);
+  return s;
+}
+function sayiCipleri(kap, sayilar, toplam) {
+  const s = O.el('div', { class: 'd3-sayilar' });
+  [['yonetici', 'Yönetici'], ['ast', 'Ekip'], ['esduzey', 'Eş düzey'], ['diger', 'Diğer']].forEach(([g, ad]) => s.append(cip(ad + ' ' + (sayilar[g] || 0), '')));
+  s.append(cip('Toplam ' + toplam, 'cip-pirinc'));
+  kap.append(s);
+  return s;
+}
+/** Bu dönemde değerlendiricilere düşen anket sayısı (Kural 6) — adAnahtari → sayı */
+function yukHaritasi(liste) {
+  const y = new Map();
+  (liste || KAT).forEach((k) => (k.liste || []).forEach((x) => { const a = katla(x.ad); y.set(a, (y.get(a) || 0) + 1); }));
+  return y;
+}
+
+/* ---------------------------------------------------------------- değerlendirici listesi düzenleyici */
+function listeDuzenleyici(kap, k, mod) {
+  let L = JSON.parse(JSON.stringify(k.liste || []));
+  const duzenler = mod !== 'oku';
+  const ust = O.el('div', { style: { display: 'grid', gap: '10px' } });
+  const gov = O.el('div');
+  const yukTaban = yukHaritasi(KAT.filter((x) => x.id !== k.id));
+  const yeniden = () => {
+    const yuk = new Map(yukTaban); L.forEach((x) => { const a = katla(x.ad); yuk.set(a, (yuk.get(a) || 0) + 1); });
+    const sonuc = M.listeDenetle(L, { katilimciAd: k.ad, yuk: YON ? yuk : null, bugun: bugun() });
+    ust.textContent = '';
+    sayiCipleri(ust, sonuc.sayilar, sonuc.toplam);
+    sorunlarCiz(ust, sonuc);
+    gov.textContent = '';
+    M.DEGERLENDIRICI_GRUPLARI.forEach((g) => {
+      const G = M.GRUPLAR[g];
+      const kutu = O.el('div', { class: 'd3-grup' });
+      kutu.append(O.el('div', { class: 'd3-grup-bas' }, O.el('b', { text: G.cogul }), O.el('small', { text: (G.min ? 'en az ' + G.min + ', ' : '') + 'en çok ' + G.max })));
+      const uyeler = L.filter((x) => x.grup === g);
+      if (!uyeler.length) kutu.append(O.el('div', { class: 'd3-kisi-bos', text: G.aciklama }));
+      uyeler.forEach((x) => {
+        const satir = O.el('div', { class: 'd3-kisi' }, O.el('div', null, O.el('b', { text: adB(x.ad) }), O.el('small', { text: [adB(x.unvan), x.dept].filter(Boolean).join(' · ') || '—' })));
+        if (duzenler) {
+          const s = O.el('select', { 'aria-label': 'Grup' });
+          M.DEGERLENDIRICI_GRUPLARI.forEach((gg) => s.append(O.el('option', { value: gg, text: M.GRUPLAR[gg].ad })));
+          s.value = x.grup; s.addEventListener('change', () => { x.grup = s.value; yeniden(); });
+          satir.append(s, O.el('button', { class: 'btn btn-hayalet', type: 'button', title: 'Listeden çıkar', 'aria-label': adB(x.ad) + ' listeden çıkar', html: IK_SIL, on: { click: () => { L = L.filter((y) => y !== x); yeniden(); } } }));
+        }
+        kutu.append(satir);
+      });
+      gov.append(kutu);
+    });
+  };
+  kap.append(ust);
+  if (duzenler) kap.append(ekleSatiri(() => L, (yeni) => { L.push(yeni); yeniden(); }, k));
+  kap.append(gov);
+  yeniden();
+  return { liste: () => L.map((x) => ({ k: x.k || rastgele(8), ad: temiz(x.ad, 80), unvan: temiz(x.unvan, 80), dept: temiz(x.dept, 60), grup: x.grup, kaynak: x.kaynak || (YON ? 'ik' : mod) })),
+           denetim: () => M.listeDenetle(L, { katilimciAd: k.ad, bugun: bugun() }) };
+}
+function ekleSatiri(liste, ekle, k) {
+  const sar = O.el('div', { class: 'd3-ekle' });
+  const alan = O.el('div', { class: 'alan', style: { position: 'relative' } }, O.el('label', { text: 'Kişi ekle (ad yazın)' }));
+  const gir = O.el('input', { class: 'girdi', type: 'search', placeholder: PERSONEL.length ? 'Ad soyad…' : 'Personel listesi yüklenemedi', autocomplete: 'off', disabled: PERSONEL.length ? null : true });
+  const kutu = O.el('div', { class: 'd3-oneriler', hidden: true });
+  alan.append(gir, kutu);
+  const gAlan = O.el('div', { class: 'alan' }, O.el('label', { text: 'Grup' }));
+  const gs = O.el('select', { class: 'secim' }); M.DEGERLENDIRICI_GRUPLARI.forEach((g) => gs.append(O.el('option', { value: g, text: M.GRUPLAR[g].ad }))); gs.value = 'esduzey';
+  gAlan.append(gs);
+  let secili = null;
+  const b = O.el('button', { class: 'btn', type: 'button', html: O.ikon('alim') + '<span>Ekle</span>', disabled: true });
+  const sec = (p) => { secili = p; gir.value = adB(p.ad); kutu.hidden = true; b.disabled = false; };
+  gir.addEventListener('input', () => {
+    secili = null; b.disabled = true;
+    const q = katla(gir.value); kutu.textContent = '';
+    if (q.length < 2) { kutu.hidden = true; return; }
+    const var_ = new Set(liste().map((x) => katla(x.ad)).concat([katla(k.ad)]));
+    const sonuc = PERSONEL.filter((p) => katla(p.ad).indexOf(q) >= 0 && !var_.has(katla(p.ad))).slice(0, 12);
+    sonuc.forEach((p) => kutu.append(O.el('button', { type: 'button', html: O.esc(adB(p.ad)) + '<small>' + O.esc([adB(p.unvan), p.departman].filter(Boolean).join(' · ')) + '</small>', on: { mousedown: (e) => { e.preventDefault(); sec(p); } } })));
+    if (!sonuc.length) kutu.append(O.el('div', { class: 'd3-kisi-bos', text: 'Eşleşen aktif çalışan yok.' }));
+    kutu.hidden = false;
+  });
+  gir.addEventListener('blur', () => setTimeout(() => { kutu.hidden = true; }, 150));
+  b.addEventListener('click', () => {
+    if (!secili) return;
+    ekle({ k: rastgele(8), ad: adB(secili.ad), unvan: adB(secili.unvan || ''), dept: secili.departman || '', grup: gs.value, giris: secili.giris || '', kaynak: YON ? 'ik' : 'kisi' });
+    gir.value = ''; secili = null; b.disabled = true;
+  });
+  sar.append(alan, gAlan, b);
+  return sar;
+}
+
+/* ============================================================== RAPOR GÖRÜNÜMÜ (kişi + İK önizleme) */
+const GRUP_RENK = { oz: '#B98B37', yonetici: '#6B4E9B', ast: '#2A8C82', esduzey: '#B4505A', diger: '#7C8798', birlesik: '#7C8798', tum: '#1F4E79' };
+const renk = (g) => GRUP_RENK[g] || (String(g).indexOf('birlesik') === 0 ? '#7C8798' : '#7C8798');
+const f2 = (n) => M.ondalik(n, 2);
+function raporCiz(r, kayit, ops) {
+  const o = ops || {};
+  const R = r.sonuc;
+  const kok = O.el('article', { class: 'r3', id: 'r3Rapor' });
+  const d = DONEMLER.find((x) => x.id === kayit.donem);
+  kok.append(O.el('header', { class: 'r3-kapak' }, O.el('div', { class: 'et', text: '360 Derece Geri Bildirim Raporu · ' + (d ? d.ad : kayit.donem) }),
+    O.el('h1', { text: adB(kayit.ad) }), O.el('p', { text: [adB(kayit.unvan), kayit.departman].filter(Boolean).join(' · ') + ' · Rapor tarihi: ' + gunYaz(tsTarih(R.hesap)) }),
+    O.el('div', { class: 'gizli', html: O.ikon('kilit') + '<span>Kişiye özel ve gizlidir · yalnız gelişim amaçlıdır</span>' })));
+  const g = O.el('div', { class: 'r3-govde' });
+  kok.append(g);
+  const bolum = (no, baslik, ac) => { const b = O.el('section', { class: 'r3-bolum' }, O.el('h2', { html: '<span>' + no + '</span>' + O.esc(baslik) })); if (ac) b.append(O.el('p', { class: 'ac', text: ac })); g.append(b); return b; };
+  const G = R.gruplar;
+  const tum = (k) => (R.madde[k] && R.madde[k].tum ? R.madde[k].tum.o : null);
+  const oz = (k) => (R.madde[k] && R.madde[k].oz ? R.madde[k].oz.o : null);
+  const yetO = (y, gk) => (R.yetkinlik[y] && R.yetkinlik[y][gk] ? R.yetkinlik[y][gk].o : null);
+  /* 1. Özet */
+  const b1 = bolum('01', 'Özet', 'Sonuçlar, sizi farklı açılardan gören çalışma arkadaşlarınızın gözlemlerinin ortalamasıdır. Bir sınav notu değil, gelişim için bir aynadır.');
+  const genelT = R.genel.tum ? R.genel.tum.o : null, genelO = R.genel.oz ? R.genel.oz.o : null;
+  const ustY = M.ustAlt(R, 'ust'), altY = M.ustAlt(R, 'alt');
+  b1.append(O.el('div', { class: 'r3-ozet' },
+    O.el('div', null, O.el('span', { text: 'Diğerlerinin ortalaması' }), O.el('b', { text: f2(genelT) }), O.el('small', { text: '5 üzerinden · ' + (R.genel.tum ? R.genel.tum.n : 0) + ' değerlendirici' })),
+    O.el('div', null, O.el('span', { text: 'Kendi puanınız' }), O.el('b', { text: f2(genelO) }), O.el('small', { text: genelO != null && genelT != null ? 'fark ' + M.isaretli(genelO - genelT) : 'öz değerlendirme yok' })),
+    O.el('div', null, O.el('span', { text: 'Kurum ortalaması' }), O.el('b', { text: R.norm ? f2(R.norm.genel) : '—' }), O.el('small', { text: R.norm ? R.norm.n + ' yöneticinin ortalaması' : 'en az ' + M.KURAL.KURUM_MIN + ' katılımcıyla gösterilir' })),
+    O.el('div', null, O.el('span', { text: 'Kör nokta / gizli güç' }), O.el('b', { text: R.listeler.korNokta.length + ' / ' + R.listeler.gizliGuc.length }), O.el('small', { text: 'fark ≥ ' + M.ondalik(M.KURAL.FARK_ESIK, 1) + ' olan davranış' }))));
+  const cumle = [];
+  if (ustY.length) cumle.push('Çalışma arkadaşlarınızın en güçlü gördüğü yetkinlikler: <b>' + ustY.map((k) => O.esc(M.YETKINLIK[k].ad)).join(', ') + '</b>.');
+  if (altY.length) cumle.push('Gelişime en açık görülenler: <b>' + altY.map((k) => O.esc(M.YETKINLIK[k].ad)).join(', ') + '</b>.');
+  if (genelO != null && genelT != null) cumle.push(Math.abs(genelO - genelT) < 0.25 ? 'Kendinizi genel olarak çevrenizin gördüğüne yakın değerlendiriyorsunuz.' : genelO > genelT ? 'Kendinize genel olarak çevrenizden <b>' + M.ondalik(genelO - genelT) + '</b> puan daha yüksek not veriyorsunuz.' : 'Kendinize genel olarak çevrenizden <b>' + M.ondalik(genelT - genelO) + '</b> puan daha düşük not veriyorsunuz; güçlü yönlerinizi küçümsüyor olabilirsiniz.');
+  b1.append(O.el('p', { class: 'r3-metin', style: { marginTop: '12px' }, html: cumle.join(' ') }));
+  /* 2. Katılım */
+  const b2 = bolum('02', 'Kimler değerlendirdi?', 'Anonimlik için ekip üyeleri, eş düzey ve diğer grupları en az ' + M.KURAL.ANONIM_ESIK + ' yanıtla ayrı gösterilir; daha azı birleştirilir. Yöneticinizin puanı tek kişi olduğu için ayrıdır.');
+  const kt = O.el('table', { class: 'r3-tablo' });
+  kt.append(O.el('thead', null, O.el('tr', null, O.el('th', { text: 'Grup' }), O.el('th', { text: 'Davet' }), O.el('th', { text: 'Yanıt' }), O.el('th', { text: 'Raporda' }))));
+  const ktb = O.el('tbody');
+  R.katilim.forEach((x) => {
+    if (!x.davet && !x.yanit) return;
+    const gos = G.find((gg) => gg.icerik.indexOf(x.g) >= 0 && gg.k !== 'tum');
+    ktb.append(O.el('tr', null, O.el('td', { text: M.GRUPLAR[x.g].cogul }), O.el('td', { text: String(x.davet) }), O.el('td', { text: String(x.yanit) }),
+      O.el('td', { text: !gos ? (x.yanit ? 'yalnız toplamda' : '—') : gos.icerik.length > 1 ? 'birleşik' : 'ayrı' })));
+  });
+  kt.append(ktb); b2.append(kt);
+  /* 3. Yetkinlik profili */
+  const b3 = bolum('03', 'Yetkinlik profili', 'Her yetkinlik dört davranış maddesinin ortalamasıdır (1 = Hiçbir zaman, 5 = Her zaman). Siyah çizgi kurum ortalamasıdır.');
+  const lej = O.el('div', { class: 'r3-lejant' });
+  G.forEach((gg) => lej.append(O.el('span', null, O.el('i', { style: { background: renk(gg.k) } }), gg.ad + (gg.anonim || gg.k === 'tum' ? ' · ' + gg.n + ' yanıt' : ''))));
+  if (R.norm) lej.append(O.el('span', null, O.el('i', { class: 'cizgi' }), 'Kurum ortalaması'));
+  b3.append(lej);
+  M.YETKINLIKLER.forEach((y) => {
+    const blok = O.el('div', { class: 'r3-yet' });
+    blok.append(O.el('div', { class: 'r3-yet-bas' }, O.el('div', null, O.el('b', { text: y.ad }), O.el('small', { text: y.eksen })), O.el('em', { text: f2(yetO(y.k, 'tum')) })));
+    blok.append(O.el('div', { class: 'r3-olcek', 'aria-hidden': 'true' }, O.el('span'), O.el('div', null, ...[1, 2, 3, 4, 5].map((v) => O.el('span', { text: String(v) }))), O.el('span')));
+    G.forEach((gg) => {
+      const v = yetO(y.k, gg.k);
+      const iz = O.el('div', { class: 'r3-iz' });
+      if (v != null) iz.append(O.el('i', { style: { width: Math.max(1.5, ((v - 1) / 4) * 100) + '%', background: renk(gg.k) } }));
+      if (gg.k === 'tum' && R.norm && R.norm.yetkinlik[y.k] != null) iz.append(O.el('u', { style: { left: 'calc(' + (((R.norm.yetkinlik[y.k] - 1) / 4) * 100) + '% - 1px)' }, title: 'Kurum ortalaması ' + f2(R.norm.yetkinlik[y.k]) }));
+      blok.append(O.el('div', { class: 'r3-bar' }, O.el('span', { html: O.esc(gg.ad.replace(' (kendisi hariç)', '')) }), iz, O.el('b', { text: v == null ? '—' : f2(v) })));
+    });
+    b3.append(blok);
+  });
+  /* 4. Güçlü yönler / gelişim alanları */
+  const b4 = bolum('04', 'En güçlü ve gelişime en açık davranışlar', 'Tüm değerlendiricilerin (kendiniz hariç) ortalamasına göre sıralanmıştır.');
+  const liste = (baslik, renkK, ogeler, bos) => {
+    const l = O.el('div', { class: 'r3-liste' }, O.el('h3', null, O.el('i', { style: { background: renkK } }), baslik));
+    if (!ogeler.length) { l.append(O.el('div', { class: 'bos', text: bos })); return l; }
+    const ol = O.el('ol'); ogeler.forEach((x) => ol.append(O.el('li', null, O.el('b', { text: x.deger }), x.metin, O.el('small', { text: x.alt }))));
+    l.append(ol); return l;
+  };
+  b4.append(O.el('div', { class: 'r3-iki' },
+    liste('En güçlü 5 davranış', '#2A8C82', R.listeler.enYuksek.map((k) => ({ metin: M.MADDE[k].m, alt: M.YETKINLIK[M.MADDE[k].y].ad, deger: f2(tum(k)) })), 'Yeterli veri yok.'),
+    liste('Gelişime en açık 5 davranış', '#B4505A', R.listeler.enDusuk.map((k) => ({ metin: M.MADDE[k].m, alt: M.YETKINLIK[M.MADDE[k].y].ad, deger: f2(tum(k)) })), 'Yeterli veri yok.')));
+  /* 5. Kör nokta / gizli güç */
+  const b5 = bolum('05', 'Kör noktalar ve gizli güçlü yönler', 'Kör nokta: kendinize çevrenizden en az ' + M.ondalik(M.KURAL.FARK_ESIK, 1) + ' puan yüksek verdiğiniz davranış. Gizli güçlü yön: çevrenizin sizden en az ' + M.ondalik(M.KURAL.FARK_ESIK, 1) + ' puan yüksek gördüğü davranış.');
+  b5.append(O.el('div', { class: 'r3-iki' },
+    liste('Kör noktalar', '#B98B37', R.listeler.korNokta.map((x) => ({ metin: M.MADDE[x.k].m, alt: 'Kendiniz ' + f2(oz(x.k)) + ' · diğerleri ' + f2(tum(x.k)), deger: M.isaretli(x.fark) })), 'Belirgin bir kör nokta görünmüyor.'),
+    liste('Gizli güçlü yönler', '#1F4E79', R.listeler.gizliGuc.map((x) => ({ metin: M.MADDE[x.k].m, alt: 'Kendiniz ' + f2(oz(x.k)) + ' · diğerleri ' + f2(tum(x.k)), deger: M.isaretli(-x.fark) })), 'Belirgin bir gizli güçlü yön görünmüyor.')));
+  /* 6. Madde ayrıntısı */
+  const b6 = bolum('06', 'Davranış maddeleri ayrıntısı', '“—”: o grupta eşik (' + M.KURAL.ANONIM_ESIK + ') kadar geçerli yanıt yok ya da gözlemlenmemiş. Görüş birliği, değerlendiriciler arasındaki farkın ne kadar küçük olduğunu gösterir.');
+  const mt = O.el('table', { class: 'r3-tablo' });
+  const thr = O.el('tr', null, O.el('th', { text: 'Davranış' }));
+  G.forEach((gg) => thr.append(O.el('th', { text: gg.k === 'tum' ? 'Tüm' : gg.k === 'oz' ? 'Kendisi' : gg.ad.replace(' (birleşik)', '*') })));
+  thr.append(O.el('th', { text: 'Görüş birliği' }));
+  mt.append(O.el('thead', null, thr));
+  const mtb = O.el('tbody');
+  const UYUM = { yuksek: 'Yüksek', orta: 'Orta', dusuk: 'Düşük' };
+  M.YETKINLIKLER.forEach((y) => {
+    const yr = O.el('tr', { class: 'yet' }, O.el('td', { text: y.ad }));
+    G.forEach((gg) => yr.append(O.el('td', { text: f2(yetO(y.k, gg.k)) })));
+    yr.append(O.el('td'));
+    mtb.append(yr);
+    y.maddeler.forEach((m) => {
+      const s = R.madde[m.k] || {};
+      const tr = O.el('tr', null, O.el('td', { text: m.m }));
+      G.forEach((gg) => { const v = s[gg.k] ? s[gg.k].o : null; tr.append(O.el('td', { class: gg.k === 'tum' && v != null ? (v >= 4 ? 'yuksek' : v < 3 ? 'dusuk' : '') : '', text: f2(v) })); });
+      tr.append(O.el('td', { html: s.uyum ? O.esc(UYUM[s.uyum]) + (s.gy ? ' <small>· ' + s.gy + ' gözlemlemedi</small>' : '') : (s.gy ? '<small>' + s.gy + ' gözlemlemedi</small>' : '—') }));
+      mtb.append(tr);
+    });
+  });
+  mt.append(mtb);
+  b6.append(O.el('div', { style: { overflowX: 'auto' } }, mt));
+  /* 7. Yorumlar */
+  const b7 = bolum('07', 'Açık uçlu yorumlar', 'Yönetici yorumu dışındaki yorumlar grup belirtilmeden ve karışık sırayla verilir; kimliği ele verebilecek ifadeler İnsan Kaynakları tarafından çıkarılmıştır.');
+  const yor = (R.yorumlar || []).filter((x) => !x.gizli);
+  let yorumVar = false;
+  M.ACIK_UCLU.forEach((a) => {
+    const l = yor.filter((x) => x.t === a.k && x.k !== 'oz');
+    if (!l.length) return;
+    yorumVar = true;
+    const grp = O.el('div', { class: 'r3-yorum-grup' }, O.el('h3', { text: a.soru }));
+    l.sort((x, y) => (x.k === 'yonetici' ? -1 : y.k === 'yonetici' ? 1 : 0)).forEach((x) => grp.append(O.el('div', { class: 'r3-yorum' + (x.k === 'yonetici' ? ' yon' : ''), text: x.m })));
+    b7.append(grp);
+  });
+  const ozY = yor.filter((x) => x.k === 'oz');
+  if (ozY.length) { yorumVar = true; const grp = O.el('div', { class: 'r3-yorum-grup' }, O.el('h3', { text: 'Kendi notlarınız (öz değerlendirme)' })); ozY.forEach((x) => grp.append(O.el('div', { class: 'r3-yorum', text: (M.ACIK_UCLU.find((a) => a.k === x.t) || {}).ad + ': ' + x.m }))); b7.append(grp); }
+  if (!yorumVar) b7.append(O.el('p', { class: 'r3-metin', text: 'Açık uçlu yorum yazılmamış.' }));
+  /* 8. Önceki dönem */
+  if (R.onceki && R.onceki.yetkinlik) {
+    const b8 = bolum('08', 'Önceki dönemle kıyas', (R.onceki.ad || R.onceki.donem) + ' dönemindeki “tüm değerlendiriciler” ortalamanızla karşılaştırma.');
+    const pt = O.el('table', { class: 'r3-tablo' });
+    pt.append(O.el('thead', null, O.el('tr', null, O.el('th', { text: 'Yetkinlik' }), O.el('th', { text: 'Önceki' }), O.el('th', { text: 'Bu dönem' }), O.el('th', { text: 'Değişim' }))));
+    const ptb = O.el('tbody');
+    M.YETKINLIKLER.forEach((y) => { const a = R.onceki.yetkinlik[y.k], b = yetO(y.k, 'tum'); ptb.append(O.el('tr', null, O.el('td', { text: y.ad }), O.el('td', { text: f2(a) }), O.el('td', { text: f2(b) }), O.el('td', { class: a != null && b != null ? (b - a >= 0.25 ? 'yuksek' : a - b >= 0.25 ? 'dusuk' : '') : '', text: a != null && b != null ? M.isaretli(b - a) : '—' }))); });
+    pt.append(ptb); b8.append(pt);
+  }
+  /* 9. Gelişim önerileri */
+  const b9 = bolum(R.onceki ? '09' : '08', 'Gelişim için öneriler (70-20-10)', 'Gelişimin çoğu iş içindeki deneyimden (70), ilişkilerden (20) ve eğitimden (10) gelir. Planınızda en çok 3 alan seçin; en az birini bir güçlü yönünüzü büyütmeye ayırabilirsiniz.');
+  altY.forEach((k) => {
+    const y = M.YETKINLIK[k];
+    b9.append(O.el('h3', { style: { fontSize: '14px', margin: '8px 0 6px' }, text: y.ad }));
+    b9.append(O.el('div', { class: 'r3-gelisim' }, O.el('div', null, O.el('b', { text: '70 · Deneyim' }), y.gelisim.y70), O.el('div', null, O.el('b', { text: '20 · İlişki' }), y.gelisim.y20), O.el('div', null, O.el('b', { text: '10 · Eğitim' }), y.gelisim.y10)));
+  });
+  b9.append(O.el('p', { class: 'r3-metin', style: { marginTop: '10px' }, text: 'Görüşmeye hazırlık: Sizi en çok ne şaşırttı? Hangi sonuç beklediğiniz gibiydi? Önümüzdeki 6 ayda hangi tek davranışı değiştirmek size ve ekibinize en çok fayda sağlar?' }));
+  g.append(O.el('div', { class: 'r3-dip', text: 'Bu rapor İnciroğlu Otomotiv 360 Derece Değerlendirme kuralları (Yöntem ve Kurallar) ile üretilmiştir: anonimlik eşiği ' + M.KURAL.ANONIM_ESIK + ' yanıt, rapor için yönetici dışında en az ' + M.KURAL.RAPOR_MIN + ' yanıt. Sonuçlar prim, ücret, terfi ya da disiplin kararlarında kullanılmaz. Rapor sizindir; yöneticiniz yalnız sizin yazdığınız gelişim planını görür.' + (o.onizleme ? ' · İK ÖNİZLEMESİ' : '') }));
+  return kok;
+}
+
+/* ============================================================== 360 YÖNETİCİSİ · GENEL BAKIŞ */
+function genelCiz(kok) {
+  const d = donem();
+  if (!d) {
+    O.bosDurum(kok, { ikon: 'takvim', baslik: 'İlk 360 dönemini açın', metin: 'Dönem açıldığında katılımcıları (müdür ve direktörler) ekleyip değerlendirici seçimini başlatabilirsiniz. Önce “Yöntem ve Kurallar” sekmesine göz atmanız önerilir.', eylem: { metin: 'Yeni dönem aç', fn: () => donemFormu() } });
+    return;
+  }
+  const dav = DAV.filter((x) => x.durum !== 'iptal');
+  const digerDav = dav.filter((x) => x.grup !== 'oz');
+  const tam = digerDav.filter((x) => x.durum === 'tamamlandi').length;
+  const raporYay = RAP.filter((r) => r.durum === 'yayinda').length;
+  const planOk = PLN.filter((p) => p.durum === 'onaylandi').length;
+  O.kpiSatiri(kok, [
+    { anahtar: 'katilimci', etiket: 'Katılımcı', deger: KAT.length, alt: 'değerlendirilen yönetici', ikon: 'kisiler', renk: 'var(--lac-600, #2e5e8c)' },
+    { anahtar: 'davet', etiket: 'Değerlendirici daveti', deger: digerDav.length, alt: dav.length ? 'öz değerlendirme hariç' : 'anket başlamadı', ikon: 'kisi', renk: 'var(--pir-500)' },
+    { anahtar: 'oran', etiket: 'Yanıt oranı', deger: yuzde(tam, digerDav.length), onek: '%', alt: tam + ' / ' + digerDav.length + ' · hedef %' + Math.round(M.KURAL.KATILIM_HEDEF * 100), ikon: 'performans', renk: yuzde(tam, digerDav.length) >= 80 ? 'var(--ok-600)' : 'var(--uy-600)', ton: digerDav.length ? (yuzde(tam, digerDav.length) >= 80 ? 'iyi' : '') : '' },
+    { anahtar: 'rapor', etiket: 'Rapor teslim', deger: raporYay, alt: RAP.length + ' rapor hazırlandı', ikon: 'rapor', renk: 'var(--ok-600)' },
+    { anahtar: 'plan', etiket: 'Onaylı gelişim planı', deger: planOk, alt: PLN.length + ' plan yazıldı', ikon: 'hedef', renk: 'var(--pir-600)' }
+  ]);
+  const a = kart(kok, 'Süreç', 'Dönemin aşamaları ve sıradaki adım');
+  adimlar(a.govde, d.durum);
+  const sonraki = asamaGecisi(d);
+  const ara = O.el('div', { class: 'd3-ara', style: { marginTop: '14px' } });
+  if (sonraki) ara.append(O.el('button', { class: 'btn btn-pirinc', type: 'button', id: 'asamaGec', html: O.ikon('ok') + '<span>' + O.esc(sonraki.metin) + '</span>', disabled: sonraki.engel ? true : null, on: { click: sonraki.fn } }));
+  if (d.durum === 'anket' && !d.uzatma) ara.append(O.el('button', { class: 'btn', type: 'button', html: O.ikon('takvim') + '<span>Anketi 7 gün uzat</span>', on: { click: anketUzat } }));
+  ara.append(O.el('span', { class: 'bosluk' }), O.el('button', { class: 'btn', type: 'button', html: IK_KALEM + '<span>Dönem bilgileri</span>', on: { click: () => donemFormu(d) } }), O.el('button', { class: 'btn btn-hayalet', type: 'button', html: O.ikon('takvim') + '<span>Yeni dönem</span>', on: { click: () => donemFormu() } }));
+  a.govde.append(ara);
+  if (sonraki && sonraki.engel) a.govde.append(O.el('p', { class: 'd3-not', style: { marginTop: '8px' }, html: O.ikon('bilgi') + ' ' + O.esc(sonraki.engel) }));
+  const iz = O.el('div', { class: 'd3-iki' }); kok.append(iz);
+  const y = kart(iz, 'Yapılacaklar', 'Kurallara göre şu an dikkat isteyen işler');
+  const yl = yapilacaklar(d);
+  const yk = O.el('div', { class: 'd3-yapilacak' });
+  if (!yl.length) yk.append(O.el('div', null, O.el('span', { html: O.ikon('onay') }), O.el('span', { text: 'Şu an bekleyen bir iş yok.' }), O.el('span')));
+  yl.forEach((x) => yk.append(O.el('div', null, O.el('span', { html: O.ikon(x.ikon || 'bilgi') }), O.el('span', { text: x.metin }), x.git ? O.el('button', { class: 'btn', type: 'button', text: 'Aç', on: { click: () => { sekmeSec(x.git); window.scrollTo({ top: 0 }); } } }) : O.el('span'))));
+  y.govde.append(yk);
+  const t = kart(iz, 'Takvim', 'Kural setindeki sürelere göre');
+  const tl = O.el('div', { class: 'd3-zaman' });
+  const T = d.tarihler || {};
+  const yay = RAP.map((r) => tsTarih(r.yayin)).filter(Boolean).sort((p, q) => p - q)[0] || null;
+  [['Değerlendirici seçimi', T.adayBitis ? 'son gün ' + gunYaz(tc(T.adayBitis)) : '—', 'Katılımcı ' + M.KURAL.ADAY_GUN + ' gün · yönetici onayı ' + M.KURAL.ONAY_GUN + ' iş günü'],
+   ['Anket', T.anketBas ? gunYaz(tc(T.anketBas)) + ' – ' + gunYaz(tc(T.anketBitis)) : '—', M.KURAL.ANKET_GUN + ' gün' + (d.uzatma ? ' + ' + M.KURAL.UZATMA_GUN + ' gün uzatıldı' : '') + ' · hatırlatma ' + M.KURAL.HATIRLATMA_GUN.join('., ') + '. gün'],
+   ['Rapor', T.anketBitis ? 'hedef ' + gunYaz(gunEkle(tc(T.anketBitis), M.KURAL.RAPOR_GUN)) : '—', 'Anket kapanışından sonra ' + M.KURAL.RAPOR_GUN + ' gün'],
+   ['Geri bildirim görüşmesi', T.anketBitis ? 'hedef ' + gunYaz(gunEkle(tc(T.anketBitis), M.KURAL.RAPOR_GUN + M.KURAL.GORUSME_GUN)) : '—', 'Rapordan sonra ' + M.KURAL.GORUSME_GUN + ' gün içinde, 60–90 dakika'],
+   ['Gelişim planı', yay ? 'ilk son gün ' + gunYaz(gunEkle(yay, M.KURAL.PLAN_GUN)) : '—', 'Rapor tesliminden sonra ' + M.KURAL.PLAN_GUN + ' gün içinde'],
+   ['Takip', yay ? gunYaz(gunEkle(yay, 90)) + ' ve ' + gunYaz(gunEkle(yay, 180)) : '—', '3. ve 6. ay ilerleme notu'],
+   ['Yeniden ölçüm', T.anketBas ? gunYaz(gunEkle(tc(T.anketBas), 365)) : '—', 'Her ' + M.KURAL.TEKRAR_AY + ' ayda bir, aynı sorularla']
+  ].forEach(([ad, tarih, alt]) => tl.append(O.el('div', null, O.el('b', { text: ad }), O.el('span', null, O.el('b', { text: tarih }), O.el('small', { text: alt })))));
+  t.govde.append(tl);
+}
+function yapilacaklar(d) {
+  const l = [];
+  const say = (f) => KAT.filter(f).length;
+  if (d.durum === 'hazirlik') {
+    if (!KAT.length) l.push({ metin: 'Katılımcı ekleyin (müdür ve direktörler).', git: 'katilimci', ikon: 'kisiler' });
+    const yon = say((k) => !k.yoneticiHid); if (yon) l.push({ metin: yon + ' katılımcının yöneticisi (onaylayan) belirlenmedi.', git: 'katilimci', ikon: 'uyari' });
+    const hesap = say((k) => HESAPLAR.size && !HESAPLAR.has(k.hid)); if (hesap) l.push({ metin: hesap + ' katılımcının portal hesabı yok; raporunu görebilmesi için hesap açılmalı.', git: 'katilimci', ikon: 'uyari' });
+  }
+  if (d.durum === 'aday') {
+    const n1 = say((k) => k.durum === 'aday'); if (n1) l.push({ metin: n1 + ' katılımcı listesini henüz yöneticisine göndermedi.', git: 'katilimci', ikon: 'saat' });
+    const n2 = say((k) => k.durum === 'onayda'); if (n2) l.push({ metin: n2 + ' liste yönetici onayında.', git: 'katilimci', ikon: 'saat' });
+    const n3 = say((k) => k.durum === 'onaylandi'); if (n3) l.push({ metin: n3 + ' liste yönetici tarafından onaylandı; kurallara göre kesinleştirin.', git: 'katilimci', ikon: 'onay' });
+    const n4 = KAT.filter((k) => M.listeDenetle(k.liste, { katilimciAd: k.ad }).hata).length; if (n4) l.push({ metin: n4 + ' listede kural hatası var.', git: 'katilimci', ikon: 'uyari' });
+  }
+  if (d.durum === 'anket') {
+    const T = d.tarihler || {};
+    const bas = tc(T.anketBas);
+    const gun = bas ? Math.floor((bugun() - bas) / 864e5) : 0;
+    const bek = DAV.filter((x) => x.durum === 'bekliyor');
+    if (bek.length && M.KURAL.HATIRLATMA_GUN.some((h) => gun >= h)) l.push({ metin: 'Anketin ' + gun + '. günü: ' + bek.length + ' bekleyen değerlendiriciye hatırlatma gönderin.', git: 'takip', ikon: 'zil' });
+    const esik = KAT.filter((k) => !raporHazirMi(k).hazir).length;
+    if (esik) l.push({ metin: esik + ' katılımcıda rapor eşiği henüz sağlanmadı.', git: 'takip', ikon: 'uyari' });
+    const epYok = bek.filter((x) => !x.eposta && !(x.bildirim > 0)).length;
+    if (epYok) l.push({ metin: epYok + ' değerlendiricinin e-postası yok ve bağlantısı henüz gönderilmedi (WhatsApp ya da QR kart).', git: 'takip', ikon: 'bilgi' });
+  }
+  if (d.durum === 'rapor' || d.durum === 'gelisim') {
+    const hes = KAT.filter((k) => !RAP.some((r) => r.id === k.id)).length; if (hes && d.durum === 'rapor') l.push({ metin: hes + ' katılımcının raporu henüz hesaplanmadı.', git: 'rapor', ikon: 'rapor' });
+    const isaret = RAP.filter((r) => r.durum === 'taslak' && yorumIsaretSayisi(r) > 0).length; if (isaret) l.push({ metin: isaret + ' raporda denetlenmesi gereken (ad / hassas ifade içeren) yorum var.', git: 'rapor', ikon: 'uyari' });
+    const tas = RAP.filter((r) => r.durum === 'taslak').length; if (tas) l.push({ metin: tas + ' rapor görüşme ile teslim edilmeyi bekliyor.', git: 'rapor', ikon: 'saat' });
+    const gec = RAP.filter((r) => r.durum === 'yayinda' && !PLN.some((p) => p.id === r.id && p.durum !== 'taslak') && tsTarih(r.yayin) && (bugun() - tsTarih(r.yayin)) / 864e5 > M.KURAL.PLAN_GUN).length;
+    if (gec) l.push({ metin: gec + ' katılımcının gelişim planı ' + M.KURAL.PLAN_GUN + ' günlük süreyi geçti.', git: 'gelisim', ikon: 'uyari' });
+    if (!KURUM && RAP.filter((r) => r.durum !== 'yetersiz').length >= M.KURAL.KURUM_MIN) l.push({ metin: 'Kurum raporu hesaplanabilir (en az ' + M.KURAL.KURUM_MIN + ' rapor var).', git: 'kurum', ikon: 'performans' });
+    const imhaHazir = d.durum === 'gelisim' && RAP.length && RAP.every((r) => r.durum !== 'taslak') && DAV.length;
+    if (imhaHazir) l.push({ metin: 'Tüm raporlar teslim edildi: ham yanıtları ' + M.KURAL.HAM_IMHA_GUN + ' gün içinde imha edin (Ayarlar › KVKK).', git: 'ayar', ikon: 'kilit' });
+  }
+  return l;
+}
+function asamaGecisi(d) {
+  if (d.durum === 'hazirlik') return { metin: 'Değerlendirici seçimini başlat', engel: !KAT.length ? 'Önce katılımcı ekleyin.' : KAT.some((k) => !k.yoneticiHid) ? 'Tüm katılımcıların yöneticisi (onaylayan) belirlenmeli.' : '', fn: adayBaslat };
+  if (d.durum === 'aday') { const n = KAT.filter((k) => k.durum !== 'kesin' && k.durum !== 'anket').length; return { metin: 'Anketi başlat (davetleri oluştur)', engel: n ? n + ' katılımcının listesi henüz kesinleşmedi.' : '', fn: anketBaslat }; }
+  if (d.durum === 'anket') return { metin: 'Anketi kapat ve raporlamaya geç', engel: '', fn: anketKapat };
+  if (d.durum === 'rapor') { const n = KAT.filter((k) => { const r = RAP.find((x) => x.id === k.id); return !r || r.durum === 'taslak'; }).length; return { metin: 'Gelişim aşamasına geç', engel: n ? n + ' rapor henüz teslim edilmedi (ya da hesaplanmadı).' : '', fn: () => donemDurum('gelisim') }; }
+  if (d.durum === 'gelisim') return { metin: 'Dönemi kapat', engel: DAV.length ? 'Önce ham yanıtları imha edin (Ayarlar › KVKK).' : '', fn: () => onayla('Dönemi kapat', 'Dönem kapatılır; raporlar ve gelişim planları saklanmaya devam eder, takip notları girilebilir.', 'Dönemi kapat', () => donemDurum('kapandi')) };
+  return null;
+}
+async function donemDurum(durum, ek) {
+  await updateDoc(doc(db, 'd360Donem', SEC), Object.assign({ durum, guncelleme: serverTimestamp(), guncelleyen: AD_HAM }, ek || {}));
+  O.bildirim('Aşama: ' + asamaAd(durum));
+}
+function donemFormu(d) {
+  const yeni = !d;
+  const yil = new Date().getFullYear() + (new Date().getMonth() >= 10 ? 1 : 0);
+  const varsayilanKod = (() => { for (let i = 1; i <= 9; i++) { const k = yil + '-' + i; if (!DONEMLER.some((x) => x.id === k)) return k; } return yil + '-9'; })();
+  const g = (ad, v, tip, ek) => O.el('input', Object.assign({ class: 'girdi', name: ad, type: tip || 'text', value: v || '', autocomplete: 'off' }, ek || {}));
+  const T = (d && d.tarihler) || {};
+  const fKod = g('kod', yeni ? varsayilanKod : d.id, 'text', { maxlength: '6', disabled: yeni ? null : true, pattern: '20[0-9]{2}-[1-9]' });
+  const fAd = g('ad', yeni ? yil + ' Yönetici 360 Değerlendirmesi' : d.ad, 'text', { maxlength: '80' });
+  const fAday = g('adayBitis', T.adayBitis || '', 'date'), fBas = g('anketBas', T.anketBas || '', 'date'), fBit = g('anketBitis', T.anketBitis || '', 'date');
+  const h = O.el('div', { class: 'd3-hata', hidden: true });
+  const alan = (et, el, tam) => O.el('div', { class: 'alan' + (tam ? ' tam' : '') }, O.el('label', { text: et }), el);
+  const kaydet = O.el('button', { class: 'btn btn-pirinc', type: 'button', text: yeni ? 'Dönemi aç' : 'Kaydet' });
+  kaydet.addEventListener('click', async () => {
+    h.hidden = true;
+    const kod = fKod.value.trim();
+    if (!/^20[0-9]{2}-[1-9]$/.test(kod)) { h.textContent = 'Dönem kodu YYYY-N biçiminde olmalı (ör. 2027-1).'; h.hidden = false; return; }
+    if (yeni && DONEMLER.some((x) => x.id === kod)) { h.textContent = 'Bu kodla bir dönem zaten var.'; h.hidden = false; return; }
+    const ad = temiz(fAd.value, 80); if (!ad) { h.textContent = 'Dönem adı gerekli.'; h.hidden = false; return; }
+    const tarihler = { adayBitis: fAday.value || '', anketBas: fBas.value || '', anketBitis: fBit.value || '' };
+    kaydet.disabled = true;
+    try {
+      if (yeni) await setDoc(doc(db, 'd360Donem', kod), { ad, durum: 'hazirlik', tarihler, model: M.MODEL_SURUM, olusturma: serverTimestamp(), olusturan: AD_HAM, guncelleme: serverTimestamp(), guncelleyen: AD_HAM });
+      else await updateDoc(doc(db, 'd360Donem', kod), { ad, tarihler, guncelleme: serverTimestamp(), guncelleyen: AD_HAM });
+      SEC = kod; if (YON) yonAbone();
+      pencereKapat(); O.bildirim(yeni ? 'Dönem açıldı' : 'Dönem güncellendi');
+    } catch (e) { h.textContent = 'Kaydedilemedi: ' + hataMetni(e); h.hidden = false; kaydet.disabled = false; }
+  });
+  pencereAc('Dönem', [ustParca(yeni ? 'Yeni 360 dönemi' : 'Dönem bilgileri', 'Önerilen takvim: değerlendirici seçimi 7 gün, anket 14 gün. Tarihler aşama geçişlerinde kendiliğinden de doldurulur.'),
+    O.el('div', { class: 'modal-govde' }, O.el('div', { class: 'd3-form' }, alan('Dönem kodu', fKod), alan('Dönem adı', fAd), alan('Değerlendirici seçimi son gün', fAday), alan('Anket başlangıcı', fBas), alan('Anket bitişi', fBit)), h),
+    O.el('div', { class: 'modal-alt' }, O.el('button', { class: 'btn', type: 'button', text: 'Vazgeç', on: { click: pencereKapat } }), kaydet)], { sinif: 'dar' });
+}
+function adayBaslat() {
+  const bitis = isoGun(gunEkle(bugun(), M.KURAL.ADAY_GUN));
+  onayla('Değerlendirici seçimini başlat', 'Katılımcılar portalda “Benim 360’ım” sekmesinde önerilen listeyi görüp düzenleyebilecek ve yöneticisine gönderebilecek. Son gün: ' + gunYaz(tc(bitis)) + '. Katılımcılara bunu bir duyuru ile bildirmeniz önerilir.', 'Başlat', async () => {
+    const b = topluYazici();
+    KAT.filter((k) => k.durum === 'hazirlik').forEach((k) => b.update(doc(db, 'd360Katilimci', k.id), { durum: 'aday', guncelleme: serverTimestamp(), guncelleyen: AD_HAM }));
+    await b.bitir();
+    const d = donem();
+    await donemDurum('aday', { tarihler: Object.assign({}, d.tarihler || {}, { adayBitis: (d.tarihler && d.tarihler.adayBitis) || bitis }) });
+  });
+}
+function anketUzat() {
+  const d = donem(); const T = d.tarihler || {};
+  const yeni = isoGun(gunEkle(tc(T.anketBitis) || bugun(), M.KURAL.UZATMA_GUN));
+  onayla('Anketi uzat', 'Anket bitişi ' + gunYaz(tc(yeni)) + ' olarak güncellenir (kural: bir kez, ' + M.KURAL.UZATMA_GUN + ' gün). Bekleyen bağlantılar açık kalır.', 'Uzat', async () => {
+    const b = topluYazici();
+    DAV.filter((x) => x.durum === 'bekliyor').forEach((x) => b.update(doc(db, 'd360Davet', x.id), { son: yeni }));
+    await b.bitir();
+    await updateDoc(doc(db, 'd360Donem', SEC), { uzatma: true, tarihler: Object.assign({}, T, { anketBitis: yeni }), guncelleme: serverTimestamp(), guncelleyen: AD_HAM });
+  });
+}
+function anketBaslat() {
+  const d = donem();
+  const bas = isoGun(bugun()), bit = isoGun(gunEkle(bugun(), M.KURAL.ANKET_GUN));
+  const kalan = KAT.filter((k) => k.durum !== 'anket');      /* yarıda kalmış bir başlatma yeniden çalıştırılırsa tamamlananlar atlanır */
+  const kisiSay = kalan.reduce((s, k) => s + listeTemiz(k.liste).length, 0) + kalan.length;
+  onayla('Anketi başlat', O.el('div', { class: 'd3-not', style: { fontSize: '14px', color: 'var(--metin-1)', display: 'grid', gap: '8px' } },
+    O.el('p', { style: { margin: 0 }, text: kalan.length + ' katılımcı için ' + kisiSay + ' kişiye özel tek kullanımlık bağlantı oluşturulacak (öz değerlendirmeler dahil).' }),
+    O.el('p', { style: { margin: 0 }, text: 'Anket ' + gunYaz(tc(bas)) + ' – ' + gunYaz(tc(bit)) + ' arasında açık kalır. Bağlantılar oluşunca “Anket Takibi” sekmesinden e-posta, WhatsApp ya da QR kartla gönderebilirsiniz.' })),
+  'Davetleri oluştur', async () => {
+    /* Katılımcı başına AYRI toplu yazım: davetler + öz bağlantı + "anket" durumu birlikte yazılır ya da hiç yazılmaz.
+       Böylece yarıda kesilen başlatma yeniden çalıştırıldığında çift davet oluşmaz. Listede yalnız geçerli gruplar kullanılır. */
+    for (const k of kalan) {
+      const b = topluYazici();
+      const kisiler = [{ ad: k.ad, unvan: k.unvan, dept: k.departman, grup: 'oz' }].concat(listeTemiz(k.liste));
+      let ozAnahtar = '';
+      for (const x of kisiler) {
+        const t = M.anahtarUret();
+        if (x.grup === 'oz') ozAnahtar = t;
+        b.set(doc(db, 'd360Davet', t), {
+          donem: SEC, donemAd: temiz(d.ad, 80), katilimci: k.ref, kAd: temiz(k.ad, 80), kUnvan: temiz(k.unvan, 80), grup: x.grup,
+          ad: temiz(x.ad, 80), unvan: temiz(x.unvan, 80), dept: temiz(x.dept, 60), eposta: epostaBul(x.ad), son: bit,
+          ozet: await sha256hex(t), durum: 'bekliyor', bildirim: 0, olusturma: serverTimestamp(), olusturan: AD_HAM
+        });
+      }
+      b.set(doc(db, 'd360Oz', k.id), { donem: SEC, hid: k.hid, anahtar: ozAnahtar });
+      b.update(doc(db, 'd360Katilimci', k.id), { durum: 'anket', guncelleme: serverTimestamp(), guncelleyen: AD_HAM });
+      await b.bitir();
+    }
+    await donemDurum('anket', { tarihler: Object.assign({}, d.tarihler || {}, { anketBas: bas, anketBitis: bit }) });
+    sekmeSec('takip', false);
+  });
+}
+function anketKapat() {
+  const bek = DAV.filter((x) => x.durum === 'bekliyor');
+  const eksik = KAT.filter((k) => !raporHazirMi(k).hazir);
+  onayla('Anketi kapat', (eksik.length ? eksik.length + ' katılımcıda rapor eşiği sağlanmadı; bu kişilerin raporu üretilemeyecek (gerekirse önce anketi uzatın). ' : '') + bek.length + ' bekleyen bağlantı kapanacak. Kapattıktan sonra yeni yanıt alınmaz.', 'Anketi kapat', async () => {
+    const b = topluYazici();
+    bek.forEach((x) => b.update(doc(db, 'd360Davet', x.id), { durum: 'kapandi' }));
+    KAT.filter((k) => k.durum === 'anket').forEach((k) => b.update(doc(db, 'd360Katilimci', k.id), { durum: 'rapor', guncelleme: serverTimestamp(), guncelleyen: AD_HAM }));
+    await b.bitir();
+    await donemDurum('rapor');
+    sekmeSec('rapor', false);
+  });
+}
+
+/* ============================================================== KATILIMCILAR */
+const YONETICI_UNVAN = /mudur|direktor|genel mudur|yonetici/;
+const SEF_UNVAN = /sef|sorumlu|koordinator|lider|supervizor/;
+function katilimciCiz(kok) {
+  const d = donem();
+  if (!d) { O.bosDurum(kok, { ikon: 'takvim', baslik: 'Önce bir dönem açın', eylem: { metin: 'Yeni dönem aç', fn: () => donemFormu() } }); return; }
+  const duzenlenebilir = ['hazirlik', 'aday'].indexOf(d.durum) >= 0;
+  const arac = O.el('div', { class: 'd3-ara' });
+  if (duzenlenebilir) arac.append(O.el('button', { class: 'btn btn-pirinc', type: 'button', id: 'katEkle', html: O.ikon('alim') + '<span>Katılımcı ekle</span>', disabled: PERSONEL_TC ? null : true, title: PERSONEL_TC ? null : 'Personel listesi (İK Sistemi) okunamadı', on: { click: katilimciSecici } }));
+  if (d.durum === 'aday') {
+    const hazir = KAT.filter((k) => ['onaylandi', 'aday', 'onayda'].indexOf(k.durum) >= 0 && !M.listeDenetle(k.liste, { katilimciAd: k.ad }).hata);
+    arac.append(O.el('button', { class: 'btn', type: 'button', id: 'topluKesin', html: O.ikon('onay') + '<span>Hatasız listeleri kesinleştir (' + hazir.length + ')</span>', disabled: hazir.length ? null : true,
+      on: { click: () => onayla('Listeleri kesinleştir', hazir.length + ' katılımcının listesi kurallara uygun ve kesinleştirilecek. Yönetici onayı beklenenler de İK kararıyla kesinleşir (Kural 7: süre dolarsa İK tamamlar).', 'Kesinleştir', async () => {
+        const b = topluYazici(); hazir.forEach((k) => b.update(doc(db, 'd360Katilimci', k.id), { durum: 'kesin', guncelleme: serverTimestamp(), guncelleyen: AD_HAM })); await b.bitir();
+      }) } }));
+  }
+  arac.append(O.el('span', { class: 'bosluk' }), O.el('span', { class: 'd3-not', text: PERSONEL_TC ? 'Personel listesi: İK Sistemi (' + PERSONEL.length + ' aktif çalışan)' : 'Personel listesi okunamadı' }));
+  kok.append(arac);
+  if (!KAT.length) { O.bosDurum(kok, { ikon: 'kisiler', baslik: 'Henüz katılımcı yok', metin: 'İlk tur için müdür ve direktörleri ekleyin (Kural 2). Her katılımcı için yönetici ve öneri değerlendirici listesi organizasyon verisinden kendiliğinden hazırlanır.' }); return; }
+  const k = kart(kok, 'Katılımcılar', KAT.length + ' kişi · listeye tıklayarak değerlendiricileri düzenleyin');
+  const tablo = O.el('table', { class: 'd3-tablo', id: 'katTablo' });
+  tablo.append(O.el('thead', null, O.el('tr', null, ...['Katılımcı', 'Yönetici (onaylayan)', 'Değerlendiriciler', 'Kurallar', 'Durum', ''].map((x, i) => O.el('th', { class: i === 5 ? 'sag' : '', text: x })))));
+  const tb = O.el('tbody');
+  KAT.forEach((x) => {
+    const s = M.listeDenetle(x.liste, { katilimciAd: x.ad });
+    const hataN = s.sorunlar.filter((z) => z.tur === 'hata').length, uyN = s.sorunlar.length - hataN;
+    const hesapYok = HESAPLAR.size && !HESAPLAR.has(x.hid);
+    const tr = O.el('tr', { class: 'tik', 'data-id': x.id });
+    tr.append(O.el('td', { class: 'ad' }, O.el('b', { text: adB(x.ad) }), O.el('small', { text: [adB(x.unvan), x.departman].filter(Boolean).join(' · ') }), hesapYok ? cip('Portal hesabı yok', 'cip-uy') : null));
+    tr.append(O.el('td', { text: x.yoneticiAd ? adB(x.yoneticiAd) : '—' }));
+    tr.append(O.el('td', { text: 'Y ' + s.sayilar.yonetici + ' · E ' + s.sayilar.ast + ' · Eş ' + s.sayilar.esduzey + ' · D ' + s.sayilar.diger + ' = ' + s.toplam }));
+    tr.append(O.el('td', null, hataN ? cip(hataN + ' hata', 'cip-ht') : uyN ? cip(uyN + ' uyarı', 'cip-uy') : cip('Uygun', 'cip-ok')));
+    tr.append(O.el('td', null, katCip(x)));
+    const isl = O.el('div', { class: 'd3-islem' });
+    isl.append(O.el('button', { class: 'btn', type: 'button', html: IK_KALEM + '<span>Liste</span>', on: { click: (e) => { e.stopPropagation(); listePenceresi(x, 'ik'); } } }));
+    if (duzenlenebilir) isl.append(O.el('button', { class: 'btn btn-hayalet', type: 'button', title: 'Katılımcıyı çıkar', 'aria-label': 'Katılımcıyı çıkar', html: IK_SIL, on: { click: (e) => { e.stopPropagation(); onayla('Katılımcıyı çıkar', adB(x.ad) + ' bu dönemden çıkarılacak.', 'Çıkar', async () => { const b = topluYazici(); b.delete(doc(db, 'd360Katilimci', x.id)); await b.bitir(); }, { tehlikeli: true }); } } }));
+    tr.append(O.el('td', { class: 'sag' }, isl));
+    tr.addEventListener('click', () => listePenceresi(x, 'ik'));
+    tb.append(tr);
+  });
+  tablo.append(tb);
+  k.govde.append(O.el('div', { class: 'd3-tablo-kap' }, tablo));
+  /* değerlendirici yükü (Kural 6) */
+  const yuk = [...yukHaritasi().entries()].filter(([, n]) => n >= 4).sort((a, b) => b[1] - a[1]);
+  const yk = kart(kok, 'Değerlendirici yükü', 'Bir kişiye öz değerlendirmesi hariç en fazla ' + M.KURAL.YUK_SINIRI + ' anket düşer (Kural 6). 4 ve üzeri gösterilir.');
+  if (!yuk.length) yk.govde.append(O.el('p', { class: 'd3-not', text: 'Hiçbir değerlendiriciye 4 ya da daha fazla anket düşmüyor.' }));
+  else {
+    const t = O.el('table', { class: 'd3-tablo' });
+    t.append(O.el('thead', null, O.el('tr', null, O.el('th', { text: 'Değerlendirici' }), O.el('th', { class: 'sag', text: 'Anket sayısı' }), O.el('th', { text: 'Durum' }))));
+    const b = O.el('tbody');
+    yuk.forEach(([a, n]) => { const p = PERSONEL.find((x) => katla(x.ad) === a); b.append(O.el('tr', null, O.el('td', { text: p ? adB(p.ad) : a }), O.el('td', { class: 'sag', text: String(n) }), O.el('td', null, n > M.KURAL.YUK_SINIRI ? cip('Sınır aşıldı', 'cip-ht') : cip('Sınıra yakın', 'cip-uy')))); });
+    t.append(b); yk.govde.append(t);
+  }
+}
+/** Yönetici adayı: yonetici → müdürlük → direktör alanı (kendisi değilse) */
+function yoneticiBul(p) {
+  for (const alan of ['yonetici', 'mudurluk', 'direktor']) {
+    const ad = p[alan]; if (!ad || katla(ad) === katla(p.ad)) continue;
+    const y = personelBul(ad); if (y) return y;
+  }
+  return null;
+}
+const stajyerMi = (p) => /stajyer|stj\b|analist ogrenci|cirak/.test(katla(p.unvan)) || /stajyer/.test(katla(p.calismaSekli || ''));
+const yeniMi = (p) => { const g = tc(p.giris); return g && (bugun() - g) / 864e5 < M.KURAL.BIRLIKTE_AY * 30; };
+function karistirSec(a, n) { const x = a.slice(); const r = new Uint32Array(x.length || 1); crypto.getRandomValues(r); for (let i = x.length - 1; i > 0; i--) { const j = r[i] % (i + 1); [x[i], x[j]] = [x[j], x[i]]; } return x.slice(0, n); }
+/** Organizasyon verisinden öneri listesi: yönetici + ekip üyeleri (en çok 8, rastgele) + eş düzey (aynı direktörlükteki yöneticiler, en çok 5) */
+function oneriListesi(p, yon) {
+  const L = [];
+  const ekle = (x, grup) => { if (!x || katla(x.ad) === katla(p.ad) || L.some((y) => katla(y.ad) === katla(x.ad))) return; L.push({ k: rastgele(8), ad: adB(x.ad), unvan: adB(x.unvan || ''), dept: x.departman || '', grup, kaynak: 'oneri' }); };
+  if (yon) ekle(yon, 'yonetici');
+  const a = katla(p.ad);
+  const astlar = PERSONEL.filter((x) => katla(x.ad) !== a && (katla(x.mudurluk) === a || katla(x.yonetici) === a) && !stajyerMi(x) && !yeniMi(x));
+  karistirSec(astlar, M.GRUPLAR.ast.max).forEach((x) => ekle(x, 'ast'));
+  const dir = katla(p.direktor);
+  const direktorMu = /direktor/.test(katla(p.unvan));
+  const esler = PERSONEL.filter((x) => katla(x.ad) !== a && !stajyerMi(x) && !yeniMi(x) && (direktorMu ? /direktor/.test(katla(x.unvan)) : (dir && katla(x.direktor) === dir && YONETICI_UNVAN.test(katla(x.unvan)) && !/direktor/.test(katla(x.unvan)))));
+  karistirSec(esler, 5).forEach((x) => ekle(x, 'esduzey'));
+  return L;
+}
+function katilimciSecici() {
+  let sefler = false, ara = '';
+  const secili = new Set();
+  const mevcut = new Set(KAT.map((k) => katla(k.ad)));
+  const yonAdlar = new Set([...HESAPLAR.entries()].filter(([h]) => yonHesabiMi(h)).map(([, v]) => katla(v.ad)));
+  const liste = O.el('div', { style: { maxHeight: '48vh', overflow: 'auto', border: '1px solid var(--cizgi-1)', borderRadius: '12px' } });
+  const sayac = O.el('span', { class: 'd3-not' });
+  const ciz_ = () => {
+    liste.textContent = '';
+    const q = katla(ara);
+    const aday = PERSONEL.filter((p) => !stajyerMi(p) && (YONETICI_UNVAN.test(katla(p.unvan)) || (sefler && SEF_UNVAN.test(katla(p.unvan)))) && (!q || katla(p.ad).indexOf(q) >= 0 || katla(p.unvan).indexOf(q) >= 0 || katla(p.departman).indexOf(q) >= 0))
+      .sort((x, y) => O.trKarsilastir(x.departman, y.departman) || O.trKarsilastir(x.ad, y.ad));
+    if (!aday.length) liste.append(O.el('div', { class: 'd3-kisi-bos', text: 'Eşleşen çalışan yok.' }));
+    aday.forEach((p) => {
+      const a = katla(p.ad); const var_ = mevcut.has(a); const yon_ = !var_ && yonAdlar.has(a);
+      const cb = O.el('input', { type: 'checkbox', disabled: var_ || yon_ ? true : null, checked: var_ || secili.has(a) ? true : null });
+      cb.addEventListener('change', () => { if (cb.checked) secili.add(a); else secili.delete(a); sayac.textContent = secili.size + ' kişi seçildi'; });
+      liste.append(O.el('label', { class: 'd3-kisi', style: { gridTemplateColumns: 'auto minmax(0,1fr) auto', cursor: var_ || yon_ ? 'default' : 'pointer' }, title: yon_ ? 'Ham yanıtlara erişimi olan 360 yöneticisi katılımcı olamaz' : null }, cb,
+        O.el('div', null, O.el('b', { text: adB(p.ad) }), O.el('small', { text: [adB(p.unvan), p.departman].filter(Boolean).join(' · ') })), var_ ? cip('Eklendi', 'cip-ok') : yon_ ? cip('360 yöneticisi', '') : O.el('span')));
+    });
+    sayac.textContent = secili.size + ' kişi seçildi';
+  };
+  const arama = O.el('input', { class: 'girdi', type: 'search', placeholder: 'Ad, unvan ya da departman ara…', on: { input: (e) => { ara = e.target.value; ciz_(); } } });
+  const sef = O.el('label', { class: 'd3-not', style: { display: 'inline-flex', gap: '6px', alignItems: 'center' } }, O.el('input', { type: 'checkbox', on: { change: (e) => { sefler = e.target.checked; ciz_(); } } }), 'Şef / sorumluları da göster (2. tur)');
+  const h = O.el('div', { class: 'd3-hata', hidden: true });
+  const b = O.el('button', { class: 'btn btn-pirinc', type: 'button', text: 'Ekle ve listeleri öner' });
+  b.addEventListener('click', async () => {
+    if (!secili.size) { h.textContent = 'En az bir kişi seçin.'; h.hidden = false; return; }
+    b.disabled = true; h.hidden = true;
+    try {
+      /* 8'lik parçalar: kural her katılımcı için hesap kaydına bakar (toplu yazmada belge erişim sınırı 20) */
+      const d = donem(); const yaz = topluYazici(8); let atlanan = 0, yonAtlanan = 0;
+      for (const a of secili) {
+        const p = PERSONEL.find((x) => katla(x.ad) === a);
+        if (!p || !/^[1-9][0-9]{10}$/.test(String(p.tc || ''))) { atlanan++; continue; }
+        const hid = await hesapId(p.tc);
+        if (yonHesabiMi(hid)) { yonAtlanan++; continue; }
+        const yon = yoneticiBul(p);
+        const yHid = yon && /^[1-9][0-9]{10}$/.test(String(yon.tc || '')) ? await hesapId(yon.tc) : '';
+        yaz.set(doc(db, 'd360Katilimci', SEC + '__' + hid), {
+          donem: SEC, hid, ref: katRef(), ad: adB(p.ad), unvan: adB(p.unvan || ''), departman: temiz(p.departman, 60), birim: temiz(p.bolum, 40),
+          yoneticiHid: yHid, yoneticiAd: yHid ? adB(yon.ad) : '', durum: d.durum === 'aday' ? 'aday' : 'hazirlik', liste: oneriListesi(p, yHid ? yon : null),
+          sayac: {}, planDurum: '', olusturma: serverTimestamp(), olusturan: AD_HAM, guncelleme: serverTimestamp(), guncelleyen: AD_HAM
+        });
+      }
+      await yaz.bitir();
+      pencereKapat();
+      O.bildirim((secili.size - atlanan - yonAtlanan) + ' katılımcı eklendi' + (atlanan ? ' · ' + atlanan + ' kişinin TC kaydı eksik, eklenmedi' : '') + (yonAtlanan ? ' · ' + yonAtlanan + ' kişi 360 yöneticisi olduğu için eklenmedi' : ''));
+    } catch (e) { h.textContent = 'Eklenemedi: ' + hataMetni(e); h.hidden = false; b.disabled = false; }
+  });
+  pencereAc('Katılımcı ekle', [ustParca('Katılımcı ekle', 'İlk tur: ekip yöneten müdür ve direktörler (Kural 2). Yönetici ve öneri değerlendirici listesi organizasyon verisinden (müdürlük / direktör alanları) hazırlanır; sonra düzenlenebilir.'),
+    O.el('div', { class: 'modal-govde' }, O.el('div', { class: 'd3-ara' }, arama, sef), liste, h),
+    O.el('div', { class: 'modal-alt' }, sayac, O.el('span', { style: { flex: 1 } }), O.el('button', { class: 'btn', type: 'button', text: 'Vazgeç', on: { click: pencereKapat } }), b)]);
+  ciz_();
+}
+/** Liste penceresi — mod: 'ik' (360 yöneticisi) · 'kisi' (katılımcı) · 'yonetici' (onaylayan) · 'oku' */
+function listePenceresi(k, mod) {
+  const d = DONEMLER.find((x) => x.id === k.donem) || {};
+  const ikDuzenler = mod === 'ik' && ['hazirlik', 'aday'].indexOf(d.durum) >= 0 && ['anket', 'rapor', 'yayinda'].indexOf(k.durum) < 0;
+  const kisiDuzenler = mod === 'kisi' && d.durum === 'aday' && k.durum === 'aday';
+  const yonDuzenler = mod === 'yonetici' && k.durum === 'onayda';
+  const duzen = ikDuzenler || kisiDuzenler || yonDuzenler;
+  const gov = O.el('div', { class: 'modal-govde' });
+  let yonSec = null;
+  if (ikDuzenler) {
+    const s = O.el('select', { class: 'secim', id: 'yonSec' });
+    s.append(O.el('option', { value: '', text: '— seçin —' }));
+    PERSONEL.filter((p) => YONETICI_UNVAN.test(katla(p.unvan)) && katla(p.ad) !== katla(k.ad)).sort((a, b) => O.trKarsilastir(a.ad, b.ad)).forEach((p) => s.append(O.el('option', { value: katla(p.ad), text: adB(p.ad) + ' · ' + adB(p.unvan) })));
+    s.value = k.yoneticiAd ? katla(k.yoneticiAd) : '';
+    yonSec = s;
+    gov.append(O.el('div', { class: 'alan' }, O.el('label', { text: 'Yönetici (listeyi onaylayan; raporu görmez)' }), s));
+  } else gov.append(O.el('p', { class: 'd3-not', html: 'Onaylayan yönetici: <b>' + O.esc(k.yoneticiAd ? adB(k.yoneticiAd) : '—') + '</b>' }));
+  if (k.yoneticiNot) gov.append(O.el('div', { class: 'd3-sorun' }, O.el('div', { class: 'uyari', html: O.ikon('bilgi') + '<span><b>Yöneticinin notu:</b> ' + O.esc(k.yoneticiNot) + '</span>' })));
+  const ed = listeDuzenleyici(gov, k, duzen ? mod : 'oku');
+  let notAlan = null;
+  if (yonDuzenler) { notAlan = O.el('textarea', { class: 'girdi', maxlength: '600', placeholder: 'Düzeltme istiyorsanız gerekçenizi yazın (ör. “Servis danışmanlarından en az biri eklenmeli”).' }); gov.append(O.el('div', { class: 'alan' }, O.el('label', { text: 'Notunuz' }), notAlan)); }
+  const h = O.el('div', { class: 'd3-hata', hidden: true }); gov.append(h);
+  const alt = O.el('div', { class: 'modal-alt' }, O.el('button', { class: 'btn', type: 'button', text: duzen ? 'Vazgeç' : 'Kapat', on: { click: pencereKapat } }));
+  const kaydetFn = async (ek, mesaj) => {
+    h.hidden = true;
+    const liste = ed.liste();
+    const den = M.listeDenetle(liste, { katilimciAd: k.ad });
+    if (ek.durum === 'kesin' && den.hata) { h.textContent = 'Listede kural hatası var; kesinleştirmeden önce düzeltin.'; h.hidden = false; return; }
+    if (ek.durum === 'onayda' && den.hata) { h.textContent = 'Listede kural hatası var (kırmızı satırlar). Yöneticinize göndermeden önce düzeltin.'; h.hidden = false; return; }
+    alt.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    try {
+      const veri = Object.assign({ liste, guncelleme: serverTimestamp(), guncelleyen: AD_HAM }, ek);
+      if (yonSec) {
+        const p = PERSONEL.find((x) => katla(x.ad) === yonSec.value);
+        if (p && /^[1-9][0-9]{10}$/.test(String(p.tc || ''))) {
+          veri.yoneticiHid = await hesapId(p.tc); veri.yoneticiAd = adB(p.ad);
+          if (!liste.some((x) => x.grup === 'yonetici' && katla(x.ad) === katla(p.ad))) { veri.liste = liste.filter((x) => x.grup !== 'yonetici').concat([{ k: rastgele(8), ad: adB(p.ad), unvan: adB(p.unvan || ''), dept: p.departman || '', grup: 'yonetici', kaynak: 'ik' }]); }
+        }
+      }
+      await updateDoc(doc(db, 'd360Katilimci', k.id), veri);
+      pencereKapat(); O.bildirim(mesaj);
+    } catch (e) { h.textContent = 'Kaydedilemedi: ' + hataMetni(e); h.hidden = false; alt.querySelectorAll('button').forEach((b) => { b.disabled = false; }); }
+  };
+  if (ikDuzenler) {
+    alt.append(O.el('button', { class: 'btn', type: 'button', text: 'Kaydet', on: { click: () => kaydetFn({}, 'Liste kaydedildi') } }));
+    if (d.durum === 'aday') alt.append(O.el('button', { class: 'btn btn-pirinc', type: 'button', id: 'listeKesin', text: 'Kaydet ve kesinleştir', on: { click: () => kaydetFn({ durum: 'kesin' }, 'Liste kesinleşti') } }));
+  }
+  if (kisiDuzenler) {
+    alt.append(O.el('button', { class: 'btn', type: 'button', text: 'Taslak olarak kaydet', on: { click: () => kaydetFn({}, 'Taslak kaydedildi') } }));
+    alt.append(O.el('button', { class: 'btn btn-pirinc', type: 'button', id: 'listeGonder', text: 'Yöneticime gönder', on: { click: () => kaydetFn({ durum: 'onayda', gonderim: serverTimestamp() }, 'Liste yöneticinize gönderildi') } }));
+  }
+  if (yonDuzenler) {
+    alt.append(O.el('button', { class: 'btn', type: 'button', id: 'listeRevize', text: 'Düzeltme iste', on: { click: () => { const n = temizUzun(notAlan.value, 600); if (!n) { h.textContent = 'Düzeltme isterken gerekçe yazın.'; h.hidden = false; return; } kaydetFn({ durum: 'aday', yoneticiNot: n }, 'Düzeltme istendi'); } } }));
+    alt.append(O.el('button', { class: 'btn btn-pirinc', type: 'button', id: 'listeOnay', text: 'Onayla', on: { click: () => kaydetFn({ durum: 'onaylandi', yoneticiNot: temizUzun(notAlan.value, 600), onay: serverTimestamp() }, 'Liste onaylandı') } }));
+  }
+  pencereAc('Değerlendirici listesi', [ustParca(adB(k.ad) + ' · değerlendiriciler', (adB(k.unvan) || '') + (k.departman ? ' · ' + k.departman : '') + ' · ' + (KAT_DURUM[k.durum] || [''])[0]), gov, alt]);
+}
+
+/* ============================================================== ANKET TAKİBİ */
+function raporHazirMi(k) {
+  const d = DAV.filter((x) => x.katilimci === k.ref && x.durum !== 'iptal');
+  const y = (g) => d.filter((x) => x.grup === g && x.durum === 'tamamlandi').length;
+  const anon = M.ANONIM_GRUPLAR.reduce((s, g) => s + y(g), 0);
+  return { hazir: anon >= M.KURAL.RAPOR_MIN, anon, oz: y('oz'), yonetici: y('yonetici') };
+}
+function grupSayac(k) {
+  const s = {};
+  M.GRUP_SIRA.forEach((g) => { const d = DAV.filter((x) => x.katilimci === k.ref && x.grup === g && x.durum !== 'iptal'); s[g] = { d: d.length, y: d.filter((x) => x.durum === 'tamamlandi').length }; });
+  return s;
+}
+let sayacZaman = null;
+function sayacEsitlePlanla() { if (sayacZaman) clearTimeout(sayacZaman); sayacZaman = setTimeout(sayacEsitle, 1500); }
+async function sayacEsitle() {
+  sayacZaman = null;
+  if (!YON || !DAV.length) return;
+  const b = topluYazici(); let n = 0;
+  KAT.forEach((k) => { const s = grupSayac(k); if (JSON.stringify(s) !== JSON.stringify(k.sayac || {})) { b.update(doc(db, 'd360Katilimci', k.id), { sayac: s }); n++; } });
+  if (n) try { await b.bitir(); } catch (e) { console.warn('Grup sayaçları yazılamadı', e); }
+}
+let TAKIP_ACIK = '';
+function takipCiz(kok) {
+  const d = donem();
+  if (!d || ['hazirlik', 'aday'].indexOf(d.durum) >= 0 || !DAV.length) {
+    O.bosDurum(kok, { ikon: 'saat', baslik: 'Anket henüz başlamadı', metin: 'Listeler kesinleşince Genel Bakış’tan “Anketi başlat” ile kişiye özel bağlantılar oluşturulur; takip bu sekmede yapılır.', eylem: { metin: 'Genel Bakış', fn: () => sekmeSec('genel') } });
+    return;
+  }
+  const dav = DAV.filter((x) => x.durum !== 'iptal');
+  const dg = dav.filter((x) => x.grup !== 'oz');
+  const tam = dg.filter((x) => x.durum === 'tamamlandi').length, bek = dav.filter((x) => x.durum === 'bekliyor').length, cek = dg.filter((x) => x.durum === 'cekildi').length;
+  const hazir = KAT.filter((k) => raporHazirMi(k).hazir).length;
+  O.kpiSatiri(kok, [
+    { anahtar: 'oran', etiket: 'Yanıt oranı', deger: yuzde(tam, dg.length), onek: '%', alt: tam + ' / ' + dg.length + ' değerlendirici · hedef %80', ikon: 'performans', renk: 'var(--lac-600, #2e5e8c)' },
+    { anahtar: 'bekleyen', etiket: 'Bekleyen', deger: bek, alt: 'öz değerlendirme dahil', ikon: 'saat', renk: 'var(--uy-600)' },
+    { anahtar: 'cekilen', etiket: 'Değerlendiremiyorum', deger: cek, alt: 'yerine yeni kişi eklenebilir', ikon: 'carpi', renk: 'var(--n-500, #7c8798)' },
+    { anahtar: 'hazir', etiket: 'Rapor eşiği sağlanan', deger: hazir, alt: KAT.length + ' katılımcıdan', ikon: 'onay', renk: 'var(--ok-600)' }
+  ]);
+  const arac = O.el('div', { class: 'd3-ara' });
+  if (d.durum === 'anket') {
+    const epBek = DAV.filter((x) => x.durum === 'bekliyor' && x.eposta);
+    arac.append(O.el('button', { class: 'btn btn-pirinc', type: 'button', id: 'topluEposta', html: IK_GONDER + '<span>E-postası olan bekleyenlere gönder (' + epBek.length + ')</span>', disabled: epBek.length ? null : true, on: { click: () => epostaGonder(epBek) } }));
+    arac.append(O.el('button', { class: 'btn', type: 'button', id: 'qrKart', html: IK_KART + '<span>Davet kartları (QR) yazdır</span>', on: { click: () => kartSecimi() } }));
+  }
+  arac.append(O.el('span', { class: 'bosluk' }), O.el('span', { class: 'd3-not', html: O.ikon('kilit') + ' Kişi bazındaki durum yalnız bu ekranda, hatırlatma için görünür; kimin ne yanıt verdiği hiçbir yerde gösterilmez (Kural 11).' }));
+  kok.append(arac);
+  const k = kart(kok, 'Katılımcı bazında yanıtlar', 'Eşik: ekip üyeleri, eş düzey ve diğer gruplarında en az ' + M.KURAL.ANONIM_ESIK + ' yanıt; rapor için yönetici dışında en az ' + M.KURAL.RAPOR_MIN + '. Satıra tıklayınca değerlendiriciler açılır.');
+  const t = O.el('table', { class: 'd3-tablo', id: 'takipTablo' });
+  t.append(O.el('thead', null, O.el('tr', null, ...['Katılımcı', 'Kendisi', 'Yönetici', 'Ekip', 'Eş düzey', 'Diğer', 'Toplam', 'Rapor'].map((x, i) => O.el('th', { class: i ? 'orta' : '', text: x })))));
+  const tb = O.el('tbody');
+  KAT.forEach((x) => {
+    const s = grupSayac(x); const h = raporHazirMi(x);
+    const hucre = (g) => { const v = s[g]; if (!v.d) return O.el('td', { class: 'orta' }, O.el('span', { class: 'd3-esik bos', text: '—' })); const anon = M.ANONIM_GRUPLAR.indexOf(g) >= 0; const ok = anon ? v.y >= M.KURAL.ANONIM_ESIK : v.y >= 1; return O.el('td', { class: 'orta' }, O.el('span', { class: 'd3-esik ' + (ok ? 'ok' : anon && v.d >= 1 ? 'ht' : ''), text: v.y + ' / ' + v.d })); };
+    const top = M.DEGERLENDIRICI_GRUPLARI.reduce((a, g) => a + s[g].y, 0), topD = M.DEGERLENDIRICI_GRUPLARI.reduce((a, g) => a + s[g].d, 0);
+    const tr = O.el('tr', { class: 'tik' + (TAKIP_ACIK === x.id ? ' acik' : ''), 'data-id': x.id }, O.el('td', { class: 'ad' }, O.el('b', { text: adB(x.ad) }), O.el('small', { text: adB(x.unvan) })),
+      hucre('oz'), hucre('yonetici'), hucre('ast'), hucre('esduzey'), hucre('diger'), O.el('td', { class: 'orta', text: '%' + yuzde(top, topD) }),
+      O.el('td', { class: 'orta' }, h.hazir ? cip('Hazır', 'cip-ok') : cip((M.KURAL.RAPOR_MIN - h.anon) + ' yanıt eksik', 'cip-ht')));
+    tr.addEventListener('click', () => { TAKIP_ACIK = TAKIP_ACIK === x.id ? '' : x.id; ciz(); });
+    tb.append(tr);
+    if (TAKIP_ACIK === x.id) tb.append(O.el('tr', null, O.el('td', { colspan: '8', style: { background: 'var(--n-50)', padding: '12px 14px' } }, degerlendiriciPaneli(x, d))));
+  });
+  t.append(tb);
+  k.govde.append(O.el('div', { class: 'd3-tablo-kap' }, t));
+}
+const DAV_DURUM = { bekliyor: ['Bekliyor', 'cip-uy'], tamamlandi: ['Tamamlandı', 'cip-ok'], cekildi: ['Değerlendiremiyor', ''], kapandi: ['Süre doldu', ''], iptal: ['İptal', ''] };
+function degerlendiriciPaneli(k, d) {
+  const kap = O.el('div', { style: { display: 'grid', gap: '10px' } });
+  const t = O.el('table', { class: 'd3-tablo' });
+  t.append(O.el('thead', null, O.el('tr', null, ...['Değerlendirici', 'Grup', 'Kanal', 'Durum', ''].map((x, i) => O.el('th', { class: i === 4 ? 'sag' : '', text: x })))));
+  const tb = O.el('tbody');
+  DAV.filter((x) => x.katilimci === k.ref).sort((a, b) => M.GRUP_SIRA.indexOf(a.grup) - M.GRUP_SIRA.indexOf(b.grup) || O.trKarsilastir(a.ad, b.ad)).forEach((x) => {
+    const st = DAV_DURUM[x.durum] || [x.durum, ''];
+    const isl = O.el('div', { class: 'd3-islem' });
+    if (x.durum === 'bekliyor' && d.durum === 'anket') {
+      isl.append(O.el('button', { class: 'btn', type: 'button', title: 'Bağlantıyı kopyala', html: IK_LINK + '<span>Kopyala</span>', on: { click: () => kopyala(davetMesaji(x), 'Davet mesajı kopyalandı') } }));
+      isl.append(O.el('button', { class: 'btn', type: 'button', title: 'WhatsApp ile paylaş', html: IK_WA + '<span>WhatsApp</span>', on: { click: () => { window.open('https://wa.me/?text=' + encodeURIComponent(davetMesaji(x)), '_blank', 'noopener'); bildirimSay([x]); } } }));
+      if (x.eposta) isl.append(O.el('button', { class: 'btn', type: 'button', title: x.eposta, html: IK_GONDER + '<span>' + (x.bildirim ? 'Hatırlat' : 'E-posta') + '</span>', on: { click: () => epostaGonder([x]) } }));
+      else isl.append(O.el('button', { class: 'btn btn-hayalet', type: 'button', html: '<span>E-posta ekle</span>', on: { click: () => epostaEkle(x) } }));
+      isl.append(O.el('button', { class: 'btn btn-hayalet', type: 'button', title: 'Daveti iptal et', 'aria-label': 'Daveti iptal et', html: IK_SIL, on: { click: () => onayla('Daveti iptal et', adB(x.ad) + ' için bağlantı geçersiz olacak.', 'İptal et', () => updateDoc(doc(db, 'd360Davet', x.id), { durum: 'iptal' }), { tehlikeli: true }) } }));
+    }
+    tb.append(O.el('tr', null, O.el('td', { class: 'ad' }, O.el('b', { text: adB(x.ad) }), O.el('small', { text: [adB(x.unvan), x.dept].filter(Boolean).join(' · ') })),
+      O.el('td', { text: M.GRUPLAR[x.grup] ? M.GRUPLAR[x.grup].ad : x.grup }),
+      O.el('td', { text: x.eposta ? 'e-posta' + (x.bildirim ? ' · ' + x.bildirim + ' gönderim' : '') : (x.bildirim ? 'bağlantı paylaşıldı' : 'bağlantı / QR') }),
+      O.el('td', null, cip(st[0], st[1])), O.el('td', { class: 'sag' }, isl)));
+  });
+  t.append(tb);
+  kap.append(O.el('div', { class: 'd3-tablo-kap' }, t));
+  if (d.durum === 'anket') kap.append(O.el('div', { class: 'd3-ara' }, O.el('button', { class: 'btn', type: 'button', html: O.ikon('alim') + '<span>Değerlendirici ekle</span>', on: { click: () => yeniDavet(k) } }), O.el('span', { class: 'd3-not', text: '“Değerlendiremiyorum” diyen ya da eşik için eksik kalan gruba yeni kişi ekleyin.' })));
+  return kap;
+}
+async function bildirimSay(liste) {
+  try { const b = topluYazici(); liste.forEach((x) => b.update(doc(db, 'd360Davet', x.id), { bildirim: (x.bildirim || 0) + 1, sonBildirim: serverTimestamp() })); await b.bitir(); } catch (e) { console.warn('Bildirim sayılamadı', e); }
+}
+function epostaGonder(liste) {
+  const L = liste.filter((x) => x.durum === 'bekliyor' && epostaGecerli(x.eposta));
+  const hat = L.filter((x) => x.bildirim > 0).length;
+  onayla('E-posta gönder', L.length + ' kişiye ' + (hat === L.length ? 'hatırlatma' : hat ? 'davet / hatırlatma' : 'davet') + ' e-postası kuyruğa alınacak (gönderim 10 dakika içinde). E-posta içeriği gönderici tarafından davet kaydından üretilir; bağlantı kuyruğa yazılmaz.', 'Gönder', async () => {
+    const b = topluYazici();
+    L.forEach((x) => {
+      b.set(doc(collection(db, 'epostaKuyrugu')), { kime: x.eposta, kimeAd: temiz(x.ad, 120).replace(/[@,;"]/g, ' '), konu: '', html: '', kaynak: '360-davet', ilgili: x.ozet, durum: 'bekliyor', olusturma: serverTimestamp(), olusturan: AD_HAM, sablon: x.bildirim > 0 ? 'hatirlatma' : 'davet' });
+      b.update(doc(db, 'd360Davet', x.id), { bildirim: (x.bildirim || 0) + 1, sonBildirim: serverTimestamp() });
+    });
+    await b.bitir();
+    O.bildirim(L.length + ' e-posta kuyruğa alındı');
+  });
+}
+function epostaEkle(x) {
+  const g = O.el('input', { class: 'girdi', type: 'email', placeholder: 'ad.soyad@inciroglu.com.tr', autocomplete: 'off' });
+  const h = O.el('div', { class: 'd3-hata', hidden: true });
+  const b = O.el('button', { class: 'btn btn-pirinc', type: 'button', text: 'Kaydet' });
+  b.addEventListener('click', async () => {
+    const e = g.value.trim().toLowerCase();
+    if (!epostaGecerli(e)) { h.textContent = 'Yalnız @inciroglu.com.tr adresi kullanılabilir.'; h.hidden = false; return; }
+    b.disabled = true;
+    try { await updateDoc(doc(db, 'd360Davet', x.id), { eposta: e }); pencereKapat(); O.bildirim('E-posta eklendi'); } catch (er) { h.textContent = hataMetni(er); h.hidden = false; b.disabled = false; }
+  });
+  pencereAc('E-posta ekle', [ustParca('E-posta ekle', adB(x.ad)), O.el('div', { class: 'modal-govde' }, g, h), O.el('div', { class: 'modal-alt' }, O.el('button', { class: 'btn', type: 'button', text: 'Vazgeç', on: { click: pencereKapat } }), b)], { sinif: 'dar' });
+}
+function yeniDavet(k) {
+  const L = [];
+  const gov = O.el('div', { class: 'modal-govde' });
+  const liste = O.el('div', { class: 'd3-grup' });
+  const ciz_ = () => { liste.textContent = ''; if (!L.length) liste.append(O.el('div', { class: 'd3-kisi-bos', text: 'Eklenecek kişiyi aşağıdan seçin.' })); L.forEach((x) => liste.append(O.el('div', { class: 'd3-kisi' }, O.el('div', null, O.el('b', { text: x.ad }), O.el('small', { text: M.GRUPLAR[x.grup].ad })), O.el('span'), O.el('button', { class: 'btn btn-hayalet', type: 'button', html: IK_SIL, on: { click: () => { L.splice(L.indexOf(x), 1); ciz_(); } } })))); };
+  const mevcut = () => DAV.filter((x) => x.katilimci === k.ref && x.durum !== 'iptal').map((x) => ({ ad: x.ad })).concat(L);
+  gov.append(ekleSatiri(mevcut, (x) => { L.push(x); ciz_(); }, k), liste);
+  const h = O.el('div', { class: 'd3-hata', hidden: true }); gov.append(h);
+  const b = O.el('button', { class: 'btn btn-pirinc', type: 'button', text: 'Davet oluştur' });
+  b.addEventListener('click', async () => {
+    if (!L.length) { h.textContent = 'En az bir kişi ekleyin.'; h.hidden = false; return; }
+    const kk = KAT.find((x) => x.id === k.id) || k;   /* pencere açıkken liste değişmiş olabilir: güncel kayıt */
+    const sinir = 20 - (kk.liste || []).length;
+    if (L.length > sinir) { h.textContent = 'Bir katılımcının listesinde en çok 20 kişi olabilir; en çok ' + Math.max(0, sinir) + ' kişi daha eklenebilir.'; h.hidden = false; return; }
+    b.disabled = true;
+    try {
+      const d = donem(); const yaz = topluYazici();
+      for (const x of L) {
+        const t = M.anahtarUret();
+        yaz.set(doc(db, 'd360Davet', t), { donem: SEC, donemAd: temiz(d.ad, 80), katilimci: k.ref, kAd: temiz(k.ad, 80), kUnvan: temiz(k.unvan, 80), grup: x.grup, ad: temiz(x.ad, 80), unvan: temiz(x.unvan, 80), dept: temiz(x.dept, 60), eposta: epostaBul(x.ad), son: (d.tarihler || {}).anketBitis || '', ozet: await sha256hex(t), durum: 'bekliyor', bildirim: 0, olusturma: serverTimestamp(), olusturan: AD_HAM });
+      }
+      yaz.update(doc(db, 'd360Katilimci', k.id), { liste: (kk.liste || []).concat(L.map((x) => ({ k: x.k, ad: temiz(x.ad, 80), unvan: temiz(x.unvan, 80), dept: temiz(x.dept, 60), grup: x.grup, kaynak: 'ik' }))), guncelleme: serverTimestamp(), guncelleyen: AD_HAM });
+      await yaz.bitir(); pencereKapat(); O.bildirim(L.length + ' yeni davet oluşturuldu');
+    } catch (e) { h.textContent = 'Oluşturulamadı: ' + hataMetni(e); h.hidden = false; b.disabled = false; }
+  });
+  pencereAc('Değerlendirici ekle', [ustParca('Değerlendirici ekle', adB(k.ad) + ' · anket süresince yeni kişiye bağlantı oluşturur'), gov, O.el('div', { class: 'modal-alt' }, O.el('button', { class: 'btn', type: 'button', text: 'Vazgeç', on: { click: pencereKapat } }), b)]);
+}
+/* QR kitaplığı (MIT, Kazuhiko Arase) paketin ÖZGÜN dosyasından, bütünlük özetiyle (SRI) yüklenir: CDN'deki dosya değişirse tarayıcı çalıştırmaz.
+   (jsDelivr'in kendi ürettiği .min.js sürümü SRI ile kullanılamaz; özgün qrcode.js sabittir.) */
+const QR_JS = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+const QR_SRI = 'sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k';
+async function qrYukle() {
+  if (window.qrcode) return;
+  await new Promise((ok, no) => { const s = document.createElement('script'); s.src = QR_JS; s.integrity = QR_SRI; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer'; s.onload = ok; s.onerror = () => no(new Error('QR kitaplığı indirilemedi; internet bağlantınızı kontrol edin.')); document.head.append(s); });
+}
+function kartSecimi() {
+  const bek = DAV.filter((x) => x.durum === 'bekliyor');
+  const epYok = bek.filter((x) => !x.eposta);
+  const s1 = O.el('label', { class: 'secenek-satir', style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '14px' } }, O.el('input', { type: 'radio', name: 'kartK', value: 'eposta', checked: true }), 'E-postası olmayan bekleyenler (' + epYok.length + ')');
+  const s2 = O.el('label', { style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '14px' } }, O.el('input', { type: 'radio', name: 'kartK', value: 'hepsi' }), 'Tüm bekleyenler (' + bek.length + ')');
+  onayla('Davet kartları', O.el('div', { style: { display: 'grid', gap: '10px' } }, O.el('p', { class: 'd3-not', style: { margin: 0 }, text: 'Her kart kişiye özeldir: değerlendiricinin adı, değerlendireceği kişi ve telefonla okutulacak QR kod. Kartları kişiye elden verin; ortak panoya asmayın.' }), s1, s2),
+    'Kartları hazırla', async () => {
+      const hepsi = document.querySelector('input[name="kartK"]:checked').value === 'hepsi';
+      await kartlariGoster(hepsi ? bek : epYok);
+    });
+}
+async function kartlariGoster(liste) {
+  await qrYukle();
+  const kap = O.el('div', { class: 'd3-kartlar', id: 'qrKartlar' });
+  liste.sort((a, b) => O.trKarsilastir(a.ad, b.ad)).forEach((x) => {
+    const link = anketLinki(x.id);
+    const qr = window.qrcode(0, 'M'); qr.addData(link); qr.make();
+    kap.append(O.el('div', { class: 'd3-davet-kart' },
+      O.el('div', null, O.el('div', { class: 'et', text: '360 Derece Değerlendirme · Kişiye özel' }), O.el('h3', { text: adB(x.ad) }),
+        O.el('p', { html: x.grup === 'oz' ? '<b>Öz değerlendirmeniz</b>' : 'Değerlendireceğiniz kişi: <b>' + O.esc(adB(x.kAd)) + '</b>' }),
+        O.el('p', { text: (x.son ? 'Son gün: ' + gunYaz(tc(x.son)) + '. ' : '') + 'QR kodu telefonunuzun kamerasıyla okutun; yaklaşık 10–15 dakika sürer. Yanıtınız yalnız en az 3 kişilik grup ortalaması içinde kullanılır.' }),
+        O.el('code', { text: link })),
+      O.el('div', { class: 'qr', html: qr.createSvgTag(4, 0) })));
+  });
+  bildirimSay(liste.filter((x) => !(x.bildirim > 0)));
+  tamAc(O.el('div', { style: { background: '#fff', borderRadius: '14px', padding: '16px' } }, kap), { baslik: 'Davet kartları' });
+}
+
+/* ============================================================== RAPORLAR */
+function yorumIsaretSayisi(r) {
+  const adlar = PERSONEL.map((p) => p.ad);
+  return ((r.sonuc && r.sonuc.yorumlar) || []).filter((y) => !y.gizli && !y.denetlendi && M.yorumUyarilari(y.m, adlar).length).length;
+}
+function raporlarCiz(kok) {
+  const d = donem();
+  if (!d || ['hazirlik', 'aday', 'anket'].indexOf(d.durum) >= 0) {
+    O.bosDurum(kok, { ikon: 'rapor', baslik: 'Raporlar anket kapandıktan sonra hesaplanır', metin: 'Genel Bakış’tan “Anketi kapat ve raporlamaya geç” dediğinizde bu sekmeden raporları hesaplar, yorumları denetler ve geri bildirim görüşmesinde teslim edersiniz.' });
+    return;
+  }
+  const arac = O.el('div', { class: 'd3-ara' });
+  const taslakOlmayan = KAT.filter((k) => { const r = RAP.find((x) => x.id === k.id); return !r || r.durum !== 'yayinda'; });
+  arac.append(O.el('button', { class: 'btn btn-pirinc', type: 'button', id: 'raporHesapla', html: O.ikon('sifirla') + '<span>Raporları hesapla (' + taslakOlmayan.length + ')</span>', disabled: taslakOlmayan.length && DAV.length ? null : true, title: DAV.length ? null : 'Ham yanıtlar imha edilmiş', on: { click: raporlariHesapla } }));
+  arac.append(O.el('span', { class: 'bosluk' }), O.el('span', { class: 'd3-not', text: 'Teslim edilen raporlar yeniden hesaplanmaz. Kurum ortalaması en az ' + M.KURAL.KURUM_MIN + ' raporla eklenir.' }));
+  kok.append(arac);
+  const k = kart(kok, 'Bireysel raporlar', 'Rapor kişiye habersizce açılmaz: geri bildirim görüşmesinde “Teslim et” ile açılır (Kural 18).');
+  const t = O.el('table', { class: 'd3-tablo', id: 'raporTablo' });
+  t.append(O.el('thead', null, O.el('tr', null, ...['Katılımcı', 'Yanıt', 'Diğerleri', 'Kendisi', 'Kör nokta', 'Yorum', 'Durum', ''].map((x, i) => O.el('th', { class: i && i < 6 ? 'orta' : i === 7 ? 'sag' : '', text: x })))));
+  const tb = O.el('tbody');
+  KAT.forEach((x) => {
+    const r = RAP.find((y) => y.id === x.id);
+    const S = r && r.sonuc && !r.sonuc.yetersiz ? r.sonuc : null;
+    const isl = O.el('div', { class: 'd3-islem' });
+    if (S) {
+      isl.append(O.el('button', { class: 'btn', type: 'button', html: IK_GOZ + '<span>Önizle</span>', on: { click: () => tamAc(raporCiz(r, x, { onizleme: r.durum !== 'yayinda' }), { baslik: 'Rapor' }) } }));
+      if (r.durum === 'taslak') {
+        isl.append(O.el('button', { class: 'btn', type: 'button', html: IK_KALEM + '<span>Yorumlar</span>', on: { click: () => yorumDenetimi(r, x) } }));
+        isl.append(O.el('button', { class: 'btn btn-pirinc', type: 'button', html: O.ikon('onay') + '<span>Teslim et</span>', on: { click: () => raporTeslim(r, x) } }));
+      }
+    }
+    const isaret = r ? yorumIsaretSayisi(r) : 0;
+    tb.append(O.el('tr', { 'data-id': x.id }, O.el('td', { class: 'ad' }, O.el('b', { text: adB(x.ad) }), O.el('small', { text: adB(x.unvan) })),
+      O.el('td', { class: 'orta', text: S ? String(S.gruplar.find((g) => g.k === 'tum').n) : '—' }),
+      O.el('td', { class: 'orta', text: S ? f2(S.genel.tum && S.genel.tum.o) : '—' }),
+      O.el('td', { class: 'orta', text: S ? f2(S.genel.oz && S.genel.oz.o) : '—' }),
+      O.el('td', { class: 'orta', text: S ? String(S.listeler.korNokta.length) : '—' }),
+      O.el('td', { class: 'orta' }, S ? O.el('span', null, String((S.yorumlar || []).filter((y) => !y.gizli).length), isaret ? cip(isaret + ' denetle', 'cip-uy') : null) : '—'),
+      O.el('td', null, !r ? cip('Hesaplanmadı', '') : r.durum === 'yetersiz' ? cip('Yetersiz yanıt', 'cip-ht') : r.durum === 'yayinda' ? cip('Teslim edildi ' + gunYaz(tsTarih(r.yayin)), 'cip-ok') : cip('Taslak', 'cip-pirinc')),
+      O.el('td', { class: 'sag' }, isl)));
+  });
+  t.append(tb);
+  k.govde.append(O.el('div', { class: 'd3-tablo-kap' }, t));
+  const yet = RAP.filter((r) => r.durum === 'yetersiz');
+  if (yet.length) O.notlar(kok, yet.map((r) => adB(r.ad) + ': ' + ((r.sonuc && r.sonuc.neden) || 'yetersiz yanıt')), 'Rapor üretilemeyenler (Kural 10)');
+}
+async function raporlariHesapla() {
+  const b = $('raporHesapla'); if (b) b.disabled = true;
+  try {
+    let onceki = [];
+    try { const s = await getDocs(collection(db, 'd360Rapor')); onceki = s.docs.map((x) => Object.assign({ id: x.id }, x.data())).filter((x) => x.donem !== SEC && x.durum === 'yayinda'); } catch (e) { onceki = []; }
+    const hesap = KAT.filter((k) => { const r = RAP.find((x) => x.id === k.id); return !r || r.durum !== 'yayinda'; }).map((k) => {
+      const dav = DAV.filter((x) => x.katilimci === k.ref);
+      const yan = dav.filter((x) => x.durum === 'tamamlandi' && x.cevaplar).map((x) => ({ grup: x.grup, cevaplar: x.cevaplar }));
+      return { k, sonuc: M.raporHesapla(yan, dav, {}) };
+    });
+    const tumu = hesap.map((x) => x.sonuc).concat(RAP.filter((r) => r.durum === 'yayinda').map((r) => r.sonuc));
+    const norm = M.normHesapla(tumu);
+    const yaz = topluYazici();
+    hesap.forEach(({ k, sonuc }) => {
+      if (!sonuc.yetersiz) {
+        sonuc.norm = norm;
+        /* Yorum denetimi korunur: anket kapandıktan sonra ham yanıtlar değişmez; yeniden hesaplama gizlenen/düzeltilen yorumları geri getirmesin */
+        const eski = RAP.find((x) => x.id === k.id);
+        const eY = eski && eski.sonuc && Array.isArray(eski.sonuc.yorumlar) ? eski.sonuc.yorumlar : null;
+        if (eY && eY.some((y) => y.denetlendi || y.gizli)) sonuc.yorumlar = eY;
+        const o = onceki.filter((r) => r.hid === k.hid && r.sonuc && !r.sonuc.yetersiz).sort((a, c) => (a.donem < c.donem ? 1 : -1))[0];
+        if (o) { const y = {}; M.YETKINLIKLER.forEach((z) => { y[z.k] = o.sonuc.yetkinlik[z.k] && o.sonuc.yetkinlik[z.k].tum ? o.sonuc.yetkinlik[z.k].tum.o : null; }); sonuc.onceki = { donem: o.donem, ad: donemAdi(o.donem), yetkinlik: y }; }
+      }
+      yaz.set(doc(db, 'd360Rapor', k.id), { donem: SEC, hid: k.hid, ad: k.ad, unvan: k.unvan || '', departman: k.departman || '', birim: k.birim || '', durum: sonuc.yetersiz ? 'yetersiz' : 'taslak', sonuc, yayin: null, guncelleme: serverTimestamp(), guncelleyen: AD_HAM });
+    });
+    await yaz.bitir();
+    O.bildirim(hesap.length + ' rapor hesaplandı' + (norm ? ' · kurum ortalaması eklendi' : ''));
+  } catch (e) { alert('Raporlar hesaplanamadı: ' + hataMetni(e)); if (b) b.disabled = false; }
+}
+function yorumDenetimi(r, k) {
+  const Y = JSON.parse(JSON.stringify(r.sonuc.yorumlar || []));
+  const adlar = PERSONEL.map((p) => p.ad);
+  const gov = O.el('div', { class: 'modal-govde' });
+  gov.append(O.el('p', { class: 'd3-not', text: 'Kimliği ele veren ifadeleri (isim, tek kişiye özgü olay) ve özel nitelikli kişisel veriyi (sağlık, din, sendika vb.) çıkarın; anlamı değiştirmeyin. İşaretli yorumlar sarı çerçevelidir. “Gizle” yorumu rapordan çıkarır.' }));
+  Y.forEach((y) => {
+    const u = M.yorumUyarilari(y.m, adlar);
+    const ta = O.el('textarea', { class: 'girdi', maxlength: String(M.ACIK_SINIR) }); ta.value = y.m;
+    ta.addEventListener('input', () => { y.m = ta.value; y.denetlendi = true; });
+    const gz = O.el('input', { type: 'checkbox', checked: y.gizli ? true : null, on: { change: (e) => { y.gizli = e.target.checked; y.denetlendi = true; } } });
+    const ok = O.el('input', { type: 'checkbox', checked: y.denetlendi ? true : null, on: { change: (e) => { y.denetlendi = e.target.checked; } } });
+    gov.append(O.el('div', { class: 'd3-kutu', style: u.length && !y.denetlendi ? { borderColor: 'var(--uy-400, #e0a43a)', background: 'var(--uy-50)' } : null },
+      O.el('div', { class: 'd3-not', style: { marginBottom: '6px' }, html: '<b>' + O.esc((M.ACIK_UCLU.find((a) => a.k === y.t) || {}).ad || '') + '</b> · ' + (y.k === 'yonetici' ? 'Yönetici' : y.k === 'oz' ? 'Kendisi' : 'Değerlendirici') + (u.length ? ' · ' + u.map((z) => (z.tur === 'ad' ? 'ad geçiyor: ' : 'hassas: ') + O.esc(z.ifade)).join(', ') : '') }),
+      ta, O.el('div', { class: 'd3-ara', style: { marginTop: '6px' } }, O.el('label', { class: 'd3-not', style: { display: 'inline-flex', gap: '6px' } }, gz, 'Gizle'), O.el('label', { class: 'd3-not', style: { display: 'inline-flex', gap: '6px' } }, ok, 'Denetlendi'))));
+  });
+  if (!Y.length) gov.append(O.el('p', { class: 'd3-not', text: 'Bu raporda yorum yok.' }));
+  const h = O.el('div', { class: 'd3-hata', hidden: true }); gov.append(h);
+  const b = O.el('button', { class: 'btn btn-pirinc', type: 'button', text: 'Kaydet' });
+  b.addEventListener('click', async () => {
+    b.disabled = true;
+    try { const yeni = Y.map((y) => Object.assign({}, y, { m: M.metinTemizle(y.m) })).filter((y) => y.m || y.gizli); await updateDoc(doc(db, 'd360Rapor', r.id), { 'sonuc.yorumlar': yeni, guncelleme: serverTimestamp(), guncelleyen: AD_HAM }); pencereKapat(); O.bildirim('Yorumlar kaydedildi'); }
+    catch (e) { h.textContent = hataMetni(e); h.hidden = false; b.disabled = false; }
+  });
+  pencereAc('Yorum denetimi', [ustParca('Yorum denetimi · ' + adB(k.ad), 'Kural 12: yorumlar karışık sırada ve grup etiketi olmadan gösterilir (yönetici hariç).'), gov, O.el('div', { class: 'modal-alt' }, O.el('button', { class: 'btn', type: 'button', text: 'Vazgeç', on: { click: pencereKapat } }), b)], { sinif: 'genis' });
+}
+function raporTeslim(r, k) {
+  const isaret = yorumIsaretSayisi(r);
+  const tarih = O.el('input', { class: 'girdi', type: 'date', value: isoGun(bugun()) });
+  onayla('Raporu teslim et', O.el('div', { style: { display: 'grid', gap: '10px' } },
+    O.el('p', { class: 'd3-not', style: { margin: 0, fontSize: '14px', color: 'var(--metin-1)' }, text: adB(k.ad) + ' raporunu portalda görebilecek ve gelişim planını yazabilecek. Raporu geri bildirim görüşmesinde birlikte okuyup teslim edin (Kural 18).' }),
+    isaret ? O.el('div', { class: 'd3-hata', text: isaret + ' yorum henüz denetlenmedi (ad ya da hassas ifade içeriyor). Önce “Yorumlar”dan denetlemeniz önerilir.' }) : null,
+    O.el('div', { class: 'alan' }, O.el('label', { text: 'Geri bildirim görüşmesi tarihi' }), tarih)),
+  'Teslim et', async () => {
+    const b = topluYazici();
+    b.update(doc(db, 'd360Rapor', r.id), { durum: 'yayinda', yayin: serverTimestamp(), gorusme: tarih.value || isoGun(bugun()), guncelleme: serverTimestamp(), guncelleyen: AD_HAM });
+    b.update(doc(db, 'd360Katilimci', k.id), { durum: 'yayinda', gorusme: tarih.value || isoGun(bugun()), guncelleme: serverTimestamp(), guncelleyen: AD_HAM });
+    await b.bitir();
+    O.bildirim('Rapor teslim edildi');
+  });
+}
+
+/* ============================================================== GELİŞİM PLANLARI (İK) */
+function gelisimCiz(kok) {
+  const yay = RAP.filter((r) => r.durum === 'yayinda');
+  if (!yay.length) { O.bosDurum(kok, { ikon: 'hedef', baslik: 'Henüz teslim edilen rapor yok', metin: 'Rapor teslim edilince kişi ' + M.KURAL.PLAN_GUN + ' gün içinde gelişim planını yazar; yöneticisi onaylar. Durumları buradan izlersiniz.' }); return; }
+  const say = (f) => yay.filter((r) => f(PLN.find((p) => p.id === r.id))).length;
+  O.kpiSatiri(kok, [
+    { anahtar: 'teslim', etiket: 'Rapor teslim', deger: yay.length, alt: 'kişi', ikon: 'rapor', renk: 'var(--lac-600, #2e5e8c)' },
+    { anahtar: 'yazilan', etiket: 'Plan yazıldı', deger: say((p) => p && p.durum !== 'taslak'), alt: 'yöneticiye gönderilen', ikon: 'hedef', renk: 'var(--pir-500)' },
+    { anahtar: 'onayli', etiket: 'Onaylı plan', deger: say((p) => p && p.durum === 'onaylandi'), alt: 'yönetici onayladı', ikon: 'onay', renk: 'var(--ok-600)' },
+    { anahtar: 'ekip', etiket: 'Ekibe dönüş', deger: say((p) => p && p.ekip && p.ekip.yapildi), alt: 'teşekkür + taahhüt paylaşıldı', ikon: 'kisiler', renk: 'var(--pir-600)' }
+  ]);
+  const k = kart(kok, 'Gelişim planları', 'Plan son günü: teslimden ' + M.KURAL.PLAN_GUN + ' gün sonra · takip: 3. ve 6. ay (Kural 19–20)');
+  const t = O.el('table', { class: 'd3-tablo', id: 'planTablo' });
+  t.append(O.el('thead', null, O.el('tr', null, ...['Katılımcı', 'Teslim', 'Plan', 'Son gün', 'Ekibe dönüş', '3. ay', '6. ay', ''].map((x, i) => O.el('th', { class: i && i < 7 ? 'orta' : i === 7 ? 'sag' : '', text: x })))));
+  const tb = O.el('tbody');
+  yay.forEach((r) => {
+    const p = PLN.find((x) => x.id === r.id);
+    const ty = tsTarih(r.yayin);
+    const son = gunEkle(ty, M.KURAL.PLAN_GUN);
+    const gecti = son && bugun() > son && (!p || p.durum === 'taslak');
+    const takip = (ay) => { const x = p && (p.takip || []).find((z) => z.ay === ay); const tarih = gunEkle(ty, ay === 3 ? 90 : 180); return x ? cip('Girildi', 'cip-ok') : tarih && bugun() > tarih ? cip('Gecikti', 'cip-ht') : O.el('span', { class: 'd3-not', text: gunYaz(tarih) }); };
+    const st = PLAN_DURUM[p ? p.durum : ''] || ['—', ''];
+    tb.append(O.el('tr', null, O.el('td', { class: 'ad' }, O.el('b', { text: adB(r.ad) }), O.el('small', { text: adB(r.unvan) })),
+      O.el('td', { class: 'orta', text: gunYaz(ty) }), O.el('td', { class: 'orta' }, cip(st[0], st[1])),
+      O.el('td', { class: 'orta' }, gecti ? cip(gunYaz(son) + ' geçti', 'cip-ht') : O.el('span', { text: gunYaz(son) })),
+      O.el('td', { class: 'orta' }, p && p.ekip && p.ekip.yapildi ? cip('Yapıldı', 'cip-ok') : O.el('span', { class: 'd3-not', text: '—' })),
+      O.el('td', { class: 'orta' }, takip(3)), O.el('td', { class: 'orta' }, takip(6)),
+      O.el('td', { class: 'sag' }, p ? O.el('button', { class: 'btn', type: 'button', html: IK_GOZ + '<span>Planı gör</span>', on: { click: () => planOku(p, 'ik') } }) : O.el('span'))));
+  });
+  t.append(tb);
+  k.govde.append(O.el('div', { class: 'd3-tablo-kap' }, t));
+}
+function planGovdesi(p) {
+  const kap = O.el('div');
+  (p.alanlar || []).forEach((a, i) => {
+    const y = M.YETKINLIK[a.y];
+    kap.append(O.el('div', { class: 'd3-plan-alan' }, O.el('h4', null, O.el('span', { text: (i + 1) + '. ' + (y ? y.ad : 'Gelişim alanı') }), a.tarih ? cip('Hedef ' + gunYaz(tc(a.tarih)), 'cip-pirinc') : null),
+      O.el('dl', { class: 'd3-oku' }, ...[['Neden bu alan', a.neden], ['Hedef davranış', a.hedef], ['70 · İş içinde deneyim', a.e70], ['20 · İlişki / mentor', a.e20], ['10 · Eğitim', a.e10], ['Başarı ölçütü', a.olcut], ['Destek', a.destek]]
+        .filter(([, v]) => v).flatMap(([k, v]) => [O.el('dt', { text: k }), O.el('dd', { text: v })]))));
+  });
+  if (p.ekip) kap.append(O.el('p', { class: 'd3-not', style: { marginTop: '10px' }, html: 'Ekibe dönüş: <b>' + (p.ekip.yapildi ? 'yapıldı' + (p.ekip.tarih ? ' (' + gunYaz(tc(p.ekip.tarih)) + ')' : '') : 'henüz yapılmadı') + '</b>' + (p.ekip.not ? ' · ' + O.esc(p.ekip.not) : '') }));
+  if (p.yoneticiNot) kap.append(O.el('div', { class: 'd3-sorun', style: { marginTop: '10px' } }, O.el('div', { class: 'uyari', html: O.ikon('bilgi') + '<span><b>Yönetici notu:</b> ' + O.esc(p.yoneticiNot) + '</span>' })));
+  if ((p.takip || []).length) {
+    kap.append(O.el('h4', { style: { margin: '14px 0 6px', fontSize: '14px' }, text: 'Takip notları' }));
+    p.takip.forEach((x) => kap.append(O.el('div', { class: 'd3-kutu', style: { marginTop: '6px' } }, O.el('p', { html: '<b>' + x.ay + '. ay</b> · ' + O.esc(x.yazan === 'yonetici' ? 'Yönetici' : 'Kişi') + ' · ' + gunYaz(tc(x.tarih)) + (x.ilerleme ? ' · ilerleme ' + x.ilerleme + '/5' : '') }), O.el('p', { text: x.not || '' }))));
+  }
+  return kap;
+}
+function planOku(p, mod, katilimci) {
+  const gov = O.el('div', { class: 'modal-govde' }, planGovdesi(p));
+  const h = O.el('div', { class: 'd3-hata', hidden: true }); gov.append(h);
+  const alt = O.el('div', { class: 'modal-alt' }, O.el('button', { class: 'btn', type: 'button', text: 'Kapat', on: { click: pencereKapat } }));
+  const yaz = async (veri, katDurum, mesaj) => {
+    alt.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    try {
+      const b = topluYazici();
+      b.update(doc(db, 'd360Plan', p.id || katilimci.id), Object.assign({ guncelleme: serverTimestamp(), guncelleyen: AD_HAM }, veri));
+      if (katDurum && katilimci) b.update(doc(db, 'd360Katilimci', katilimci.id), { planDurum: katDurum, guncelleme: serverTimestamp() });
+      await b.bitir(); pencereKapat(); O.bildirim(mesaj);
+    } catch (e) { h.textContent = hataMetni(e); h.hidden = false; alt.querySelectorAll('button').forEach((b) => { b.disabled = false; }); }
+  };
+  if (mod === 'yonetici' && p.durum === 'onayda') {
+    const not = O.el('textarea', { class: 'girdi', maxlength: '600', placeholder: 'Desteğinizi ve önerinizi yazın; düzeltme istiyorsanız gerekçesini belirtin.' });
+    gov.append(O.el('div', { class: 'alan' }, O.el('label', { text: 'Notunuz' }), not));
+    alt.append(O.el('button', { class: 'btn', type: 'button', id: 'planRevize', text: 'Düzeltme iste', on: { click: () => { const n = temizUzun(not.value, 600); if (!n) { h.textContent = 'Gerekçe yazın.'; h.hidden = false; return; } yaz({ durum: 'revize', yoneticiNot: n }, 'revize', 'Düzeltme istendi'); } } }));
+    alt.append(O.el('button', { class: 'btn btn-pirinc', type: 'button', id: 'planOnay', text: 'Planı onayla', on: { click: () => yaz({ durum: 'onaylandi', yoneticiNot: temizUzun(not.value, 600), onay: serverTimestamp() }, 'onaylandi', 'Plan onaylandı') } }));
+  }
+  if (mod === 'yonetici' && p.durum === 'onaylandi') alt.append(O.el('button', { class: 'btn btn-pirinc', type: 'button', text: 'Takip notu ekle', on: { click: () => takipNotu(p, 'yonetici') } }));
+  pencereAc('Gelişim planı', [ustParca('Gelişim planı · ' + adB(p.ad), (PLAN_DURUM[p.durum] || [''])[0]), gov, alt]);
+}
+function takipNotu(p, yazan) {
+  const ay = O.el('select', { class: 'secim' }, O.el('option', { value: '3', text: '3. ay' }), O.el('option', { value: '6', text: '6. ay' }));
+  const il = O.el('select', { class: 'secim' }, ...[1, 2, 3, 4, 5].map((v) => O.el('option', { value: String(v), text: v + ' · ' + ['Başlamadı', 'Az', 'Kısmen', 'Büyük ölçüde', 'Tamamlandı'][v - 1] })));
+  const not = O.el('textarea', { class: 'girdi', maxlength: '600', placeholder: 'Ne yapıldı, ne değişti, sırada ne var?' });
+  const h = O.el('div', { class: 'd3-hata', hidden: true });
+  const b = O.el('button', { class: 'btn btn-pirinc', type: 'button', text: 'Kaydet' });
+  b.addEventListener('click', async () => {
+    const n = temizUzun(not.value, 600); if (!n) { h.textContent = 'Not yazın.'; h.hidden = false; return; }
+    b.disabled = true;
+    try { if ((p.takip || []).length >= 12) { h.textContent = 'Takip notu sınırına (12) ulaşıldı.'; h.hidden = false; b.disabled = false; return; }
+    const takip = (p.takip || []).concat([{ ay: +ay.value, tarih: isoGun(bugun()), ilerleme: +il.value, not: n, yazan, ad: AD_HAM }]); await updateDoc(doc(db, 'd360Plan', p.id), { takip, guncelleme: serverTimestamp(), guncelleyen: AD_HAM }); pencereKapat(); O.bildirim('Takip notu kaydedildi'); }
+    catch (e) { h.textContent = hataMetni(e); h.hidden = false; b.disabled = false; }
+  });
+  pencereAc('Takip notu', [ustParca('Takip notu', 'Kural 20: 3. ve 6. ayda kısa ilerleme notu'), O.el('div', { class: 'modal-govde' }, O.el('div', { class: 'd3-form' }, O.el('div', { class: 'alan' }, O.el('label', { text: 'Dönem' }), ay), O.el('div', { class: 'alan' }, O.el('label', { text: 'İlerleme' }), il), O.el('div', { class: 'alan tam' }, O.el('label', { text: 'Not' }), not)), h),
+    O.el('div', { class: 'modal-alt' }, O.el('button', { class: 'btn', type: 'button', text: 'Vazgeç', on: { click: pencereKapat } }), b)], { sinif: 'dar' });
+}
+
+/* ============================================================== KURUM RAPORU */
+function kurumSekmeCiz(kok) {
+  if (YON) {
+    const arac = O.el('div', { class: 'd3-ara' });
+    const uygun = RAP.filter((r) => r.durum !== 'yetersiz' && r.sonuc && !r.sonuc.yetersiz);
+    arac.append(O.el('button', { class: 'btn btn-pirinc', type: 'button', id: 'kurumHesapla', html: O.ikon('sifirla') + '<span>Kurum raporunu hesapla</span>', disabled: uygun.length >= M.KURAL.KURUM_MIN ? null : true, title: uygun.length >= M.KURAL.KURUM_MIN ? null : 'En az ' + M.KURAL.KURUM_MIN + ' rapor gerekli',
+      on: { click: async () => { const s = M.kurumHesapla(uygun.map((r) => ({ rapor: r.sonuc, birim: r.birim || '' })), { katilimciSayisi: KAT.length }); try { await setDoc(doc(db, 'd360Kurum', SEC), { donem: SEC, sonuc: s, yayin: !!(KURUM && KURUM.yayin), guncelleme: serverTimestamp(), guncelleyen: AD_HAM }); O.bildirim('Kurum raporu hesaplandı'); } catch (e) { alert(hataMetni(e)); } } } }));
+    if (KURUM && KURUM.sonuc && !KURUM.sonuc.yetersiz) arac.append(O.el('button', { class: 'btn', type: 'button', id: 'kurumYayin', html: O.ikon(KURUM.yayin ? 'kilit' : 'kisiler') + '<span>' + (KURUM.yayin ? 'Yayından kaldır' : 'Direktörlere ve İK’ya yayınla') + '</span>', on: { click: async () => { try { await updateDoc(doc(db, 'd360Kurum', SEC), { yayin: !KURUM.yayin, guncelleme: serverTimestamp(), guncelleyen: AD_HAM }); O.bildirim(KURUM.yayin ? 'Yayından kaldırıldı' : 'Yayınlandı'); } catch (e) { alert(hataMetni(e)); } } } }));
+    arac.append(O.el('span', { class: 'bosluk' }), O.el('span', { class: 'd3-not', text: KURUM ? (KURUM.yayin ? 'Yayında: direktörler ve İK görüyor' : 'Yayında değil: yalnız 360 yöneticileri görüyor') : 'Henüz hesaplanmadı' }));
+    kok.append(arac);
+    if (!KURUM || !KURUM.sonuc) { O.bosDurum(kok, { ikon: 'performans', baslik: 'Kurum raporu henüz hesaplanmadı', metin: 'En az ' + M.KURAL.KURUM_MIN + ' bireysel rapor hesaplandıktan sonra isimsiz, toplu kurum raporu üretilebilir (Kural 22).' }); return; }
+    kurumCiz(kok, KURUM.sonuc, donem());
+    return;
+  }
+  const id = KURUM_OKU.has(SEC) ? SEC : [...KURUM_OKU.keys()].sort().reverse()[0];
+  if (!id) { O.bosDurum(kok, { ikon: 'performans', baslik: 'Yayınlanmış kurum raporu yok' }); return; }
+  kurumCiz(kok, KURUM_OKU.get(id).sonuc, DONEMLER.find((d) => d.id === id));
+}
+function kurumCiz(kok, S, d) {
+  if (S.yetersiz) { O.bosDurum(kok, { ikon: 'uyari', baslik: 'Kurum raporu üretilemedi', metin: S.neden }); return; }
+  O.kpiSatiri(kok, [
+    { anahtar: 'kn', etiket: 'Rapor alan yönetici', deger: S.n, alt: (d ? d.ad : '') + ' · ' + S.katilimciSayisi + ' katılımcı', ikon: 'kisiler', renk: 'var(--lac-600, #2e5e8c)' },
+    { anahtar: 'korani', etiket: 'Yanıt oranı', deger: yuzde(S.katilim.yanit, S.katilim.davet), onek: '%', alt: S.katilim.yanit + ' / ' + S.katilim.davet + ' değerlendirici', ikon: 'performans', renk: 'var(--pir-500)' },
+    { anahtar: 'kgenel', etiket: 'Genel ortalama', metin: f2(S.genel), alt: 'tüm değerlendiriciler · 5 üzerinden', ikon: 'yildiz', renk: 'var(--ok-600)' },
+    { anahtar: 'kfark', etiket: 'Öz değerlendirme farkı', metin: S.genelOz != null ? M.isaretli(S.genelOz - S.genel) : '—', alt: 'kendi puanı − diğerleri', ikon: 'terazi', renk: 'var(--uy-600)' }
+  ]);
+  const iz = O.el('div', { class: 'd3-iki' }); kok.append(iz);
+  const k1 = kart(iz, 'Yetkinlik ortalamaları', 'Tüm değerlendiriciler (lacivert) ve öz değerlendirme (pirinç); yüksekten düşüğe');
+  k1.govde.append(O.el('div', { class: 'r3-lejant' }, O.el('span', null, O.el('i', { style: { background: GRUP_RENK.tum } }), 'Tüm değerlendiriciler'), O.el('span', null, O.el('i', { style: { background: GRUP_RENK.oz } }), 'Öz değerlendirme')));
+  k1.govde.append(O.el('div', { class: 'r3-olcek', 'aria-hidden': 'true' }, O.el('span'), O.el('div', null, ...[1, 2, 3, 4, 5].map((v) => O.el('span', { text: String(v) }))), O.el('span')));
+  M.YETKINLIKLER.slice().sort((a, b) => (S.yetkinlik[b.k].tum || 0) - (S.yetkinlik[a.k].tum || 0)).forEach((y) => {
+    const v = S.yetkinlik[y.k];
+    [['tum', v.tum], ['oz', v.oz]].forEach(([g, val], i) => {
+      const iz2 = O.el('div', { class: 'r3-iz' }); if (val != null) iz2.append(O.el('i', { style: { width: Math.max(1.5, ((val - 1) / 4) * 100) + '%', background: GRUP_RENK[g] } }));
+      k1.govde.append(O.el('div', { class: 'r3-bar', style: i ? { marginBottom: '8px' } : null }, O.el('span', { html: i ? '<small>öz değerlendirme</small>' : O.esc(y.ad) }), iz2, O.el('b', { text: f2(val) })));
+    });
+  });
+  const k2 = kart(iz, 'Ortak güçlü yönler ve gelişim alanları', 'Kaç yöneticinin en güçlü 3 / en zayıf 3 yetkinliği arasında · kör nokta görülen yönetici sayısı');
+  const t = O.el('table', { class: 'd3-tablo' });
+  t.append(O.el('thead', null, O.el('tr', null, O.el('th', { text: 'Yetkinlik' }), O.el('th', { class: 'orta', text: 'Güçlü', title: 'En güçlü 3 yetkinliği arasında' }), O.el('th', { class: 'orta', text: 'Gelişim', title: 'En zayıf 3 yetkinliği arasında' }), O.el('th', { class: 'orta', text: 'Kör nokta' }))));
+  const tb = O.el('tbody');
+  M.YETKINLIKLER.slice().sort((a, b) => S.yetkinlik[b.k].alt - S.yetkinlik[a.k].alt).forEach((y) => { const v = S.yetkinlik[y.k]; tb.append(O.el('tr', null, O.el('td', { text: y.ad }), O.el('td', { class: 'orta', text: v.ust + ' / ' + S.n }), O.el('td', { class: 'orta', text: v.alt + ' / ' + S.n }), O.el('td', { class: 'orta', text: v.kor + ' / ' + S.n }))); });
+  t.append(tb); k2.govde.append(O.el('div', { class: 'd3-tablo-kap' }, t));
+  k2.govde.append(O.el('p', { class: 'd3-not', style: { marginTop: '10px' }, text: 'Toplu eğitim planı için “Gelişim” sütununda en sık görülen yetkinlikler önceliklidir.' }));
+  const iz2 = O.el('div', { class: 'd3-iki' }); kok.append(iz2);
+  [['En yüksek 5 davranış (kurum geneli)', S.enYuksek], ['En düşük 5 davranış (kurum geneli)', S.enDusuk]].forEach(([b, l]) => {
+    const k = kart(iz2, b, 'Yöneticilerin “tüm değerlendiriciler” ortalamalarının ortalaması');
+    const ol = O.el('ol', { style: { margin: 0, paddingLeft: '20px', display: 'grid', gap: '6px', fontSize: '13.5px' } });
+    l.forEach((x) => ol.append(O.el('li', null, O.el('b', { style: { float: 'right' }, text: f2(x.o) }), M.MADDE[x.k].m, O.el('small', { style: { display: 'block', color: 'var(--metin-3)' }, text: M.YETKINLIK[M.MADDE[x.k].y].ad }))));
+    k.govde.append(ol);
+  });
+  const k3 = kart(kok, 'Katılım', 'Gruplara göre davet ve yanıt');
+  const t3 = O.el('table', { class: 'd3-tablo' });
+  t3.append(O.el('thead', null, O.el('tr', null, O.el('th', { text: 'Grup' }), O.el('th', { class: 'orta', text: 'Davet' }), O.el('th', { class: 'orta', text: 'Yanıt' }), O.el('th', { class: 'orta', text: 'Oran' }))));
+  const tb3 = O.el('tbody');
+  M.GRUP_SIRA.forEach((g) => { const v = S.katilim.gruplar[g]; if (!v || !v.davet) return; tb3.append(O.el('tr', null, O.el('td', { text: M.GRUPLAR[g].cogul }), O.el('td', { class: 'orta', text: String(v.davet) }), O.el('td', { class: 'orta', text: String(v.yanit) }), O.el('td', { class: 'orta', text: '%' + yuzde(v.yanit, v.davet) }))); });
+  t3.append(tb3); k3.govde.append(O.el('div', { class: 'd3-tablo-kap' }, t3));
+  if ((S.kirilim || []).length) {
+    const k4 = kart(kok, 'Birim kırılımı', 'Yalnız en az ' + M.KURAL.KURUM_MIN + ' katılımcılı birimler (Kural 22)');
+    const t4 = O.el('table', { class: 'd3-tablo' });
+    t4.append(O.el('thead', null, O.el('tr', null, O.el('th', { text: 'Birim' }), O.el('th', { class: 'orta', text: 'Kişi' }), O.el('th', { class: 'orta', text: 'Genel' }), ...M.YETKINLIKLER.map((y) => O.el('th', { class: 'orta', text: y.k.toUpperCase(), title: y.ad })))));
+    const tb4 = O.el('tbody');
+    S.kirilim.forEach((x) => tb4.append(O.el('tr', null, O.el('td', { text: x.ad }), O.el('td', { class: 'orta', text: String(x.n) }), O.el('td', { class: 'orta', text: f2(x.genel) }), ...M.YETKINLIKLER.map((y) => O.el('td', { class: 'orta', text: f2(x.yetkinlik && x.yetkinlik[y.k]) })))));
+    t4.append(tb4); k4.govde.append(O.el('div', { class: 'd3-tablo-kap' }, t4));
+  }
+  O.notlar(kok, ['Kurum raporu kişi adı içermez; yalnız toplu ortalamalardır (Kural 22).', S.gizlenenKirilim ? S.gizlenenKirilim + ' birim ayrı gösterilmedi: ' + M.KURAL.KURUM_MIN + ' kişiden az katılımcı içeriyor ya da küçük birimlerin ortalaması çıkarma yoluyla bulunamasın diye birlikte gizlendi.' : 'Tüm birimler kırılım eşiğini sağlıyor ya da tek birim var.', 'Hesaplama: ' + gunYaz(tsTarih(S.hesap)) + ' · model ' + S.surum]);
+}
+
+/* ============================================================== BENİM 360'IM (katılımcı) */
+let BENIM_SEC = '';
+function benimCiz(kok) {
+  if (!BENIM.length) { O.bosDurum(kok, { ikon: 'bilgi', baslik: 'Size atanmış bir 360 değerlendirmesi yok' }); return; }
+  if (!BENIM_SEC || !BENIM.some((x) => x.id === BENIM_SEC)) BENIM_SEC = BENIM[0].id;
+  const k = BENIM.find((x) => x.id === BENIM_SEC);
+  const d = DONEMLER.find((x) => x.donem === k.donem || x.id === k.donem) || {};
+  if (BENIM.length > 1) { const s = O.el('div', { class: 'd3-ara' }); O.bolumlu(s, { secenekler: BENIM.map((x) => ({ v: x.id, ad: donemAdi(x.donem) })), deger: BENIM_SEC, degisince: (v) => { BENIM_SEC = v; ciz(); } }); kok.append(s); }
+  const a = kart(kok, d.ad || k.donem, 'Gelişim amaçlı 360 derece değerlendirmeniz · sonuçlar prim, ücret, terfi ya da disiplin kararlarında kullanılmaz');
+  adimlar(a.govde, d.durum || 'hazirlik');
+  const r = BENIM_RAPOR.get(k.id);
+  const oz = BENIM_OZ.get(k.id);
+  const durum = O.el('div', { class: 'd3-yapilacak', style: { marginTop: '14px' } });
+  const satir = (ikon, metin, dugme) => durum.append(O.el('div', null, O.el('span', { html: O.ikon(ikon) }), O.el('span', { html: metin }), dugme || O.el('span')));
+  if (k.durum === 'hazirlik') satir('saat', 'İnsan Kaynakları değerlendirici önerinizi hazırlıyor. Seçim başlayınca listeniz burada açılır.');
+  if (k.durum === 'aday') satir('kisiler', '<b>Sıra sizde:</b> değerlendirici listenizi gözden geçirin, gerekirse değiştirin ve yöneticinize gönderin' + (d.tarihler && d.tarihler.adayBitis ? ' (son gün ' + gunYaz(tc(d.tarihler.adayBitis)) + ')' : '') + '.', O.el('button', { class: 'btn btn-pirinc', type: 'button', id: 'listemiAc', text: 'Listemi düzenle', on: { click: () => listePenceresi(k, 'kisi') } }));
+  if (k.durum === 'onayda') satir('saat', 'Listeniz yöneticinizin (<b>' + O.esc(adB(k.yoneticiAd)) + '</b>) onayında.', O.el('button', { class: 'btn', type: 'button', text: 'Listeyi gör', on: { click: () => listePenceresi(k, 'oku') } }));
+  if (k.durum === 'onaylandi' || k.durum === 'kesin') satir('onay', 'Listeniz ' + (k.durum === 'kesin' ? 'kesinleşti' : 'yöneticiniz tarafından onaylandı; İK kesinleştirecek') + '. Anket başlayınca değerlendiricilere bağlantıları gönderilecek.', O.el('button', { class: 'btn', type: 'button', text: 'Listeyi gör', on: { click: () => listePenceresi(k, 'oku') } }));
+  if (k.yoneticiNot && k.durum === 'aday') satir('uyari', '<b>Yöneticinizin notu:</b> ' + O.esc(k.yoneticiNot));
+  if (k.durum === 'anket') {
+    if (oz && oz.bekliyor) satir('kisi', '<b>Öz değerlendirmenizi</b> doldurun: aynı 36 maddeyle kendinizi değerlendirirsiniz; raporunuzda “Kendisi” olarak yer alır.', O.el('a', { class: 'btn btn-pirinc', id: 'ozAc', href: anketLinki(oz.anahtar), target: '_blank', rel: 'noopener', text: 'Öz değerlendirmeyi aç' }));
+    else if (oz) satir('onay', 'Öz değerlendirmenizi tamamladınız. Teşekkürler.');
+    const s = k.sayac || {};
+    const parca = M.DEGERLENDIRICI_GRUPLARI.filter((g) => s[g] && s[g].d).map((g) => M.GRUPLAR[g].ad + ' ' + s[g].y + '/' + s[g].d);
+    satir('saat', 'Anket sürüyor' + (d.tarihler && d.tarihler.anketBitis ? ' (son gün ' + gunYaz(tc(d.tarihler.anketBitis)) + ')' : '') + '. Yanıtlar grup bazında: ' + (parca.length ? O.esc(parca.join(' · ')) : 'henüz bilgi yok') + '. Kimin yanıtladığı gösterilmez (Kural 11).');
+  }
+  if (k.durum === 'rapor') satir('rapor', 'Raporunuz hazırlanıyor. İnsan Kaynakları sizinle 60–90 dakikalık bir geri bildirim görüşmesi planlayacak; rapor görüşmede teslim edilir.');
+  if (k.durum === 'yayinda' && !r) satir('uyari', 'Raporunuz teslim edildi ama yüklenemedi. Sayfayı yenileyin.');
+  a.govde.append(durum);
+  if (r && r.durum === 'yayinda' && r.sonuc && !r.sonuc.yetersiz) {
+    const kk = kart(kok, 'Raporum', 'Görüşme: ' + (r.gorusme ? gunYaz(tc(r.gorusme)) : '—') + ' · rapor yalnız sizindir', O.el('button', { class: 'btn', type: 'button', id: 'raporumuAc', html: IK_YAZDIR + '<span>Tam ekran / yazdır</span>', on: { click: () => tamAc(raporCiz(r, k), { baslik: 'Raporum' }) } }));
+    kk.govde.append(raporCiz(r, k));
+    planBolumu(kok, k, r);
+  }
+}
+function planBolumu(kok, k, r) {
+  const p = BENIM_PLAN.get(k.id);
+  const yay = tsTarih(r.yayin);
+  const son = gunEkle(yay, M.KURAL.PLAN_GUN);
+  const kk = kart(kok, 'Gelişim planım', 'En çok ' + M.KURAL.PLAN_ALAN_MAX + ' alan · 70-20-10 eylemleri · yöneticiniz (' + adB(k.yoneticiAd) + ') onaylar' + (son ? ' · son gün ' + gunYaz(son) : ''));
+  const duzen = !p || ['taslak', 'revize', 'onaylandi'].indexOf(p.durum) >= 0;
+  if (p && p.durum === 'onayda') { kk.govde.append(O.el('div', { class: 'd3-sorun' }, O.el('div', { class: 'uyari', html: O.ikon('saat') + '<span>Planınız yöneticinizin onayında.</span>' }))); kk.govde.append(planGovdesi(p)); ekipDonusu(kk.govde, k, p); return; }
+  if (p && p.durum === 'onaylandi') {
+    kk.govde.append(O.el('div', { class: 'd3-sorun' }, O.el('div', { class: 'tamam', html: O.ikon('onay') + '<span>Planınız onaylandı. 3. ve 6. ayda ilerleme notu girin (Kural 20).</span>' })));
+    kk.govde.append(planGovdesi(p));
+    const ara = O.el('div', { class: 'd3-ara', style: { marginTop: '12px' } }, O.el('button', { class: 'btn btn-pirinc', type: 'button', id: 'takipEkle', text: 'Takip notu ekle', on: { click: () => takipNotu(Object.assign({ id: k.id }, p), 'kisi') } }), O.el('button', { class: 'btn', type: 'button', text: 'Planı güncelle (yeniden onaya gider)', on: { click: () => planEditoru(kk.govde, k, r, p, true) } }));
+    kk.govde.append(ara); ekipDonusu(kk.govde, k, p);
+    return;
+  }
+  if (duzen) planEditoru(kk.govde, k, r, p, false);
+}
+function ekipDonusu(kap, k, p) {
+  const yap = O.el('input', { type: 'checkbox', checked: p.ekip && p.ekip.yapildi ? true : null });
+  const not = O.el('input', { class: 'girdi', maxlength: '300', placeholder: 'Ne paylaştınız? (ör. teşekkür e-postası, ekip toplantısı)', value: (p.ekip && p.ekip.not) || '' });
+  const b = O.el('button', { class: 'btn', type: 'button', text: 'Kaydet' });
+  b.addEventListener('click', async () => { b.disabled = true; try { await updateDoc(doc(db, 'd360Plan', k.id), { ekip: { yapildi: yap.checked, tarih: yap.checked ? ((p.ekip && p.ekip.tarih) || isoGun(bugun())) : '', not: temiz(not.value, 300) }, guncelleme: serverTimestamp(), guncelleyen: AD_HAM }); O.bildirim('Kaydedildi'); } catch (e) { alert(hataMetni(e)); b.disabled = false; } });
+  kap.append(O.el('div', { class: 'd3-kutu', style: { marginTop: '12px' } }, O.el('h4', { text: 'Ekibe dönüş (Kural 20)' }), O.el('p', { text: 'Değerlendiricilerinize teşekkür edin ve 1–2 taahhüdünüzü paylaşın. Takip eden liderlerin belirgin biçimde geliştiği görülmüştür (Goldsmith & Morgan).' }),
+    O.el('div', { class: 'd3-ara', style: { marginTop: '8px' } }, O.el('label', { class: 'd3-not', style: { display: 'inline-flex', gap: '6px', alignItems: 'center' } }, yap, 'Yaptım'), not, b)));
+}
+function planEditoru(kap, k, r, p, guncelle) {
+  kap.textContent = '';
+  const R = r.sonuc;
+  const oner = M.ustAlt(R, 'alt').concat(R.listeler.korNokta.map((x) => M.MADDE[x.k].y)).filter((v, i, a) => a.indexOf(v) === i);
+  let A = JSON.parse(JSON.stringify((p && p.alanlar) || [])).slice(0, M.KURAL.PLAN_ALAN_MAX);
+  if (!A.length) A = [{ y: oner[0] || 'ey' }];
+  const liste = O.el('div');
+  const ciz_ = () => {
+    liste.textContent = '';
+    A.forEach((a, i) => {
+      const y = M.YETKINLIK[a.y] || M.YETKINLIKLER[0];
+      const s = O.el('select', { class: 'secim' }); M.YETKINLIKLER.forEach((z) => s.append(O.el('option', { value: z.k, text: z.ad + (oner.indexOf(z.k) >= 0 ? ' · önerilen' : '') }))); s.value = a.y; s.addEventListener('change', () => { a.y = s.value; ciz_(); });
+      const ta = (alan, et, ph, n) => { const t = O.el('textarea', { class: 'girdi', maxlength: String(n || 400), placeholder: ph || '' }); t.value = a[alan] || ''; t.addEventListener('input', () => { a[alan] = t.value; }); return O.el('div', { class: 'alan tam' }, O.el('label', { text: et }), t); };
+      const tr = O.el('input', { class: 'girdi', type: 'date', value: a.tarih || '' }); tr.addEventListener('input', () => { a.tarih = tr.value; });
+      liste.append(O.el('div', { class: 'd3-plan-alan' }, O.el('h4', null, O.el('span', { text: (i + 1) + '. gelişim alanı' }), A.length > 1 ? O.el('button', { class: 'btn btn-hayalet', type: 'button', html: IK_SIL + '<span>Kaldır</span>', on: { click: () => { A.splice(i, 1); ciz_(); } } }) : null),
+        O.el('div', { class: 'd3-form' }, O.el('div', { class: 'alan' }, O.el('label', { text: 'Yetkinlik' }), s), O.el('div', { class: 'alan' }, O.el('label', { text: 'Hedef tarih' }), tr),
+          ta('neden', 'Neden bu alan? (rapordaki bulgu)', 'Ör. ekip üyeleri geri bildirim maddesinde 2,8 verdi; ben 4,0 vermiştim.', 300),
+          ta('hedef', 'Hedef davranış (gözlenebilir)', 'Ör. her ekip üyesiyle ayda bir 20 dakikalık birebir görüşme yapacağım.', 300),
+          ta('e70', '70 · İş içinde deneyim', y.gelisim.y70, 400), ta('e20', '20 · İlişki / mentor / geri bildirim', y.gelisim.y20, 400), ta('e10', '10 · Eğitim', y.gelisim.y10, 300),
+          ta('olcut', 'Başarı ölçütü', 'Ör. 6. ay kısa anketinde bu maddede 3,5 ve üstü; ekipten 3 olumlu geri bildirim.', 300), ta('destek', 'İhtiyaç duyduğum destek', 'Ör. İK’dan koçluk, yöneticimden aylık görüşme.', 300))));
+    });
+    if (A.length < M.KURAL.PLAN_ALAN_MAX) liste.append(O.el('button', { class: 'btn', type: 'button', style: { marginTop: '10px' }, html: O.ikon('hedef') + '<span>Alan ekle</span>', on: { click: () => { A.push({ y: oner.find((x) => !A.some((z) => z.y === x)) || 'il' }); ciz_(); } } }));
+  };
+  if (p && p.durum === 'revize' && p.yoneticiNot) kap.append(O.el('div', { class: 'd3-sorun', style: { marginBottom: '10px' } }, O.el('div', { class: 'uyari', html: O.ikon('bilgi') + '<span><b>Yöneticinizin notu:</b> ' + O.esc(p.yoneticiNot) + '</span>' })));
+  kap.append(O.el('p', { class: 'd3-not', style: { marginBottom: '10px' }, text: 'Öneri: raporunuzun “gelişime en açık” yetkinlikleri ve kör noktaları önce listelenir. Bir alanı güçlü yönünüzü büyütmeye ayırabilirsiniz (Kural 17). Plan yöneticinizle paylaşılır; raporunuz paylaşılmaz.' }));
+  kap.append(liste);
+  const h = O.el('div', { class: 'd3-hata', hidden: true, style: { marginTop: '10px' } });
+  const kaydet = async (durum) => {
+    h.hidden = true;
+    const alanlar = A.map((a) => ({ y: a.y, neden: temizUzun(a.neden, 300), hedef: temizUzun(a.hedef, 300), e70: temizUzun(a.e70, 400), e20: temizUzun(a.e20, 400), e10: temizUzun(a.e10, 300), olcut: temizUzun(a.olcut, 300), destek: temizUzun(a.destek, 300), tarih: /^\d{4}-\d{2}-\d{2}$/.test(a.tarih || '') ? a.tarih : '' }));
+    if (durum === 'onayda' && alanlar.some((a) => !a.hedef || !a.e70)) { h.textContent = 'Her alan için en az “Hedef davranış” ve “70 · İş içinde deneyim” doldurulmalı.'; h.hidden = false; return; }
+    try {
+      const b = topluYazici();
+      const veri = { alanlar, durum, guncelleme: serverTimestamp(), guncelleyen: AD_HAM };
+      if (!p) Object.assign(veri, { donem: k.donem, hid: k.hid, ad: k.ad, yoneticiHid: k.yoneticiHid || '', yoneticiAd: k.yoneticiAd || '', ekip: { yapildi: false, tarih: '', not: '' }, takip: [], olusturma: serverTimestamp() });
+      if (p) b.update(doc(db, 'd360Plan', k.id), veri); else b.set(doc(db, 'd360Plan', k.id), veri);
+      b.update(doc(db, 'd360Katilimci', k.id), { planDurum: durum, guncelleme: serverTimestamp() });
+      await b.bitir();
+      O.bildirim(durum === 'onayda' ? 'Plan yöneticinize gönderildi' : 'Taslak kaydedildi');
+    } catch (e) { h.textContent = 'Kaydedilemedi: ' + hataMetni(e); h.hidden = false; }
+  };
+  kap.append(h, O.el('div', { class: 'd3-ara', style: { marginTop: '12px' } }, O.el('button', { class: 'btn', type: 'button', id: 'planTaslak', text: 'Taslak kaydet', on: { click: () => kaydet('taslak') } }), O.el('button', { class: 'btn btn-pirinc', type: 'button', id: 'planGonder', text: guncelle ? 'Güncelle ve yeniden onaya gönder' : 'Yöneticime gönder', on: { click: () => kaydet('onayda') } })));
+  ciz_();
+}
+
+/* ============================================================== EKİBİM (yönetici) */
+function ekipCiz(kok) {
+  if (!EKIP.length) { O.bosDurum(kok, { ikon: 'kisiler', baslik: 'Ekibinizde 360 katılımcısı yok' }); return; }
+  const bek = EKIP.filter((x) => x.durum === 'onayda');
+  const planBek = EKIP.filter((x) => { const p = EKIP_PLAN.get(x.id); return p && p.durum === 'onayda'; });
+  const k = kart(kok, 'Onayınızı bekleyenler', 'Değerlendirici listeleri (Kural 7) ve gelişim planları (Kural 19). Raporları görmezsiniz; yalnız paylaşılan planı görürsünüz.');
+  const yk = O.el('div', { class: 'd3-yapilacak' });
+  if (!bek.length && !planBek.length) yk.append(O.el('div', null, O.el('span', { html: O.ikon('onay') }), O.el('span', { text: 'Onay bekleyen iş yok.' }), O.el('span')));
+  bek.forEach((x) => yk.append(O.el('div', null, O.el('span', { html: O.ikon('kisiler') }), O.el('span', { html: '<b>' + O.esc(adB(x.ad)) + '</b> değerlendirici listesini onayınıza gönderdi.' }), O.el('button', { class: 'btn btn-pirinc', type: 'button', 'data-liste': x.id, text: 'İncele', on: { click: () => listePenceresi(x, 'yonetici') } }))));
+  planBek.forEach((x) => yk.append(O.el('div', null, O.el('span', { html: O.ikon('hedef') }), O.el('span', { html: '<b>' + O.esc(adB(x.ad)) + '</b> gelişim planını onayınıza gönderdi.' }), O.el('button', { class: 'btn btn-pirinc', type: 'button', 'data-plan': x.id, text: 'İncele', on: { click: () => planOku(Object.assign({ id: x.id }, EKIP_PLAN.get(x.id)), 'yonetici', x) } }))));
+  k.govde.append(yk);
+  const k2 = kart(kok, 'Ekibimin 360 durumu', 'Değerlendirilen ve onaylayanı siz olan kişiler');
+  const t = O.el('table', { class: 'd3-tablo', id: 'ekipTablo' });
+  t.append(O.el('thead', null, O.el('tr', null, ...['Kişi', 'Dönem', 'Süreç', 'Gelişim planı', ''].map((x, i) => O.el('th', { class: i === 4 ? 'sag' : '', text: x })))));
+  const tb = O.el('tbody');
+  EKIP.forEach((x) => {
+    const p = EKIP_PLAN.get(x.id);
+    const pd = PLAN_DURUM[p ? p.durum : (x.planDurum === 'taslak' ? 'taslak' : '')] || ['—', ''];
+    tb.append(O.el('tr', null, O.el('td', { class: 'ad' }, O.el('b', { text: adB(x.ad) }), O.el('small', { text: adB(x.unvan) })), O.el('td', { text: donemAdi(x.donem) }), O.el('td', null, katCip(x)),
+      O.el('td', null, cip(p ? pd[0] : x.planDurum === 'taslak' ? 'Hazırlanıyor' : 'Plan yok', p ? pd[1] : '')),
+      O.el('td', { class: 'sag' }, p ? O.el('button', { class: 'btn', type: 'button', html: IK_GOZ + '<span>Plan</span>', on: { click: () => planOku(Object.assign({ id: x.id }, p), 'yonetici', x) } }) : O.el('span'))));
+  });
+  t.append(tb); k2.govde.append(O.el('div', { class: 'd3-tablo-kap' }, t));
+}
+
+/* ============================================================== YÖNTEM VE KURALLAR */
+const kaynakCipi = (id) => { const s = M.KAYNAKLAR[id]; if (!s) return null; return s.url ? O.el('a', { class: 'd3-kaynak-cip', href: s.url, target: '_blank', rel: 'noopener noreferrer', title: s.ad, text: s.kurum }) : O.el('span', { class: 'd3-kaynak-cip', title: s.ad, text: s.kurum }); };
+function yontemCiz(kok) {
+  const iz = O.el('div', { class: 'd3-uc' }); kok.append(iz);
+  [['Nedir?', '360 derece değerlendirme, bir yöneticinin davranışlarını yalnız kendi müdürünün değil; ekibinin, eş düzeyindeki çalışma arkadaşlarının ve kendisinin gözünden aynı sorularla ölçen ve sonucu kişiye gelişim için geri veren bir geri bildirim yöntemidir.'],
+   ['Neden yapıyoruz?', 'Karnelerimiz sonucu ölçüyor, yöntemi değil. 360, sonuçlara “nasıl” ulaşıldığını (ekip yönetimi, işbirliği, iletişim, güven) görünür kılar; kör noktaları açar ve eğitim bütçesini doğru yere yönlendirir.'],
+   ['Ne için kullanılmaz?', 'Prim, ücret artışı, terfi, disiplin ya da fesih kararlarında kullanılmaz. Rapor kişinindir; yöneticisi yalnız kişinin yazdığı gelişim planını görür (Kural 1, 18).']
+  ].forEach(([b, m]) => iz.append(O.el('div', { class: 'd3-kutu' }, O.el('h4', { text: b }), O.el('p', { text: m }))));
+  const s = kart(kok, 'Süreç', 'Bir 360 dönemi baştan sona (her 12 ayda bir)');
+  adimlar(s.govde, '');
+  const sz = O.el('div', { class: 'd3-zaman', style: { marginTop: '12px' } });
+  M.ASAMALAR.forEach((a, i) => sz.append(O.el('div', null, O.el('b', { text: (i + 1) + '. ' + a.ad }), O.el('span', null, O.el('span', { text: a.yapilir }), O.el('small', { text: a.sure + ' · ' + a.kim })))));
+  s.govde.append(sz);
+  const k = kart(kok, 'Kural seti', M.KURAL_SETI.length + ' kural · her kuralın dayanağı ve kaynağı', O.el('button', { class: 'btn', type: 'button', html: IK_YAZDIR + '<span>Yazdır</span>', on: { click: () => tamAc(yontemBaski(), { baslik: 'Kural seti' }) } }));
+  let bol = '';
+  const kl = O.el('div', { id: 'kuralListesi' });
+  M.KURAL_SETI.forEach((x) => {
+    if (x.bolum !== bol) { bol = x.bolum; kl.append(O.el('div', { class: 'd3-bolum-et', text: bol })); }
+    kl.append(O.el('div', { class: 'd3-kural' }, O.el('i', { text: String(x.no) }), O.el('div', null, O.el('b', { text: x.baslik }), O.el('p', { text: x.kural }), O.el('p', { class: 'neden', text: x.neden }), O.el('div', null, ...x.kaynak.map(kaynakCipi)))));
+  });
+  k.govde.append(kl);
+  const m = kart(kok, 'Yetkinlik modeli ve ölçek', M.YETKINLIKLER.length + ' yetkinlik × 4 davranış = ' + M.MADDELER.length + ' madde · model ' + M.MODEL_SURUM + ' · Yetenek Havuzu eksenleriyle eşleşir');
+  m.govde.append(O.el('p', { class: 'd3-not', style: { marginBottom: '10px' }, html: 'Ölçek (ne sıklıkla?): ' + M.OLCEK.map((o) => '<b>' + o.v + '</b> ' + O.esc(o.ad)).join(' · ') + ' · <b>G</b> ' + O.esc(M.GOZLEM_YOK.ad) + '. Açık uçlu: ' + M.ACIK_UCLU.map((a) => O.esc(a.ad)).join(' · ') + '.' }));
+  const mt = O.el('table', { class: 'd3-tablo' });
+  mt.append(O.el('thead', null, O.el('tr', null, O.el('th', { text: 'Yetkinlik' }), O.el('th', { text: 'Eksen' }), O.el('th', { text: 'Davranış maddeleri' }))));
+  const mb = O.el('tbody');
+  M.YETKINLIKLER.forEach((y) => mb.append(O.el('tr', null, O.el('td', { class: 'ad' }, O.el('b', { text: y.ad }), O.el('small', { text: y.tanim })), O.el('td', { text: y.eksen }), O.el('td', null, O.el('ol', { style: { margin: 0, paddingLeft: '18px', lineHeight: '1.55' } }, ...y.maddeler.map((x) => O.el('li', { text: x.m })))))));
+  mt.append(mb); m.govde.append(O.el('div', { class: 'd3-tablo-kap' }, mt));
+  const ar = kart(kok, 'Araştırma notları', 'Yurt içi ve yurt dışı uygulayıcılar, akademik bulgular ve hukuki çerçeve');
+  M.ARASTIRMA.forEach((b) => {
+    ar.govde.append(O.el('div', { class: 'd3-bolum-et', text: b.bolum }));
+    const l = O.el('div', { class: 'd3-arastirma' });
+    b.maddeler.forEach((x) => l.append(O.el('div', null, O.el('h4', { text: x.baslik }), O.el('p', { text: x.metin }), O.el('div', null, ...x.kaynak.map(kaynakCipi)))));
+    ar.govde.append(l);
+  });
+  const ss = kart(kok, 'Sık sorulan sorular', 'Katılımcılar ve değerlendiriciler için');
+  const sl = O.el('div', { class: 'd3-sss' });
+  M.SSS.forEach((x) => sl.append(O.el('details', null, O.el('summary', { text: x.s }), O.el('p', { text: x.c }))));
+  ss.govde.append(sl);
+  const kk = kart(kok, 'Kaynaklar', Object.keys(M.KAYNAKLAR).length + ' kaynak');
+  const kl2 = O.el('ol', { style: { margin: 0, paddingLeft: '20px', display: 'grid', gap: '4px', fontSize: '13px', lineHeight: '1.5' } });
+  Object.values(M.KAYNAKLAR).forEach((x) => kl2.append(O.el('li', null, O.el('b', { text: x.kurum + ' — ' }), x.url ? O.el('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer', text: x.ad }) : x.ad)));
+  kk.govde.append(kl2);
+}
+function yontemBaski() {
+  const r = O.el('article', { class: 'r3' });
+  r.append(O.el('header', { class: 'r3-kapak' }, O.el('div', { class: 'et', text: 'İnciroğlu Otomotiv · İnsan Kaynakları' }), O.el('h1', { text: '360 Derece Değerlendirme — Kural Seti' }), O.el('p', { text: 'Model ' + M.MODEL_SURUM + ' · ' + M.KURAL_SETI.length + ' kural · ' + gunYaz(bugun()) })));
+  const g = O.el('div', { class: 'r3-govde' });
+  let bol = '';
+  M.KURAL_SETI.forEach((x) => {
+    if (x.bolum !== bol) { bol = x.bolum; g.append(O.el('div', { class: 'd3-bolum-et', text: bol })); }
+    g.append(O.el('div', { class: 'd3-kural' }, O.el('i', { text: String(x.no) }), O.el('div', null, O.el('b', { text: x.baslik }), O.el('p', { text: x.kural }), O.el('p', { class: 'neden', text: x.neden + ' [' + x.kaynak.map((k) => (M.KAYNAKLAR[k] || {}).kurum).join('; ') + ']' }))));
+  });
+  r.append(g);
+  return r;
+}
+
+/* ============================================================== AYARLAR (360 yöneticisi) */
+function ayarCiz(kok) {
+  const k = kart(kok, '360 yöneticileri', 'Ham yanıtlara sistemsel erişimi olan ve süreci yöneten İK hesapları (Kural 23). Yalnız kurulum İK hesabı değiştirebilir.');
+  const ikler = [...HESAPLAR.entries()].filter(([, h]) => h.aktif && (h.roller || []).indexOf('ik') >= 0).sort((a, b) => O.trKarsilastir(a[1].ad, b[1].ad));
+  const secili = new Set(ERISIM.hidler || []);
+  const l = O.el('div', { class: 'd3-grup' });
+  if (!ikler.length) l.append(O.el('div', { class: 'd3-kisi-bos', text: 'İK rolünde aktif hesap bulunamadı.' }));
+  const katHid = new Set(KAT.map((x) => x.hid));
+  ikler.forEach(([hid, h]) => {
+    const kurucuMu = hid === HID && KURUCU;
+    const katMi = !kurucuMu && katHid.has(hid) && !secili.has(hid);   /* bu dönemin katılımcısı 360 yöneticisi yapılamaz */
+    const cb = O.el('input', { type: 'checkbox', checked: kurucuMu || secili.has(hid) ? true : null, disabled: !KURUCU || kurucuMu || katMi ? true : null, on: { change: (e) => { if (e.target.checked) secili.add(hid); else secili.delete(hid); } } });
+    l.append(O.el('label', { class: 'd3-kisi', style: { gridTemplateColumns: 'auto minmax(0,1fr) auto' } }, cb, O.el('div', null, O.el('b', { text: adB(h.ad) }), O.el('small', { text: kurucuMu ? 'kurulum hesabı · her zaman yönetici' : katMi ? 'bu dönemde katılımcı · 360 yöneticisi olamaz' : 'İK' })), O.el('span')));
+  });
+  k.govde.append(l);
+  if (KURUCU) k.govde.append(O.el('div', { class: 'd3-ara', style: { marginTop: '10px' } }, O.el('button', { class: 'btn btn-pirinc', type: 'button', id: 'erisimKaydet', text: 'Kaydet', on: { click: async () => {
+    const hidler = [...secili].filter((h) => h !== HID).slice(0, 5);
+    const yeniH = hidler.filter((h) => (ERISIM.hidler || []).indexOf(h) < 0);
+    if (yeniH.length) {
+      try {
+        const s = await getDocs(query(collection(db, 'd360Katilimci'), where('hid', 'in', yeniH)));
+        const acik = new Set(s.docs.filter((x) => { const dn = DONEMLER.find((y) => y.id === x.data().donem); return !dn || dn.durum !== 'kapandi'; }).map((x) => x.data().hid));
+        if (acik.size) { alert(acik.size + ' kişi kapanmamış bir dönemde 360 katılımcısı; ham yanıtlara erişeceği için 360 yöneticisi yapılamaz.'); return; }
+      } catch (e) { alert(hataMetni(e)); return; }
+    }
+    try { await setDoc(doc(db, 'd360Ayar', 'erisim'), { hidler, guncelleme: serverTimestamp(), guncelleyen: AD_HAM }); ERISIM = { hidler }; O.bildirim('360 yöneticileri kaydedildi'); } catch (e) { alert(hataMetni(e)); }
+  } } }), O.el('span', { class: 'd3-not', text: 'En çok 5 kişi. 360 yöneticisi ham yanıtlara eriştiği için katılımcı olamaz.' })));
+  const d = donem();
+  const kv = kart(kok, 'KVKK · ham yanıtların imhası', 'Raporlar teslim edildikten sonra en geç ' + M.KURAL.HAM_IMHA_GUN + ' gün içinde (Kural 23). Geriye yalnız toplu raporlar kalır.');
+  if (!d) kv.govde.append(O.el('p', { class: 'd3-not', text: 'Dönem yok.' }));
+  else if (!DAV.length) kv.govde.append(O.el('div', { class: 'd3-sorun' }, O.el('div', { class: 'tamam', html: O.ikon('onay') + '<span>' + (d.imha ? 'Ham yanıtlar ' + gunYaz(tsTarih(d.imha)) + ' tarihinde imha edildi.' : 'Bu dönemde ham yanıt kaydı yok.') + '</span>' })));
+  else {
+    const tas = RAP.filter((r) => r.durum === 'taslak').length + KAT.filter((x) => !RAP.some((r) => r.id === x.id)).length;
+    kv.govde.append(O.el('p', { class: 'd3-not', text: DAV.length + ' davet kaydı (ham yanıtlar dahil) ve öz değerlendirme bağlantıları silinecek. Raporlar, kurum raporu ve gelişim planları korunur.' }));
+    kv.govde.append(O.el('div', { class: 'd3-ara', style: { marginTop: '10px' } }, O.el('button', { class: 'btn btn-lacivert', type: 'button', id: 'hamImha', html: IK_SIL + '<span>Ham yanıtları imha et</span>', disabled: tas || ['gelisim', 'kapandi'].indexOf(d.durum) < 0 ? true : null, title: d.durum === 'rapor' ? 'Önce tüm raporları teslim edip gelişim aşamasına geçin' : null,
+      on: { click: () => onayla('Ham yanıtları imha et', 'Bu işlem geri alınamaz. ' + DAV.length + ' davet kaydı ve ' + KAT.length + ' öz değerlendirme bağlantısı silinecek; raporlar yeniden hesaplanamaz.', 'İmha et', async () => {
+        const b = topluYazici(); DAV.forEach((x) => b.delete(doc(db, 'd360Davet', x.id))); KAT.forEach((x) => b.delete(doc(db, 'd360Oz', x.id))); await b.bitir();
+        await updateDoc(doc(db, 'd360Donem', SEC), { imha: serverTimestamp(), guncelleme: serverTimestamp(), guncelleyen: AD_HAM });
+        O.bildirim('Ham yanıtlar imha edildi');
+      }, { tehlikeli: true }) } }), tas ? O.el('span', { class: 'd3-not', text: tas + ' rapor henüz teslim edilmedi ya da hesaplanmadı.' }) : null));
+  }
+  if (d && d.durum === 'hazirlik' && !KAT.length) {
+    const s = kart(kok, 'Dönemi sil', 'Yalnız katılımcısı olmayan, hazırlık aşamasındaki dönem silinebilir.');
+    s.govde.append(O.el('button', { class: 'btn', type: 'button', html: IK_SIL + '<span>' + O.esc(d.ad) + ' dönemini sil</span>', on: { click: () => onayla('Dönemi sil', d.ad + ' silinecek.', 'Sil', async () => { const b = topluYazici(); b.delete(doc(db, 'd360Donem', SEC)); await b.bitir(); SEC = ''; }, { tehlikeli: true }) } }));
+  }
+}
+
+/* ============================================================== BAŞLAT */
+await erisimYukle();
+await personelYukle();
+donemAbone();
+kisiselYukle();
+window.__D360 = {
+  durum: () => ({ YON, KURUCU, SEKME, SEC, sekmeler: sekmeler(), donem: donem(), kat: KAT.length, dav: DAV.length, rap: RAP.length, pln: PLN.length, benim: BENIM.length, ekip: EKIP.length, personel: PERSONEL.length, kurum: !!KURUM }),
+  sekme: (k) => { sekmeSec(k); return sekmeler().indexOf(k) >= 0; },
+  kurumOkuTazele
+};
+</script>
+</body>
+</html>
