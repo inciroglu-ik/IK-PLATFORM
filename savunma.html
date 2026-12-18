@@ -577,6 +577,52 @@ body.savunma #kaputYuva:empty { display: none; }
 .sv-sn-okuma-metin { width: 100%; min-height: 120px; resize: vertical; box-sizing: border-box; font: inherit; font-size: 13px; line-height: 1.55; padding: 9px 11px; border: 1px solid var(--cizgi-2); border-radius: 8px; background: var(--yuzey-kart, #fff); color: var(--metin-1); }
 .sv-sn-okuma-dugmeler { display: flex; flex-wrap: wrap; gap: 8px; }
 .sv-sn-okuma .ipucu { position: static; opacity: 1; visibility: visible; transform: none; background: none; box-shadow: none; padding: 0; min-width: 0; max-width: none; border-radius: 0; pointer-events: auto; z-index: auto; font-size: 11.5px; line-height: 1.5; color: var(--metin-3); white-space: normal; }
+/* 17.12.2026: zayıf okuma (el yazısı) — okunan metin gösterilmez; iki yol kartı: "Claude ile oku" (kurucu) · "Belgeye bakarak yaz" */
+.sv-sn-okuma-uyari { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border-radius: 9px; background: #fdf6e7; border: 1px solid #f0dcb0; color: #4a340b; font-size: 12.5px; line-height: 1.55; }
+.sv-sn-okuma-uyari svg { width: 20px; height: 20px; color: #a8701a; }
+.sv-sn-okuma-uyari b { display: block; font-size: 13px; margin-bottom: 2px; }
+.sv-sn-okuma-uyari .hata { display: block; margin-top: 4px; color: #8a2d1c; }
+.sv-sn-okuma-secenek { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+.sv-sn-okuma-kart { display: grid; gap: 6px; align-content: start; padding: 12px 14px; border: 1px solid var(--cizgi-2); border-radius: 10px; background: #fff; text-align: left; font: inherit; color: var(--metin-1); cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; min-width: 0; }
+.sv-sn-okuma-kart:hover { border-color: var(--lac-500); box-shadow: 0 6px 18px rgba(18, 38, 74, .1); transform: translateY(-1px); }
+.sv-sn-okuma-kart:focus-visible { outline: 3px solid var(--lac-500); outline-offset: 2px; }
+.sv-sn-okuma-kart:disabled { opacity: .6; cursor: progress; transform: none; }
+.sv-sn-okuma-kart b { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--metin-marka); }
+.sv-sn-okuma-kart b svg { width: 18px; height: 18px; flex: none; }
+.sv-sn-okuma-kart small { font-size: 12px; line-height: 1.5; color: var(--metin-3); }
+.sv-sn-okuma-kart.birincil { border-color: var(--lac-800); background: linear-gradient(180deg, #f2f5fa, #fff); box-shadow: 0 0 0 1px var(--lac-800) inset; }
+.sv-sn-okuma-belirsiz { font-size: 12px; line-height: 1.5; color: #6b4a0e; background: #fdf3e1; border-radius: 8px; padding: 6px 10px; overflow-wrap: anywhere; }
+.sv-sn-okuma-adim { margin: 0; padding-left: 20px; display: grid; gap: 3px; font-size: 12.5px; line-height: 1.5; color: var(--metin-2); }
+.sv-sn-okuma-adim b { color: var(--metin-1); }
+/* "Belgeye bakarak yaz" sahnesi: sayfalar solda (büyütülebilir), metin alanı sağda; dar ekranda alt alta */
+.sv-okuma-govde { flex: 1; min-height: 0; width: 100%; max-width: 1480px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(12px, 1.6vw, 22px); }
+.sv-okuma-sol, .sv-okuma-sag { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 28px 70px rgba(4, 10, 22, .38); animation: svSahneAc .35s .05s ease-out both; }
+.sv-okuma-ust { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 11px 16px; border-bottom: 1px solid var(--cizgi-1); background: linear-gradient(180deg, var(--lac-50), #fff); font-size: 13.5px; color: var(--metin-marka); }
+.sv-okuma-yakin { display: flex; gap: 4px; }
+.sv-okuma-yakin .btn { min-height: 30px; padding: 4px 10px; }
+.sv-okuma-yakin .btn[aria-pressed="true"] { background: var(--lac-800); border-color: var(--lac-800); color: #fff; }
+.sv-okuma-belge { --olcek: 1; flex: 1; min-height: 0; overflow: auto; padding: 14px; background: #eef1f5; overscroll-behavior: contain; }
+.sv-okuma-belge:focus-visible { outline: 2px solid var(--lac-500); outline-offset: -4px; }
+.sv-okuma-sayfa { margin: 0 0 14px; width: calc(100% * var(--olcek)); }
+.sv-okuma-sayfa:last-child { margin-bottom: 0; }
+.sv-okuma-sayfa img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 4px 16px rgba(18, 38, 74, .18); background: #fff; }
+.sv-okuma-sayfa figcaption { margin-top: 6px; text-align: center; font-size: 11.5px; color: var(--metin-3); }
+.sv-okuma-yukleniyor { display: flex; align-items: center; gap: 10px; padding: 24px 8px; font-size: 13px; color: var(--metin-2); }
+.sv-okuma-alan { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; resize: none; border: 0; padding: 16px 18px; font-family: 'Source Serif 4', Georgia, serif; font-size: 15.5px; line-height: 1.75; color: var(--metin-1); background: #fff; }
+.sv-okuma-alan:focus { outline: none; box-shadow: inset 0 0 0 2px var(--lac-500); }
+.sv-okuma-sayac { font-size: 11.5px; color: var(--metin-3); font-variant-numeric: tabular-nums; }
+.sv-okuma-sag .sv-sn-okuma-belirsiz { margin: 0 16px 10px; }
+.sv-okuma-geri { margin: 10px 16px 0; padding: 7px 10px; border-radius: 8px; background: var(--lac-50); color: var(--metin-2); font-size: 12px; line-height: 1.5; }
+.sv-okuma-not { margin: 4px 2px 0; text-align: center; font-size: 12px; line-height: 1.5; color: var(--metin-3); }
+.sv-okuma-alt { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--cizgi-1); background: #f8f9fb; }
+.sv-okuma-alt .ipucu { position: static; opacity: 1; visibility: visible; transform: none; background: none; box-shadow: none; padding: 0; min-width: 0; max-width: none; pointer-events: auto; z-index: auto; margin-right: auto; font-size: 11.5px; color: var(--metin-3); white-space: normal; }
+.sv-okuma-alt .btn { display: inline-flex; align-items: center; gap: 7px; }
+.sv-okuma-alt .btn svg { width: 15px; height: 15px; }
+@media (max-width: 900px) {
+  .sv-okuma-govde { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .sv-okuma-alan { font-size: 14.5px; padding: 12px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .sv-okuma-sol, .sv-okuma-sag { animation: none; } }
 .sv-sn-savmetin summary { cursor: pointer; font-size: 12.5px; color: var(--pir-700); }
 .sv-sn-savmetin div { margin-top: 6px; font-size: 12.5px; line-height: 1.55; color: var(--metin-2); white-space: pre-wrap; }
 /* 10.12.2026: hukuki yorum seçim alanı (savunma talebi taslağı) — seçenekler sahnede açılır */
@@ -1016,7 +1062,7 @@ html.sv-ks-kilit { overflow: hidden; }
 import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, serverTimestamp, writeBatch, arrayUnion } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { db, kimlikBaslat, cikisYap, adBasliklari } from "./ortak/kimlik.js";
 import * as O from "./pano/ortak.js";
-import * as S from "./ortak/savunma.js?v=20261217a";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
+import * as S from "./ortak/savunma.js?v=20261218a";   /* sürüm eki: yeni sayfa eski önbellekli şablonla açılmasın */
 
 const $ = (id) => document.getElementById(id);
 const el = O.el;
@@ -2476,7 +2522,10 @@ const IKON = {
   sutun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="5" height="14" rx="1.5"/><rect x="9.5" y="5" width="5" height="14" rx="1.5"/><rect x="15.5" y="5" width="5" height="14" rx="1.5"/></svg>',
   /* 12.12.2026 talebi sil */
   cop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15"/><path d="M9.5 7V5.3c0-.7.5-1.3 1.2-1.3h2.6c.7 0 1.2.6 1.2 1.3V7"/><path d="m6.5 7 .8 11.5c.1 1.1.9 2 2 2h5.4c1.1 0 1.9-.9 2-2L17.5 7"/><path d="M10.2 11v5.5M13.8 11v5.5"/></svg>',
-  dikkat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.6 2.9 17.4A2 2 0 0 0 4.6 20.4h14.8a2 2 0 0 0 1.7-3L13.7 4.6a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg>'
+  dikkat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.6 2.9 17.4A2 2 0 0 0 4.6 20.4h14.8a2 2 0 0 0 1.7-3L13.7 4.6a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg>',
+  /* 17.12.2026 savunma okuma: belge + metin yan yana · Claude ile oku */
+  yanyana: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="8.5" height="17" rx="1.5"/><path d="M5.5 8h3.5M5.5 11.5h3.5M5.5 15h2.5"/><path d="M14.5 7h6.5M14.5 11h6.5M14.5 15h4.5M14.5 19h5.5"/></svg>',
+  isilti: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9L11 3.5z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg>'
 };
 /* 14.12.2026 görsel cila ikonları (kart sahnesi, seçim kartları, özet) + uygunsuz durum türlerinin kart bilgisi (yalnız ekran yardımı;
    belgeye girmez) */
@@ -2563,20 +2612,54 @@ async function sonucTaramaAc(t, d) {
     base64Ac(parcalar.join(''), d.ad, false);
   } catch (e) { O.bildirim('İmzalı belge açılamadı: ' + hataMetni(e)); }
 }
-/* ---- 10.12.2026: taranan savunmanın otomatik okunması (ortak/savunma-okuma.js; belge yalnız bu tarayıcıda işlenir) */
+/* ---- 10.12.2026: taranan savunmanın otomatik okunması (ortak/savunma-okuma.js; belge yalnız bu tarayıcıda işlenir)
+   17.12.2026 (kullanıcı: el yazısı savunma "çöp" metne çevrildi — "kabataslak yapma, ne gerekiyorsa yap"): OCR güveni %80'in altında ya da
+   okunan metnin sözcük niteliği düşükse okunan metin GÖSTERİLMEZ, ön doldurma yapılmaz (durum 'zayif'). İK iki yoldan biriyle tam metni
+   alır: "Belgeye bakarak yaz" (taranmış sayfalar metin alanının yanında, tam ekran sahne) ya da yalnız kurucu "Claude ile oku": belge
+   Ajan Ofisi klasörüne okuma\<talepId>.pdf olarak yazılır (iş dosyasında ad yok, yalnız talep no); Claude Code "ofis" denince okur,
+   okuma\<talepId>-sonuc.json yazar; sayfa 5 sn'de bir bakar, metni alana koyar. Claude'un okuduğu metin "elle" kaydedilir (kuraldaki okuma
+   listesi değişmez); karar kaydedilince klasördeki dosyalar silinir. Sayfa yenilense de bekleyen okuma (localStorage işareti) sürer. */
 let OKUMA_MOD = null;
-const okumaModu = () => OKUMA_MOD || (OKUMA_MOD = import('./ortak/savunma-okuma.js?v=20261210b').catch((e) => { OKUMA_MOD = null; throw e; }));
+const okumaModu = () => OKUMA_MOD || (OKUMA_MOD = import('./ortak/savunma-okuma.js?v=20261217a').catch((e) => { OKUMA_MOD = null; throw e; }));
+const OKUMA_GUVEN_ESIK = 80, OKUMA_NITELIK_ESIK = 0.75;
+let KOPRU = null, KOPRU_MOD = null;
+const kopruModu = () => KOPRU_MOD || (KOPRU_MOD = import('./ortak/ajan-ofisi/kopru.js?v=20261218a').catch((e) => { KOPRU_MOD = null; throw e; }));
+async function kopruAl() { if (!KOPRU) KOPRU = (await kopruModu()).kopruKur(); return KOPRU; }
+/* Claude Code yalnız kurucunun bilgisayarında çalışır; klasör erişimi Chrome / Edge ister */
+const claudeOkur = () => KURUCU && (!!window.__KLASOR_MOCK || typeof window.showDirectoryPicker === 'function');
+const okumaIsareti = (id) => { try { return JSON.parse(localStorage.getItem('sv-okuma:' + id) || 'null'); } catch (e) { return null; } };
+const okumaIsaretYaz = (id, v) => { try { if (v) localStorage.setItem('sv-okuma:' + id, JSON.stringify(v)); else localStorage.removeItem('sv-okuma:' + id); } catch (e) { /* yok say */ } };
+const okumaTemiz = (s) => String(s == null ? '' : s).replace(/[<>]/g, '').replace(/\r\n?/g, '\n');
+async function taramaB64(t, D) {
+  if (D && D._b64) return D._b64;
+  const d = (t.kapanis || {}).dosya;
+  if (!d) throw new Error('Taranmış savunma yüklenmemiş.');
+  const parcalar = [];
+  for (let i = 0; i < d.parca; i++) { const s = await getDoc(doc(db, 'savunmalar', t.id, 'tarama', 'x_' + i)); if (!s.exists()) throw new Error('Dosyanın bir parçası eksik.'); parcalar.push(s.data().veri); }
+  const b = parcalar.join('');
+  if (D) D._b64 = b;
+  return b;
+}
+/* okunan metnin durumu: el yazısı / kötü tarama (OCR güveni %80'in ya da sözcük niteliği 0,75'in altında) → 'zayif': metin gösterilmez,
+   ön doldurma yapılmaz. Belgedeki yazı katmanından okunan metin (kaynak 'metin') her zaman 'tamam'. */
+function okumaDurumu(metin, kaynak, guven, nitelik) {
+  if (!metin) return { durum: 'bos', kaynak, guven };
+  if (kaynak === 'ocr' && (guven < OKUMA_GUVEN_ESIK || nitelik < OKUMA_NITELIK_ESIK)) return { durum: 'zayif', kaynak, guven, nitelik, ocrMetin: metin };
+  return { durum: 'tamam', metin, kaynak, guven };
+}
 async function savunmaOku(t, D) {
   const d = (t.kapanis || {}).dosya;
   if (!d || (D.okuma && D.okuma.durum === 'okunuyor')) return;
+  /* kurucunun Claude'a gönderdiği okuma sürüyor: OCR yapılmaz, sonuç beklenir */
+  const isr = okumaIsareti(t.id);
+  if (isr && claudeOkur()) { D.okuma = { durum: 'claude', gonderim: isr.z || Date.now() }; okumaYenile(); okumaIzle(t); return; }
   D.okuma = { durum: 'okunuyor', ilerleme: 'Taranan belge indiriliyor…' };
   okumaYenile();
   let doldu = false;
   try {
-    const parcalar = [];
-    for (let i = 0; i < d.parca; i++) { const s = await getDoc(doc(db, 'savunmalar', t.id, 'tarama', 'x_' + i)); if (!s.exists()) throw new Error('Dosyanın bir parçası eksik.'); parcalar.push(s.data().veri); }
+    const b64 = await taramaB64(t, D);
     const R = await okumaModu();
-    const sayfalar = await R.pdfMetinleri(R.base64Bayt(parcalar.join('')), { ilerleme: (m) => { if (D.okuma && D.okuma.durum === 'okunuyor') { D.okuma.ilerleme = m; okumaYenile(); } } });
+    const sayfalar = await R.pdfMetinleri(R.base64Bayt(b64), { ilerleme: (m) => { if (D.okuma && D.okuma.durum === 'okunuyor') { D.okuma.ilerleme = m; okumaYenile(); } } });
     const v = SN_VERI.get(t.id) || {};
     let sablon = ((v.istem || {}).paragraflar || []).slice();
     try { sablon = sablon.concat(S.tutanakSablonu(zenginSenkron(t)).paragraflar || []); } catch (e) { /* şablon yoksa yalnız istem */ }
@@ -2584,13 +2667,27 @@ async function savunmaOku(t, D) {
     const ocr = sayfalar.filter((x) => x.kaynak === 'ocr');
     const guven = ocr.length ? Math.round(ocr.reduce((a, x) => a + (x.guven || 0), 0) / ocr.length) : 100;
     const kaynak = ocr.length ? 'ocr' : 'metin';
-    D.okuma = ay.metin ? { durum: 'tamam', metin: ay.metin, kaynak, guven, zayif: kaynak === 'ocr' && guven < 55 } : { durum: 'bos', kaynak, guven };
-    if (ay.metin && !D.okuma.zayif) doldu = onDoldur(D);
+    D.okuma = okumaDurumu(ay.metin, kaynak, guven, ay.metin ? R.metinNiteligi(ay.metin).oran : 0);
+    if (D.okuma.durum === 'tamam' && doldurabilir(t)) doldu = onDoldur(D);
   } catch (e) { D.okuma = { durum: 'hata', hata: String((e && e.message) || e).replace(/[<>]/g, '').slice(0, 160) }; }
-  /* yalnız ön doldurma olduysa ve kullanıcı bir alana yazmıyorsa sayfa yeniden çizilir; değilse yalnız okuma kutusu güncellenir */
+  okumaSonrasi(t, doldu, false);
+}
+/* yalnız ön doldurma olduysa ve kullanıcı bir alana yazmıyorsa sayfa yeniden çizilir; değilse yalnız okuma kutusu güncellenir.
+   koru: yeniden çizimde kaydırma yeri korunur (sahne / Claude sonucu) */
+function okumaSonrasi(t, doldu, koru) {
+  if (SAHNE_ACIK) { SAHNE_BEKLEYEN = true; okumaYenile(); return; }   /* tam ekran sahne açık: sayfa sahne kapanınca yeniden çizilir */
   const a = document.activeElement;
   if (!doldu || (a && a.closest && a.closest('.sv-sn') && /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName))) okumaYenile();
-  else if (location.hash === '#/t/' + t.id) ciz();
+  else if (location.hash === '#/t/' + t.id) { const y = window.scrollY; ciz(); if (koru) window.scrollTo(0, y); }
+}
+/* ön doldurma yalnız sonucu ekranda görünecekse: talep sayfasında bir alana yazılırken ya da tam ekran sahne açıkken kısa beyan / tutum /
+   belge sorusu görünmeden değişmez (görünmeyen değer "Kararı kaydet" ile kaydedilebiliyordu — denetçi bulgusu); okuma kutusunda
+   "Bu metinden doldur" düğmesi çıkar. Talep sayfası dışındayken doldurulur: sayfaya dönüldüğünde yeniden çizilir, değerler görünür. */
+function doldurabilir(t) {
+  if (SAHNE_ACIK) return false;
+  if (location.hash !== '#/t/' + t.id) return true;
+  const a = document.activeElement;
+  return !(a && a.closest && a.closest('.sv-sn') && /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName));
 }
 /* okunan metinden ön doldurma: yalnız boş alanlar (İK'nın yazdığına dokunulmaz) */
 function onDoldur(D) {
@@ -2602,34 +2699,344 @@ function onDoldur(D) {
   o.doldu = true; tk.degisti = true;
   return true;
 }
-function okumaYenile() { const k = document.querySelector('.sv-sn-okuma'); if (k && k._ciz) k._ciz(); }
+/* okuma kutusunu yeniden çizer; odak kutunun içindeyse aynı düğmeye (yoksa kutudaki ilk düğmeye) geri verilir */
+function okumaYenile() {
+  const k = document.querySelector('.sv-sn-okuma');
+  if (!k || !k._ciz) return;
+  const a = document.activeElement, icinde = !!(a && a !== k && k.contains(a));
+  const anahtar = (x) => x.getAttribute('data-okuma') || x.id || x.textContent;
+  const ak = icinde ? anahtar(a) : null;
+  k._ciz();
+  if (!icinde) return;
+  const h = [...k.querySelectorAll('button, textarea')].find((x) => anahtar(x) === ak && !x.disabled) || k.querySelector('button:not([disabled]), textarea');
+  if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+}
+function okumaKaynakAdi(o) {
+  if (o.kaynak === 'claude') return o.duzeltildi ? 'Claude okudu · İK düzeltti' : o.karsilastirildi ? 'Claude okudu · belgeyle karşılaştırıldı' : 'Claude okudu · belgeyle karşılaştırın';
+  if (o.kaynak === 'elle') return o.kayitli ? 'İK aktardı / düzeltti' : 'Elle yazıldı / düzeltildi';
+  return (o.kaynak === 'ocr' ? 'Görüntüden otomatik okundu' : 'Belgedeki yazıdan okundu') + (o.duzeltildi ? ' · düzeltildi' : '');
+}
 function okumaIcerik(t, D, kutu, tk, beyanYaz) {
   const o = D.okuma || { durum: 'okunuyor' };
   kutu.textContent = '';
   kutu.className = 'sv-sn-okuma ' + o.durum;
-  const kaynakAd = o.kaynak === 'elle' ? 'İK düzeltti' : o.kaynak === 'ocr' ? 'Görüntüden otomatik okundu' + (o.duzeltildi ? ' · düzeltildi' : '') : 'Belgedeki yazıdan okundu' + (o.duzeltildi ? ' · düzeltildi' : '');
-  kutu.append(el('div', { class: 'sv-sn-okuma-bas' }, el('b', { text: 'Çalışanın yazılı savunması' }), o.durum === 'tamam' ? el('span', { class: 'sv-kaynak' + (o.kaynak === 'ocr' ? ' uy' : ''), text: kaynakAd }) : null));
+  kutu.append(el('div', { class: 'sv-sn-okuma-bas' }, el('b', { text: 'Çalışanın yazılı savunması' }),
+    o.durum === 'tamam' ? el('span', { class: 'sv-kaynak' + ((o.kaynak === 'ocr' || o.kaynak === 'claude') && !o.karsilastirildi ? ' uy' : ''), text: okumaKaynakAdi(o) }) : null));
   if (o.durum === 'okunuyor') {
     kutu.append(el('div', { class: 'sv-sn-okuma-durum' }, el('span', { class: 'sv-sn-donen', 'aria-hidden': 'true' }), el('span', { text: o.ilerleme || 'Taranan belge okunuyor…' })),
       el('div', { class: 'ipucu', text: 'Müdürün yüklediği taranmış belge okunuyor. Belge yalnız bu bilgisayarda işlenir; hiçbir dış servise gönderilmez.' }));
     return;
   }
   const tekrar = el('button', { type: 'button', class: 'btn btn-hayalet sv-sn-kucuk', text: 'Yeniden oku', on: { click: () => { D.okuma = null; savunmaOku(t, D); } } });
+  const yanYana = (metinli) => el('button', { type: 'button', class: 'btn sv-sn-kucuk', 'data-okuma': 'bakarak', html: IKON.yanyana + (metinli ? 'Belgeyle yan yana aç' : 'Belgeye bakarak yaz'),
+    on: { click: (e) => belgeyeBakarakYaz(t, D, e.currentTarget) } });
   if (o.durum === 'tamam') {
     const ta = el('textarea', { id: 'snSavMetin' + t.id.slice(0, 8), class: 'sv-sn-okuma-metin', maxlength: '6000', 'aria-label': 'Çalışanın yazılı savunması (taranan belgeden okunan metin)' });
     ta.value = o.metin || '';
     ta.addEventListener('input', () => { o.metin = ta.value; o.duzeltildi = true; tk.degisti = true; });
     const kisa = el('button', { type: 'button', class: 'btn sv-sn-kucuk', text: 'Kısa beyanı bu metinden oluştur', on: { click: () => beyanYaz(S.savunmaKisa(ta.value)) } });
-    const not = o.kaynak === 'ocr'
-      ? (o.zayif ? 'Okuma güveni düşük (%' + o.guven + '): metin el yazısından okunmuş olabilir. Belgeyle karşılaştırıp düzeltin; kısa beyan otomatik doldurulmadı.'
-        : 'Metin taranan görüntüden okundu (güven %' + o.guven + '). El yazısında okuma hatası olabilir; belgeyle karşılaştırıp gerekirse düzeltin.')
-      : 'Metin belgedeki yazıdan okundu. Kısa beyan, tutum ve belge sorusu bu metinden ön dolduruldu; kontrol edin.';
-    kutu.append(ta, el('div', { class: 'ipucu', text: not }), el('div', { class: 'sv-sn-okuma-dugmeler' }, kisa, tekrar));
-  } else {
-    kutu.append(el('div', { class: 'sv-bilgi uyari', style: { margin: '0' }, text: o.durum === 'hata'
-      ? 'Taranan belge okunamadı (' + o.hata + '). Belgeyi açıp çalışanın beyanını aşağıdaki alana kısaca yazın.'
-      : 'Savunma metni otomatik okunamadı (el yazısı ya da tarama kalitesi). Belgeyi açıp çalışanın beyanını aşağıdaki alana kısaca yazın.' }),
-      el('div', { class: 'sv-sn-okuma-dugmeler' }, tekrar));
+    /* ön doldurma ertelendiyse (metin gelirken bir alana yazılıyordu): görünür biçimde, İK'nın tıklamasıyla */
+    const bekleyen = !o.doldu && !o.zayif;
+    const doldur = bekleyen ? el('button', { type: 'button', class: 'btn btn-lacivert sv-sn-kucuk', 'data-okuma': 'doldur', text: 'Kısa beyan, tutum ve belge sorusunu bu metinden doldur',
+      on: { click: () => {
+        if (!onDoldur(D) || location.hash !== '#/t/' + t.id) return;
+        /* odak nerede olursa olsun yeniden çizilir (dolan değerler görünsün); odak dolan kısa beyan alanına */
+        const y = window.scrollY; ciz(); window.scrollTo(0, y);
+        const b = document.querySelector('.sv-sn textarea[id^="snBeyan"]'); if (b) { try { b.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+      } } }) : null;
+    const dolduMetni = bekleyen ? 'kısa beyan, tutum ve belge sorusu henüz bu metinden doldurulmadı (aşağıdaki düğme; yalnız boş alanlar dolar)' : 'kısa beyan, tutum ve belge sorusu bu metinden ön dolduruldu';
+    const not = o.kaynak === 'claude'
+      ? 'Claude el yazısından okudu; ' + dolduMetni + '. Kararı kaydetmeden önce “Belgeyle yan yana aç” ile metni belgeyle karşılaştırın; [?] işaretli yerler okunamadı.'
+      : o.kaynak === 'elle' ? 'Metin belgeye bakılarak yazıldı ya da düzeltildi. ' + (bekleyen ? 'Kısa beyan, tutum ve belge sorusu henüz bu metinden doldurulmadı.' : 'Kısa beyan, tutum ve belge sorusunu kontrol edin.')
+      : o.kaynak === 'ocr'
+        ? (o.zayif ? 'Okuma güveni düşük (%' + o.guven + '): metin el yazısından okunmuş olabilir. Belgeyle karşılaştırıp düzeltin; kısa beyan otomatik doldurulmadı.'
+          : 'Metin taranan görüntüden okundu (güven %' + o.guven + '). El yazısında okuma hatası olabilir; belgeyle karşılaştırıp gerekirse düzeltin.')
+        : 'Metin belgedeki yazıdan okundu. ' + dolduMetni.charAt(0).toLocaleUpperCase('tr') + dolduMetni.slice(1) + '; kontrol edin.';
+    /* "Yeniden oku" elle yazılan, Claude'un okuduğu, düzeltilen ya da kayıtlı metni tek tıkla silmesin: yalnız otomatik okumada */
+    const tekrarOk = !(o.kaynak === 'elle' || o.kaynak === 'claude' || o.duzeltildi || o.kayitli);
+    kutu.append(ta,
+      o.kaynak === 'claude' && (o.belirsiz || []).length ? el('div', { class: 'sv-sn-okuma-belirsiz', text: 'Claude’un emin olamadığı sözcükler: ' + o.belirsiz.join(', ') }) : null,
+      o.kaynak === 'claude' && o.not ? el('div', { class: 'ipucu', text: 'Claude’un notu: ' + o.not }) : null,
+      el('div', { class: 'ipucu', text: not }), el('div', { class: 'sv-sn-okuma-dugmeler' }, doldur, kisa, yanYana(true), tekrarOk ? tekrar : null));
+    return;
+  }
+  if (o.durum === 'claude') {
+    const saat = new Date(o.gonderim || Date.now()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const iptal = el('button', { type: 'button', class: 'btn btn-hayalet sv-sn-kucuk', text: 'Claude okumasını iptal et', on: { click: async (e) => {
+      e.currentTarget.disabled = true;
+      await okumaTemizle(t.id);
+      const D2 = SN_DURUM.get(t.id) || D;
+      D2.okuma = o.onceki && o.onceki.durum !== 'claude' ? o.onceki : null;
+      if (D2.okuma) okumaYenile(); else savunmaOku(t, D2);
+    } } });
+    kutu.append(el('div', { class: 'sv-sn-okuma-durum' }, el('span', { class: 'sv-sn-donen', 'aria-hidden': 'true' }), el('span', { text: 'Claude’a gönderildi (' + saat + '); okunan metin bekleniyor…' })),
+      el('ol', { class: 'sv-sn-okuma-adim' }, el('li', { html: 'VS Code’da Claude Code sohbetine <b>ofis</b> yazıp gönderin.' }),
+        el('li', { text: 'Claude taranmış savunmayı okur ve metni Ajan Ofisi klasörüne yazar.' }),
+        el('li', { text: 'Metin bu alana kendiliğinden gelir (sayfa 5 saniyede bir bakar); bu sırada başka işlere geçebilirsiniz.' })),
+      o.izin ? el('div', { class: 'sv-bilgi uyari', style: { margin: '0' } }, el('span', { text: 'Ajan Ofisi klasörüne erişim izni yenilenmeli. ' }),
+        el('button', { type: 'button', class: 'btn sv-sn-kucuk', text: 'Klasör iznini ver', on: { click: async () => { try { await (await kopruAl()).izinIste(); } catch (e) { /* izin verilmedi */ } okumaIzle(t); } } })) : null,
+      el('div', { class: 'ipucu', text: 'Portal belgeyi yalnız bilgisayarınızdaki Ajan Ofisi klasörüne yazar. Claude Code okurken taranmış sayfalar, Claude Code’a verdiğiniz diğer dosyalar gibi Claude’a (Anthropic) iletilir. Karar kaydedilince dosyalar klasörden silinir.' }),
+      el('div', { class: 'sv-sn-okuma-dugmeler' }, yanYana(false), iptal));
+    return;
+  }
+  /* zayıf okuma (el yazısı) · metin bulunamadı · okuma hatası: okunan metin gösterilmez; iki yol */
+  const baslik = o.durum === 'zayif' ? 'Belge el yazısı ya da okunması güç bir tarama' : o.durum === 'hata' ? 'Taranan belge otomatik okunamadı' : 'Savunma metni otomatik okunamadı';
+  const aciklama = o.durum === 'zayif'
+    ? 'Otomatik okuma güvenilir çıkmadı (' + (o.guven < OKUMA_GUVEN_ESIK ? 'güven %' + o.guven : 'okunan sözcüklerin çoğu anlamsız') + '). Yanlış okunmuş bir metin karara ve uyarı belgesine taşınmasın diye gösterilmedi; kısa beyan doldurulmadı. Savunma metnini aşağıdaki yollardan biriyle alın.'
+    : o.durum === 'hata' ? 'Okuma aracı hata verdi (' + o.hata + '). Savunma metnini aşağıdaki yollardan biriyle alın.'
+    : 'Belgede okunabilir bir savunma metni bulunamadı (el yazısı ya da tarama kalitesi). Savunma metnini aşağıdaki yollardan biriyle alın.';
+  const kartlar = el('div', { class: 'sv-sn-okuma-secenek' });
+  if (claudeOkur()) {
+    kopruModu().catch(() => {});   /* tıklamada klasör izni penceresi gecikmesin */
+    kartlar.append(el('button', { type: 'button', class: 'sv-sn-okuma-kart birincil', 'data-okuma': 'claude', on: { click: (e) => claudeIleOku(t, D, e.currentTarget) } },
+      el('b', { html: IKON.isilti + 'Claude ile oku' }),
+      el('small', { text: 'El yazısını Claude okur: belge Ajan Ofisi klasörüne yazılır; VS Code’da Claude Code’a “ofis” yazdığınızda sayfalar Claude’a iletilir, okunan metin buraya gelir.' })));
+  }
+  kartlar.append(el('button', { type: 'button', class: 'sv-sn-okuma-kart' + (claudeOkur() ? '' : ' birincil'), 'data-okuma': 'bakarak', on: { click: (e) => belgeyeBakarakYaz(t, D, e.currentTarget) } },
+    el('b', { html: IKON.yanyana + 'Belgeye bakarak yaz' }), el('small', { text: 'Taranmış sayfalar tam ekranda solda, metin alanı sağda: savunmayı görerek yazarsınız.' })));
+  const goster = o.durum === 'zayif' && o.ocrMetin ? el('button', { type: 'button', class: 'btn btn-hayalet sv-sn-kucuk', text: 'Otomatik okunan metni yine de göster',
+    on: { click: () => { D.okuma = { durum: 'tamam', metin: o.ocrMetin, kaynak: 'ocr', guven: o.guven, zayif: true, doldu: true }; okumaYenile(); } } }) : null;
+  kutu.append(el('div', { class: 'sv-sn-okuma-uyari', role: 'note' }, el('span', { html: IKON.dikkat }),
+      el('div', null, el('b', { text: baslik }), el('span', { text: aciklama }), o.claudeHata ? el('span', { class: 'hata', text: 'Claude okuması tamamlanamadı: ' + o.claudeHata }) : null)),
+    kartlar, el('div', { class: 'sv-sn-okuma-dugmeler' }, goster, tekrar));
+}
+/* "Claude ile oku": belge + iş dosyası Ajan Ofisi\okuma\ klasörüne (iş dosyasında ad ve içerik yok; yalnız talep no ve dosya adları).
+   Klasör daha önce Ajan Ofisi sayfasında seçildiyse tutamak hazırdır (aynı site); izin gerekiyorsa tarayıcı tek tıkla sorar. */
+async function claudeIleOku(t, D, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const K = await kopruAl();
+    let durum = await K.baslat();
+    if (durum === 'yok' || durum === 'yanlis') durum = await K.bagla();   /* yanlış klasör saklıysa yeniden seçilir */
+    else if (durum === 'izin') durum = await K.izinIste();
+    if (durum !== 'hazir') throw new Error(durum === 'yanlis' ? 'seçilen klasör Ajan Ofisi klasörü değil (Masaüstü › Ajan Ofisi klasörünün kendisini seçin)' : 'Ajan Ofisi klasörüne erişim izni verilmedi');
+    const R = await okumaModu();
+    const b64 = await taramaB64(t, D);
+    await K.okumaYaz(t.id + '.pdf', new Blob([R.base64Bayt(b64)], { type: 'application/pdf' }));
+    await K.okumaYaz(t.id + '.json', JSON.stringify({ protokol: 'ajan-ofisi-cc-1', isId: 'okuma-' + t.id, tur: 'okuma', durum: 'bekliyor', talepNo: t.no || '',
+      dosya: t.id + '.pdf', sonuc: t.id + '-sonuc.json', olusturma: new Date().toISOString() }, null, 2));
+    const z = Date.now(), D2 = SN_DURUM.get(t.id) || D;
+    okumaIsaretYaz(t.id, { z });
+    const onceki = D2.okuma && D2.okuma.durum !== 'claude' ? Object.assign({}, D2.okuma) : null;
+    if (onceki) delete onceki.claudeHata;   /* iptal edilirse eski hata notu yeniden görünmesin */
+    D2.okuma = { durum: 'claude', gonderim: z, onceki };
+    okumaYenile();
+    okumaIzle(t);
+  } catch (e) {
+    if (btn && btn.isConnected) btn.disabled = false;
+    if (e && e.name === 'AbortError') return;   /* klasör seçimi kapatıldı */
+    O.bildirim('Claude’a gönderilemedi: ' + String((e && e.message) || e).replace(/[<>]/g, '').slice(0, 200));
+  }
+}
+/* bekleyen Claude okumasını 5 sn'de bir izler; sonuç gelince alana koyar (talep sayfası dışındayken de belleğe alınır) */
+const OKUMA_IZLE = new Map();
+function okumaIzle(t) {
+  if (OKUMA_IZLE.has(t.id)) return;
+  let calisiyor = false, iv = 0, bozuk = 0, kayip = 0;
+  const durdur = () => { clearInterval(iv); OKUMA_IZLE.delete(t.id); };
+  const bak = async () => {
+    if (calisiyor) return;
+    const D = SN_DURUM.get(t.id);
+    if (!D || !D.okuma || D.okuma.durum !== 'claude') { durdur(); return; }
+    calisiyor = true;
+    try {
+      const K = await kopruAl();
+      const durum = K.durum() === 'hazir' ? 'hazir' : await K.baslat();
+      if (durum !== 'hazir') { if (!D.okuma.izin) { D.okuma.izin = true; okumaYenile(); } return; }
+      if (D.okuma.izin) { D.okuma.izin = false; okumaYenile(); }
+      const m = await K.okumaOku(t.id + '-sonuc.json');
+      let j = null;
+      if (!m) {
+        /* ne iş dosyası ne sonuç var (klasör temizlendi / dosyalar elle silindi): sonsuza dek beklenmez */
+        if (await K.okumaOku(t.id + '.json')) { kayip = 0; return; }
+        if (++kayip < 2) return;
+        j = { durum: 'hata', hata: 'okuma işi Ajan Ofisi klasöründe bulunamadı (silinmiş olabilir); yeniden gönderin' };
+      } else {
+        try { j = JSON.parse(m); } catch (e) {
+          /* yazım sürüyor olabilir: birkaç tur beklenir; düzelmezse hata olarak gösterilir */
+          if (++bozuk < 4) return;
+          j = { durum: 'hata', hata: 'sonuç dosyası bozuk (okunamadı); yeniden gönderin' };
+        }
+      }
+      durdur();
+      const D2 = SN_DURUM.get(t.id);   /* beklerken metin elle yazıldıysa ya da okuma iptal edildiyse sonuç uygulanmaz */
+      if (!D2 || !D2.okuma || D2.okuma.durum !== 'claude') return;
+      await okumaUygula(t, j, K);
+    } catch (e) { /* klasör geçici olarak okunamadı: sonraki turda */ } finally { calisiyor = false; }
+  };
+  iv = setInterval(bak, 5000);
+  OKUMA_IZLE.set(t.id, durdur);
+  bak();
+}
+async function okumaUygula(t, j, K) {
+  const D0 = SN_DURUM.get(t.id), g0 = D0 && D0.okuma ? D0.okuma.gonderim : null;
+  await K.okumaSil(t.id + '.pdf'); await K.okumaSil(t.id + '.json');
+  /* silme sürerken okuma iptal edildi ya da metin elle kullanıldı: sonuç uygulanmaz (iptal dosyaları ve işareti zaten temizler) */
+  const D = SN_DURUM.get(t.id);
+  if (!D || !D.okuma || D.okuma.durum !== 'claude' || D.okuma.gonderim !== g0) return;
+  const metin = j && j.durum === 'tamam' && j.okuma ? okumaTemiz(j.okuma.metin).trim().slice(0, 6000) : '';
+  if (!metin) {
+    await K.okumaSil(t.id + '-sonuc.json'); okumaIsaretYaz(t.id, null);
+    const onceki = D.okuma && D.okuma.onceki;
+    D.okuma = Object.assign({}, onceki && onceki.durum !== 'tamam' ? onceki : { durum: 'bos', kaynak: 'ocr' }, { claudeHata: okumaTemiz((j && j.hata) || 'metin okunamadı').trim().slice(0, 200) });
+    okumaYenile();
+    return;
+  }
+  /* sonuç dosyası karar kaydına dek kalır: sayfa yenilenirse yeniden uygulanır */
+  okumaIsaretYaz(t.id, { z: (okumaIsareti(t.id) || {}).z || Date.now(), geldi: true });
+  const belirsiz = (Array.isArray(j.okuma.belirsiz) ? j.okuma.belirsiz : []).map((x) => okumaTemiz(x).trim().slice(0, 40)).filter(Boolean).slice(0, 30);
+  D.okuma = { durum: 'tamam', metin, kaynak: 'claude', belirsiz, not: okumaTemiz(j.okuma.not).trim().slice(0, 300) };
+  /* alana yazılırken ya da sahne açıkken ön doldurma ertelenir (okuma kutusunda "Bu metinden doldur" düğmesi) */
+  const doldu = doldurabilir(t) && onDoldur(D);
+  if (D.taslak) D.taslak.degisti = true;
+  O.bildirim('Claude savunmayı okudu: metni belgeyle karşılaştırıp kontrol edin.');
+  document.dispatchEvent(new CustomEvent('sv-okuma-geldi', { detail: t.id }));   /* açık "Belgeye bakarak yaz" sahnesi haber alır */
+  if (location.hash === '#/t/' + t.id) okumaSonrasi(t, doldu, true);
+}
+/* Claude okuma dosyalarını ve işareti kaldırır (karar kaydı, iptal, belgeye bakılarak yazılan metin) */
+async function okumaTemizle(id) {
+  okumaIsaretYaz(id, null);
+  const durdur = OKUMA_IZLE.get(id); if (durdur) durdur();
+  try {
+    const K = await kopruAl();
+    if (K.durum() === 'hazir' || (await K.baslat()) === 'hazir') for (const ad of [id + '.pdf', id + '.json', id + '-sonuc.json']) await K.okumaSil(ad);
+  } catch (e) { /* klasöre erişilemedi: Claude Code protokolü eski okuma dosyalarını siler */ }
+}
+/* "Belgeye bakarak yaz" (17.12.2026): taranmış sayfalar solda (Sığdır / %150 / %200), metin alanı sağda; tam ekran bulanık sahne (seçim
+   sahnesiyle aynı kurallar: açıkken sayfa yeniden çizilmez — SAHNE_ACIK —, kapanınca kaldığı yerden devam eder).
+   "Metni kullan" (Ctrl+Enter) → okunan metin (yeni yazılan: 'elle'; var olan metin değiştirildiyse kaynağı korunur + "düzeltildi"); kısa beyan /
+   tutum / belge sorusu boşsa bu metinden ön doldurulur. Esc / Kapat / Vazgeç: değişiklik yok; yazılmış ama kullanılmamış metin kaybolmaz
+   (yalnız bu sayfanın belleğinde tutulur, sahne yeniden açılınca geri gelir). Boşluğa tıklamak sahneyi kapatmaz (yazılan metin korunur). */
+async function belgeyeBakarakYaz(t, D, kaynak) {
+  if (SAHNE_ACIK) return;
+  SAHNE_ACIK = true;
+  const azHareket = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let o = D.okuma || {}, ilk = o.durum === 'tamam' ? String(o.metin || '') : '';
+  /* kullanılmadan kapatılan taslak, üzerine yazıldığı metinle (temel) saklanır: temel değiştiyse (ör. sonradan Claude metni geldi) taslak
+     metnin üstüne kendiliğinden yazılmaz, "geri getir" düğmesiyle sunulur */
+  const tsk = D._okumaTaslak && typeof D._okumaTaslak.metin === 'string' && D._okumaTaslak.metin.trim() ? D._okumaTaslak : null;
+  const taslak = tsk && tsk.temel === ilk ? tsk.metin : '', eskiTaslak = tsk && tsk.temel !== ilk ? tsk.metin : '';
+  const kaydirma = window.scrollY, oncekiOdak = kaynak || document.activeElement;
+  const ort = el('div', { class: 'sv-sahne sv-okuma-sahne', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'svOkBas', 'aria-describedby': 'svOkAcik' });
+  const kapatBtn = el('button', { type: 'button', class: 'sv-sahne-kapat', 'aria-label': 'Kapat (metin kullanılmaz)', title: 'Kapat (Esc)', html: IKON.kapat });
+  ort.append(el('header', { class: 'sv-sahne-ust' },
+    el('div', null, el('div', { class: 'sv-sahne-etiket', text: 'Çalışanın yazılı savunması' + (t.no ? ' · ' + t.no : '') }),
+      el('h2', { id: 'svOkBas', text: ilk ? 'Metni belgeyle karşılaştırın' : 'Belgeye bakarak yazın' }),
+      el('p', { id: 'svOkAcik', text: 'Solda müdürün yüklediği taranmış savunma, sağda metin alanı. Yalnız çalışanın kendi yazdığı savunmayı yazın: başlık, hitap, tarih, ad soyad ve imza satırları yazılmaz. Okuyamadığınız sözcük için [?] yazın.' })),
+    kapatBtn));
+  const belge = el('div', { class: 'sv-okuma-belge', tabindex: '0', role: 'region', 'aria-label': 'Taranmış savunma sayfaları (kaydırılabilir)' },
+    el('div', { class: 'sv-okuma-yukleniyor' }, el('span', { class: 'sv-sn-donen', 'aria-hidden': 'true' }), el('span', { text: 'Sayfalar hazırlanıyor…' })));
+  const yakin = el('div', { class: 'sv-okuma-yakin', role: 'group', 'aria-label': 'Sayfa büyüklüğü' });
+  [['Sığdır', 1], ['%150', 1.5], ['%200', 2]].forEach(([ad, k]) => yakin.append(el('button', { type: 'button', class: 'btn btn-hayalet', 'aria-pressed': String(k === 1), text: ad,
+    on: { click: (e) => { belge.style.setProperty('--olcek', String(k)); yakin.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } } })));
+  const ta = el('textarea', { class: 'sv-okuma-alan', maxlength: '6000', 'aria-label': 'Çalışanın savunma metni', placeholder: 'Çalışanın savunmasını belgede gördüğünüz gibi yazın…' });
+  ta.value = taslak || ilk;
+  const sayac = el('span', { class: 'sv-okuma-sayac' });
+  const say = () => { sayac.textContent = ta.value.length + ' / 6000'; };
+  ta.addEventListener('input', say); say();
+  const vazgec = el('button', { type: 'button', class: 'btn', text: 'Vazgeç' });
+  const kullan = el('button', { type: 'button', class: 'btn btn-lacivert', html: IKON.tik + 'Metni kullan' });
+  /* bilgi şeridi: geri getirilen taslak / sunulan eski taslak / sahne açıkken gelen Claude metni */
+  const serit = el('div', { class: 'sv-okuma-geri', role: 'status', 'aria-live': 'polite' });
+  const seritYaz = (metin, dugme, tikla) => {
+    serit.textContent = ''; serit.hidden = !metin;
+    if (!metin) return;
+    serit.append(el('span', { text: metin }));
+    if (dugme) serit.append(' ', el('button', { type: 'button', class: 'btn btn-hayalet sv-sn-kucuk', 'data-okuma': 'serit', text: dugme,
+      on: { click: () => { tikla(); ta.focus({ preventScroll: true }); say(); } } }));
+  };
+  if (taslak) seritYaz('Daha önce yazıp kullanmadan kapattığınız metin geri getirildi.');
+  else if (eskiTaslak) seritYaz('Daha önce yazıp kullanmadan kapattığınız bir metin var.', 'O metni geri getir', () => { ta.value = eskiTaslak; seritYaz(''); });
+  else seritYaz('');
+  /* sahne açıkken Claude metni geldi: yazılan metne dokunulmaz, İK seçer */
+  const geldi = (e) => {
+    if (e.detail !== t.id || bitti) return;
+    const g = (SN_DURUM.get(t.id) || D).okuma || {};
+    if (g.durum !== 'tamam' || g.kaynak !== 'claude') return;
+    const gm = String(g.metin || '');
+    if (!ta.value.trim() || ta.value === ilk) { ta.value = gm; ilk = gm; o = g; say(); seritYaz('Claude’un okuduğu metin geldi ve alana kondu; belgeyle karşılaştırın.'); return; }
+    seritYaz('Claude’un okuduğu metin geldi. “Metni kullan” derseniz sizin yazdığınız metin kullanılır.', 'Claude metnine geç', () => { ta.value = gm; ilk = gm; o = g; seritYaz(''); });
+  };
+  document.addEventListener('sv-okuma-geldi', geldi);
+  ort.append(el('div', { class: 'sv-okuma-govde' },
+    el('section', { class: 'sv-okuma-sol', 'aria-label': 'Taranmış belge' }, el('div', { class: 'sv-okuma-ust' }, el('b', { text: 'Taranmış savunma' }), yakin), belge),
+    el('section', { class: 'sv-okuma-sag', 'aria-label': 'Savunma metni' }, el('div', { class: 'sv-okuma-ust' }, el('b', { text: 'Çalışanın savunma metni' }), sayac),
+      serit,
+      ta,
+      o.kaynak === 'claude' && (o.belirsiz || []).length ? el('div', { class: 'sv-sn-okuma-belirsiz', text: 'Claude’un emin olamadığı sözcükler: ' + o.belirsiz.join(', ') }) : null,
+      el('div', { class: 'sv-okuma-alt' }, el('span', { class: 'ipucu', text: 'Karar ve uyarı belgesi bu metinden yararlanır · Ctrl+Enter: metni kullan' }), vazgec, kullan))));
+  let bitti = false;
+  /* sonra: "Metni kullan" sonrası iş · rotaGitti: başka sayfaya geçildi (kaydırma / odak geri verilmez) */
+  const kapat = (sonra, rotaGitti) => {
+    if (bitti) return; bitti = true;
+    const D2 = SN_DURUM.get(t.id) || D;
+    if (!sonra) { const v = ta.value; if (v.trim() && v.trim() !== ilk.trim()) D2._okumaTaslak = { metin: v, temel: ilk }; else if (!eskiTaslak) delete D2._okumaTaslak; }
+    document.removeEventListener('keydown', tus, true); window.removeEventListener('hashchange', rotaDegisti); document.removeEventListener('sv-okuma-geldi', geldi);
+    const son = () => {
+      ort.remove(); document.documentElement.classList.remove('sv-sahne-kilit'); document.documentElement.style.paddingRight = '';
+      inertler.forEach((x) => { x.inert = false; });
+      SAHNE_ACIK = false;
+      if (sonra) sonra();
+      if (SAHNE_BEKLEYEN) { SAHNE_BEKLEYEN = false; if (!sonra) { const y = window.scrollY; ciz(); window.scrollTo(0, y); } }
+      if (rotaGitti) return;
+      if (Math.abs(window.scrollY - kaydirma) > 1) window.scrollTo(0, kaydirma);   /* kaldığı yerden devam */
+      if (!document.querySelector('.sv-modal-ort')) {
+        const h = oncekiOdak && oncekiOdak.isConnected ? oncekiOdak : document.querySelector('.sv-sn-okuma [data-okuma="bakarak"]');
+        if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* yok say */ } }
+      }
+    };
+    if (azHareket) son(); else { ort.classList.add('kapaniyor'); setTimeout(son, 250); }
+  };
+  const odaklanir = () => [...ort.querySelectorAll('button, textarea, [tabindex="0"]')].filter((x) => !x.disabled && x.getClientRects().length);
+  const tus = (e) => {
+    if (document.querySelector('.sv-modal-ort')) return;   /* üstte pencere varsa ona bırak */
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); kapat(); return; }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); kullan.click(); return; }
+    if (e.key !== 'Tab') return;
+    const l = odaklanir(); if (!l.length) return;
+    const i = l.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); l[l.length - 1].focus(); } else if (!e.shiftKey && (i === l.length - 1 || i < 0)) { e.preventDefault(); l[0].focus(); }
+  };
+  const rotaDegisti = () => kapat(null, true);
+  kapatBtn.addEventListener('click', () => kapat()); vazgec.addEventListener('click', () => kapat());
+  kullan.addEventListener('click', () => {
+    if (bitti) return;
+    const m = okumaTemiz(ta.value).trim().slice(0, 6000);
+    if (!m) { ta.focus(); O.bildirim('Metin boş: çalışanın savunmasını yazın ya da Vazgeç’e basın.'); return; }
+    const D2 = SN_DURUM.get(t.id) || D;
+    /* güncel okuma yeniden okunur: sahne açıkken Claude metni geldiyse ve İK ona geçmediyse yazdığı metin "elle" kullanılır */
+    const g = D2.okuma || {}, gIlk = g.durum === 'tamam' ? String(g.metin || '') : '';
+    if (gIlk && gIlk === ilk && m === ilk.trim()) D2.okuma = Object.assign({}, g, { metin: m, karsilastirildi: true });
+    else if (gIlk && gIlk === ilk) D2.okuma = Object.assign({}, g, { metin: m, duzeltildi: true, doldu: false });
+    else D2.okuma = { durum: 'tamam', metin: m, kaynak: 'elle', duzeltildi: true };
+    delete D2._okumaTaslak;
+    if (D2.taslak) D2.taslak.degisti = true;
+    onDoldur(D2);
+    if (D2.okuma.kaynak !== 'claude' && okumaIsareti(t.id)) okumaTemizle(t.id);   /* elle yazıldı: bekleyen Claude işi gereksiz */
+    kapat(() => okumaSonrasi(t, true, true));   /* kayıt göstergesi (kaydedilmemiş değişiklik) de güncellensin */
+  });
+  const sb = window.innerWidth - document.documentElement.clientWidth;
+  document.documentElement.classList.add('sv-sahne-kilit');
+  if (sb > 0) document.documentElement.style.paddingRight = sb + 'px';   /* kaydırma çubuğu kalkınca sayfa kaymasın */
+  /* arka plan ekran okuyucuya ve odağa kapalı (sahne kapanınca geri açılır; sonradan açılan pencere / bildirim etkilenmez) */
+  const inertler = [...document.body.children].filter((x) => !x.inert && x.tagName !== 'SCRIPT' && !x.classList.contains('bildirim'));
+  inertler.forEach((x) => { x.inert = true; });
+  document.body.append(ort);
+  document.addEventListener('keydown', tus, true); window.addEventListener('hashchange', rotaDegisti);
+  setTimeout(() => { if (!bitti) ta.focus({ preventScroll: true }); }, 40);
+  try {
+    const R = await okumaModu();
+    const g = await R.pdfGorselleri(R.base64Bayt(await taramaB64(t, D)));
+    if (bitti) return;
+    belge.textContent = '';
+    g.sayfalar.forEach((s, i) => belge.append(el('figure', { class: 'sv-okuma-sayfa' },
+      el('img', { src: s.src, alt: 'Taranmış savunma, sayfa ' + (i + 1), width: String(s.en), height: String(s.boy), decoding: 'async' }),
+      el('figcaption', { text: 'Sayfa ' + (i + 1) + ' / ' + g.toplam }))));
+    if (g.toplam > g.sayfalar.length) belge.append(el('div', { class: 'sv-okuma-not', text: 'İlk ' + g.sayfalar.length + ' sayfa gösteriliyor; tamamı için sahneyi kapatıp “Taranmış savunmayı aç”a basın.' }));
+  } catch (e) {
+    if (bitti) return;
+    belge.textContent = '';
+    belge.append(el('div', { class: 'sv-bilgi uyari', style: { margin: '0' }, text: 'Sayfalar gösterilemedi (' + String((e && e.message) || e).replace(/[<>]/g, '').slice(0, 140) + '). Sahneyi kapatıp “Taranmış savunmayı aç” ile belgeyi ayrı sekmede açabilirsiniz.' }));
   }
 }
 const boyutYaz = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
@@ -2745,7 +3152,7 @@ function snCiz(kap, t, v) {
     const oneriYaz = () => { const o = S.tutumOner(beyan.value + ' ' + ((D.okuma && D.okuma.metin) || '')); oneri.textContent = o && !tk.tutum ? 'Savunmaya göre olası tutum: ' + S.tutumAdi(o) + ' (yukarıdaki kartlardan seçin).' : ''; oneri.hidden = !oneri.textContent; };
     /* 10.12.2026: müdürün yüklediği taranmış savunma otomatik okunur (yalnız bu tarayıcıda); kısa beyan, tutum ve belge ön doldurulur */
     if (taranmis) {
-      if (!D.okuma && s && s.savunmaMetni) D.okuma = { durum: 'tamam', metin: s.savunmaMetni, kaynak: s.okuma || 'metin', guven: 100, doldu: true };
+      if (!D.okuma && s && s.savunmaMetni) D.okuma = { durum: 'tamam', metin: s.savunmaMetni, kaynak: s.okuma || 'metin', guven: 100, doldu: true, kayitli: true };
       const okKutu = el('div', { class: 'sv-sn-okuma', 'aria-live': 'polite' });
       okKutu._ciz = () => okumaIcerik(t, D, okKutu, tk, (metin) => { beyan.value = metin; beyan.dispatchEvent(new Event('input')); });
       okKutu._ciz();
@@ -3245,12 +3652,14 @@ async function kararKaydet(t, s, tk, btn) {
     const veri = { karar: tk.karar, tutum, belgeSundu: beyanVar ? !!tk.belgeSundu : false, beyan, degerlendirme: not,
       secenek: s && s.secenek ? s.secenek : 'B', asama: s && s.asama === 'tamam' && s.karar === tk.karar ? 'tamam' : 'karar', guncelleme: serverTimestamp(), guncelleyen: HAM_AD };
     const okn = (SN_DURUM.get(t.id) || {}).okuma;   /* 10.12.2026: taranan savunmadan okunan tam metin (İK düzeltmesi dahil) */
-    if (okn && okn.durum === 'tamam' && String(okn.metin || '').trim()) { veri.savunmaMetni = String(okn.metin).replace(/[<>]/g, '').trim().slice(0, 6000); veri.okuma = okn.duzeltildi ? 'elle' : okn.kaynak === 'ocr' ? 'ocr' : 'metin'; }
+    if (okn && okn.durum === 'tamam' && String(okn.metin || '').trim()) { veri.savunmaMetni = String(okn.metin).replace(/[<>]/g, '').trim().slice(0, 6000); veri.okuma = okn.kaynak === 'claude' || okn.kaynak === 'elle' || okn.duzeltildi ? 'elle' : okn.kaynak === 'ocr' ? 'ocr' : 'metin'; }   /* 17.12.2026: Claude'un okuduğu / elle yazılan metin 'elle' (kural listesi aynı) */
     const g = gecmisOge('Karar: ' + S.kararAdi(tk.karar) + ' (savunma: ' + S.tutumAdi(tutum) + ')');
     try {
       if (!s) await setDoc(doc(db, 'savunmaSonuc', t.id), Object.assign(veri, { olusturan: HAM_AD, olusturma: serverTimestamp(), gecmis: [g] }));
       else await updateDoc(doc(db, 'savunmaSonuc', t.id), Object.assign(veri, { gecmis: arrayUnion(g) }));
-      MESGUL = false; SN_DURUM.delete(t.id); if (okn) snd(t.id).okuma = Object.assign({}, okn, { doldu: true });
+      MESGUL = false; SN_DURUM.delete(t.id);
+      if (okn) snd(t.id).okuma = Object.assign({}, okn, { doldu: true }, veri.okuma ? { kaynak: veri.okuma, kayitli: true, duzeltildi: false, karsilastirildi: false } : {});
+      if (veri.savunmaMetni && okumaIsareti(t.id)) okumaTemizle(t.id);   /* metin kayda geçti: Ajan Ofisi okuma dosyaları silinir */
       O.bildirim('Karar kaydedildi' + (S.kararBelgeli(tk.karar) ? '; uyarı bildirimi hazır.' : '.'));
       ciz();
     } catch (e) { MESGUL = false; btn.disabled = false; btn.textContent = 'Kararı kaydet'; hataPenceresi('Karar kaydedilemedi', 'Sonuçlandırma › kararı kaydet · ' + t.no, e); }
@@ -3501,7 +3910,8 @@ function taslakPaneli(sag, t, sol) {
       const acBtn = el('button', { class: 'btn btn-lacivert sv-yorum-ac', type: 'button', 'aria-haspopup': 'dialog', html: IKON.sutun + 'Seçenekleri yan yana incele',
         on: { click: (e) => secimSahnesi({ kaynak: e.currentTarget, etiket: 'Savunma talebi · ' + (t.no || ''), baslik: 'Olay anlatımı hangisi olsun?',
           aciklama: 'Müdürün açıklaması savunma talebine aynen yazılmaz; olay, ana fikri korunarak 4857 sayılı İş Kanunu ve yerleşik Yargıtay uygulaması çerçevesinde hukuki dille yorumlanır. Seçtiğiniz metin belgedeki olay paragraflarının yerine geçer, sonra düzenleyebilirsiniz. Olay tespit tutanağı da aynı tespit diliyle (üçüncü şahıs) kurulur; müdürün yazdıkları hiçbir belgeye aynen girmez.',
-          uyari: y.tanindi ? '' : 'Açıklamada belirgin bir eylem tanınamadı: seçtiğiniz metindeki teyit işaretini somut bilgiyle doldurun ya da müdürden eksik bilgi isteyin.',
+          uyari: !y.tanindi ? 'Açıklamada belirgin bir eylem tanınamadı: seçtiğiniz metindeki teyit işaretini somut bilgiyle doldurun ya da müdürden eksik bilgi isteyin.'
+            : y.ozet ? 'Olay, müdürün anlatımı tespit diline çevrilerek yazıldı: tutar, tarih ve kişi bilgilerinin anlatımla birebir olduğunu ve her eylemin bu çalışana ait olduğunu kontrol edin.' : '',
           secenekler: y.secenekler.map((s) => Object.assign({ v: s.v, paragraflar: s.paragraflar, oneri: s.v === 'B', belgede: s === kul }, secenekAdAyir(s.ad))),
           sec: secildi, odak: () => alan.querySelector('.sv-yorum-ac') }) } });
       const ad = kul ? secenekAdAyir(kul.ad) : null;
@@ -3513,6 +3923,7 @@ function taslakPaneli(sag, t, sol) {
             el('div', { class: 'sv-yorum-alt', text: kul ? 'Belgede kullanılıyor' + (ad.altAd ? ' · ' + ad.altAd : '') : 'Olay paragrafı Hukukçu ya da İK tarafından yazılmış; seçeneklerden biriyle değiştirebilirsiniz.' }))),
         kul ? el('p', { class: 'sv-yorum-onizleme', text: kul.paragraflar[0] || '' }) : null,
         y.tanindi ? null : el('div', { class: 'sv-uyari-not', text: 'Açıklamada belirgin bir eylem tanınamadı: tespit edilen uygunsuz durum belgede somut yazılmadıkça onaylanamaz (savunma talebinin olay paragrafındaki ve olay tespit tutanağındaki teyit işaretleri). Bu paragrafları müdürün yazdıklarını aynen kopyalamadan, tespit diliyle düzenleyin ya da “Müdürden eksik bilgi iste” ile somut anlatım isteyin.' }),
+        y.tanindi && y.ozet ? el('div', { class: 'sv-alt', text: 'Olay, müdürün anlatımı tespit diline çevrilerek yazıldı (müdürün cümlesi aynen girmez). Tutar, tarih ve kişi bilgilerini anlatımla karşılaştırın.' }) : null,
         acBtn);
       return kutu;
     };
@@ -3883,7 +4294,8 @@ async function eslemeKaydet(eposta, ekMudurluk) {
 
 if (TALEP_HAZIR) ciz();
 setTimeout(() => { if (!TALEP_HAZIR) { acilisGizle(); ciz(); } }, 8000);
-if (TEST_KANCA()) window.__SV = { S, TALEP, ciz, rota, pdfYukle: () => pdfHazir(), okumaModu, IKEKIP: () => IKEKIP, KADRO: () => KADRO, TAM: () => TAM, UNVAN: () => UNVAN, SILME: () => SILME };
+if (TEST_KANCA()) window.__SV = { S, TALEP, ciz, rota, pdfYukle: () => pdfHazir(), okumaModu, IKEKIP: () => IKEKIP, KADRO: () => KADRO, TAM: () => TAM, UNVAN: () => UNVAN, SILME: () => SILME,
+  SN_DURUM, okumaYenile, okumaIzleyen: () => [...OKUMA_IZLE.keys()], okumaIsareti, okumaDurumu, claudeOkur, KURUCU: () => KURUCU };
 function TEST_KANCA() { return !!window.__TEST; }
 </script>
 </body>

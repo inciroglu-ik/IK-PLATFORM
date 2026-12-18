@@ -239,6 +239,16 @@ const ISG_KKD = /\b(kask|baret|eldiven|gozlu[gk]|maske|yuz siper|siper|kulaklik|
 const ISG_KEMER = /\bemniyet kemer\w*( \S+){0,4} (takma(dan|di|mis|yarak|maksizin)|takmay|takilma(dan|di|mis)|kullanma(dan|di|mis|yarak|maksizin)|kullanmay|cikar(di|ar|mis|ip|tig)|olmadan|olmaksizin|bulunmadan)\w*/;
 const ISG_HIZ = /\b(hiz (sinir|limit)\w*( \S+){0,2} (as|ust|uyma|uymay|ihlal|gec)\w*|asiri hiz\w*|yuksek hiz\w*)/;
 const ISG_KURAL = /\b(is guvenlig|isg|is sagligi ve guvenlig|guvenlik kural|guvenlik talimat|guvenlik tedbir|guvenlik onlem|emniyet kural|emniyet tedbir)\w*( \S+){0,3} (uyma(di|mis|yarak|dan|mak|dig)|uymay|uyulma(di|mis|dig)|aykiri|ihlal|hice say|riayet etme)\w*|\bis(in)? guvenligini tehlikeye\w*/;
+/* Kişisel menfaat tanıma (17.12.2026): para / tutar geçen metinde kendi hesaba / cebe alma ya da üzerine geçirme; zimmete geçirme; rüşvet
+   alma / verme / isteme; kendine ya da kişisel menfaat sağlama. Sayılmaz: olumsuz fiil ("almadığı", "sağlamadığı"), yakın olumsuzluk
+   ("… dair bulgu yok", "amacı olmadığını"), "kendi üzerine düşen", "farkında", "Şirkete çıkar sağlamak". */
+const MF_OLUMSUZ = '(?!m[ae][dyzms])(?!\\w*(?: \\w+){0,4} (degil|yok|olmad|olmam|bulunmad|bulunmam)\\w*)';
+const MF_PARA = '(?=.*\\b(tl|lira|para\\w*|ucret\\w*|tutar\\w*|odeme\\w*|bedel\\w*|kapora\\w*|nakit\\w*|nakd\\w*|tahsil\\w*|fark(i|ini|in|tan)?|avans\\w*|komisyon\\w*)\\b)';
+const MENFAAT_RE = new RegExp('^' + MF_PARA + '.*?\\b((kendi|sahsi|kisisel) (banka |sahsi |kisisel )?(hesab|ceb)\\w* (\\w+ ){0,2}?(al|aktar|yatir|gecir|koy|at|gonder|cek|havale|transfer|tahsil)' + MF_OLUMSUZ
+  + '|cebine (koy|at|indir)' + MF_OLUMSUZ + '|uzerine gecir' + MF_OLUMSUZ + ')'
+  + '|\\bzimmetine gecir' + MF_OLUMSUZ
+  + '|\\brusvet\\w* (\\w+ ){0,2}?(al|ver|iste|talep et|teklif et|kabul et)' + MF_OLUMSUZ
+  + '|\\b(kendine|kendisine|kendi lehine|sahsina|sahsi|kisisel|haksiz) (\\w+ ){0,2}?(menfaat|cikar|kazanc)\\w* (sagla|temin et|elde et)' + MF_OLUMSUZ);
 /* [anahtar, desen (katlanmış metin), "-dığınız" biçimi, ağır mı] — sıra metindeki mantıksal sıradır */
 const EYLEMLER = [
   ['gelmeme', /\b(ise gelme\w*|gelmedi\w*|devamsiz\w*|ise gelmey\w*)/, 'işe gelmediğiniz', false],
@@ -253,6 +263,10 @@ const EYLEMLER = [
   ['tehdit', /\b(tehdit\w*|gozdag\w*)/, 'tehdit içeren ifadeler kullandığınız', true],
   ['saldiri', /\b(vurdu\w*|vurarak|vurmak\w*|vurmaya|itti\w*|itekle\w*|tokat\w*|yumruk\w*|darp\w*|saldir\w*|tekme\w*|yaka paca)/, 'fiili saldırıda bulunduğunuz', true],
   ['kavga', /\bkavga\w*/, 'kavgaya karıştığınız', true],
+  /* 17.12.2026: görevle bağlantılı kişisel menfaat ve belgede sahtecilik → 4857 m.25/II-e (doğruluk ve bağlılığa uymayan davranış).
+     Olay bu sınıfta somut özetle yazılır (olayOzeti). Tanıma dar tutulur (MENFAAT_RE): yanlış tanıma çalışana fesih nitelendirmesi yükler. */
+  ['menfaat', MENFAAT_RE, 'görevinizle bağlantılı olarak kendinize menfaat sağladığınız', true],
+  ['sahte', /\bsahte (fatura|belge|evrak|imza|makbuz|rapor|senet|dekont|kayit|kayd|ekspertiz|teklif)\w*|\bimza\w* taklit\w*|\btahrif\w*|\bsahtecilik\w*/, 'gerçeğe aykırı belge ya da kayıt kullandığınız', true],
   /* 08.12.2026 (gerçek talep: tahsilat prosedürü): prosedür / tahsilat / kontrol-onay aykırılıkları. Metin olayYorumu'nda tutar ve
      "işlemi tamamlama" bilgisiyle zenginleşir; burada yalnız tanıma. */
   ['prosedur', /\b(prosedur\w*|yonerge\w*|usul\w*)( \w+){0,8} (uyma\w*|uymay\w*|aykiri\w*|ihlal\w*|disina\w*|gerekmektey\w*|gerekirken|gerektigi halde)/, 'Şirket prosedürlerine ve talimatlarına aykırı hareket ettiğiniz', false],
@@ -271,7 +285,7 @@ const EYLEMLER = [
   ['sigara', /\bsigara\w*/, 'sigara içilmesi yasak olan alanda sigara içtiğiniz', false],
   ['alkol', /\b(alkol\w*|sarhos\w*|ickili\w*)/, 'işyerine alkollü geldiğiniz', true],
   ['uyuma', /\b(uyudu\w*|uyurken|uyuyor\w*|uyuklu\w*)/, 'çalışma süresi içinde uyuduğunuz', false],
-  ['hasar', /\b(hasar\w*|kaza\w*|carpt\w*|kirdi\w*|kirild\w*|kaybet\w*|kayb\w*)/, 'Şirket varlığının zarar görmesine yol açtığınız', false],   /* yalnız kayıp anlatılırsa "kaybına" (eylemBilesenleri) */
+  ['hasar', /\b(hasar(?!siz)\w*|kaza(?!siz|n(?!in\b))\w*|carpt\w*|kirdi\w*|kirild\w*|kaybet\w*|kayb\w*)/, 'Şirket varlığının zarar görmesine yol açtığınız', false],   /* yalnız kayıp anlatılırsa "kaybına" (eylemBilesenleri); "hasarsız", "kazasız", "kazanç / kazandı" hasar değildir (17.12.2026) */
   ['kiyafet', /\b(kiyafet\w*|uniforma\w*|yaka kart\w*|kilik\w*|tayt\w*|sort\b|sortla\w*|esofman\w*|terlik\w*|sandalet\w*|atlet\w*|kolsuz\w*|mini etek\w*|kapuson\w*)/, 'kılık kıyafet kurallarına uymadığınız', false]
 ];
 /* Kılık kıyafet aykırılığında hangi kıyafet (28.11.2026, gerçek talep: "taytla işe gelmiştir") — paragrafta adıyla yazılır */
@@ -451,7 +465,13 @@ export function sonucKalemleri(t) {
   let mt = '';
   /* işlemin durumu: herhangi bir cümlede fiili ise fiili; aksi halde (plan ya da belirsiz) planlanan */
   const durumu = (re) => (cs.some((c) => islemDurumu(katla(c), re) === 'fiili') ? 'fiili' : 'plan');
-  const alacak = /\b(tahsil edileme\w*|alacag\w*|odenmeme\w*|odenmedi\w*|tahsil edilmeme\w*)/.test(k);
+  /* 17.12.2026 (gerçek talep): "araç alacağı müşteri" (gelecek zaman sıfat-fiili) alacak değildir — "alacak" yalnız tahsil / ödeme / borç /
+     icra bağlamıyla aynı cümlede; "… alacağı müşteri / kişi / araç" kalıbı hiç sayılmaz (belgeye uydurma "alacağın tahsil edilememesi" girmişti) */
+  const alacak = /\b(tahsil edileme\w*|odenmeme\w*|odenmedi\w*|tahsil edilmeme\w*)/.test(k) || cs.some((c) => {
+    const kc = katla(c);
+    return /\balacag\w*/.test(kc) && !/\balacag(i|in|ini)\b (musteri|kisi|arac|araba|urun|parca|mal|ev|yer|kimse|biri)\w*/.test(kc)
+      && /\b(tahsil\w*|odenme\w*|odenmedi\w*|odeme\w*|vade\w*|borc\w*|icra\w*|haciz\w*|hacz\w*|cari\w*|fatura\w*|senet\w*|alacakli\w*|sirket alacag\w*)/.test(kc);
+  });
   if (alacak) l.push((tutar ? tutar + ' tutarındaki ' : '') + 'Şirket alacağının tahsil edilememesi');
   const ISLEM = [[/\bicra takib\w*|\bicraya\b/, 'icra takibi', 'icra'], [/\b(haciz\w*|hacz\w*)/, 'haciz', 'ha(?:ciz|czi)'], [/\byakalama serh\w*/, 'yakalama şerhi', 'yakalama'],
     [/\bdava\w*/, 'dava', 'dava'], [/\bihtarname\w*/, 'ihtarname', 'ihtarname']];
@@ -504,7 +524,7 @@ export function sonucKalemleri(t) {
   if (/\b(is yuku\w*|isleri\w*|isini\w*|gorevi\w*)( \w+){0,4} (diger|baska) (calisan|personel|arkadas)\w*/.test(k) || /\b(diger|baska) (calisan|personel|arkadas)\w*( \w+){0,4} (ustlen\w*|yapmak zorunda\w*|devral\w*)/.test(k)) l.push('iş yükünün diğer çalışanlara aktarılması');
   if (/\b(zaman kayb\w*|vakit kayb\w*|is gucu kayb\w*)/.test(k)) l.push('iş gücü ve zaman kaybı yaşanması');
   if (/\bsatis\w* (kayb\w*|kaybet\w*|kacir\w*|iptal\w*)/.test(k)) l.push('satış kaybı yaşanması');
-  if (/\bguven\w* (sars\w*|zedelen\w*|kayb\w*|azal\w*)/.test(k)) l.push('güven ilişkisinin zedelenmesi');
+  if (/\bguven\w* (sars\w*|zedele\w*|kayb\w*|azal\w*|kotuye kullan\w*)/.test(k)) l.push('güven ilişkisinin zedelenmesi');
   if (/\bdisiplin\w*( \w+){0,2} (bozul\w*|zayifla\w*|zedelen\w*)/.test(k)) l.push('işyeri disiplininin zedelenmesi');
   if (/\bhizmet kalite\w*/.test(k)) l.push('hizmet kalitesinin olumsuz etkilenmesi');
   if (/\byaralan\w*/.test(k)) l.push('yaralanma meydana gelmesi');
@@ -536,10 +556,14 @@ const RISK = {
   'Kılık kıyafet kurallarına aykırılık': ['Kılık kıyafet kurallarına uyulmaması; müşterilerimiz nezdinde Şirketimizin ve temsil edilen markaların kurumsal imajını zedelemekte, kurallara uyum konusunda diğer çalışanlar açısından olumsuz örnek oluşturmakta ve işyeri düzenini bozmaktadır.',
     'Kurallara aykırı kıyafet kurumsal imajı zedelemekte ve işyeri düzenini bozmaktadır.'],
   genel: ['Bildirilen uygunsuzluk; iş süreçlerinin ve çalışma düzeninin aksamasına, Şirketimizin maddi ve hukuki risklerle karşılaşmasına ve diğer çalışanlar açısından olumsuz örnek oluşturulmasına yol açabilecek nitelikte olup işçi ile işveren arasında bulunması gereken güven ilişkisini zedelemektedir.',
-    'Uygunsuzluk çalışma düzenini aksatmakta ve Şirketimizi maddi ve hukuki risklerle karşı karşıya bırakmaktadır.']
+    'Uygunsuzluk çalışma düzenini aksatmakta ve Şirketimizi maddi ve hukuki risklerle karşı karşıya bırakmaktadır.'],
+  /* 17.12.2026: görevle bağlantılı kişisel menfaat / belgede sahtecilik (m.25/II-e) — olgu eklemez, yalnız risk niteliği */
+  menfaat: ['Görev nedeniyle yürütülen işlemlerin kişisel menfaat sağlamak amacıyla kullanılması; Şirketimizin maddi zarara uğramasına, müşterilerin mağdur olmasına, Şirketimizin müşteriler ve temsil edilen markalar nezdindeki güvenilirliğinin ve ticari itibarının zedelenmesine, hukuki ve cezai uyuşmazlıkların doğmasına yol açabilecek nitelikte olup işçi ile işveren arasında bulunması gereken güven ilişkisini temelden sarsmaktadır.',
+    'Davranış işçi ile işveren arasındaki güven ilişkisini temelden sarsmakta ve Şirketimizi maddi, hukuki ve itibar risklerine maruz bırakmaktadır.']
 };
 const TAZMIN = 'Ayrıca işçinin, işini yaparken kusuruyla işverene verdiği zarardan sorumlu olduğu 6098 sayılı Türk Borçlar Kanunu’nun 400. maddesinde düzenlenmiş olup Şirketimizin uğradığı zararın tazminine ilişkin yasal hakları saklıdır.';
 function riskAnahtari(konu, i, isnat) {
+  if (!isnat && (i.eylem.indexOf('menfaat') >= 0 || i.eylem.indexOf('sahte') >= 0)) return 'menfaat';
   if (isnat ? isnat.kontrol : (i.eylem.indexOf('kontrol') >= 0 && i.eylem.indexOf('tahsilat') < 0)) return 'kontrol';
   if ((isnat ? isnat.prosedur : (i.eylem.indexOf('prosedur') >= 0 || i.eylem.indexOf('tahsilat') >= 0)) || konu === 'Görev ve talimatlara aykırı davranış') return 'prosedur';
   return RISK[konu] ? konu : 'genel';
@@ -573,6 +597,13 @@ function nitelendirme(konu, i, onceki, ek) {
   const hatir = tekrar ? ' Bildirime göre aynı konuda daha önce uyarıldığınız da dikkate alınmaktadır.' : ' İşbu yazı ile bu yükümlülüğünüz ayrıca hatırlatılmaktadır.';
   const H = ' Aynı davranışın tekrarı halinde, görevlerin hatırlatıldığı halde yerine getirilmemesinde ısrar (4857 sayılı İş Kanunu m.25/II-h) kapsamında iş sözleşmesinin haklı nedenle feshi gündeme gelebilecektir.' + hatir;
   const SADAKAT = 'iş sözleşmenizden doğan özen ve sadakat yükümlülüğünüze (6098 sayılı Türk Borçlar Kanunu m.396) ve İşyeri Çalışma ve Disiplin Yönetmeliği’ne';
+  /* 17.12.2026: görevle bağlantılı kişisel menfaat / belgede sahtecilik — konudan bağımsız olarak m.25/II-e (işverenin güvenini
+     kötüye kullanma, doğruluk ve bağlılığa uymayan davranış). Tek seferde bile haklı neden olabildiğinden "tekrarı halinde m.25/II-h" cümlesi
+     YAZILMAZ (önceki yanlış dayanak: m.18 + 25/II-h). Yargıtay künyesi yazılmaz, yalnız yerleşik ilke. */
+  if (i.eylem.indexOf('menfaat') >= 0 || i.eylem.indexOf('sahte') >= 0) return [
+    'Bildirilen davranış, iş sözleşmenizden doğan sadakat, doğruluk ve bağlılık yükümlülüğünüze (6098 sayılı Türk Borçlar Kanunu m.396) ve İşyeri Çalışma ve Disiplin Yönetmeliği’ne aykırıdır.',
+    'Bildirilen davranışın sabit olması halinde; işverenin güvenini kötüye kullanma ve doğruluk ve bağlılığa uymayan davranış niteliğiyle 4857 sayılı İş Kanunu’nun 25. maddesinin (II) numaralı bendinin (e) alt bendi kapsamında iş sözleşmesinin bildirimsiz ve tazminatsız feshini gerektiren haklı neden oluşturacağı değerlendirilmektedir. Yerleşik Yargıtay uygulamasında bu tür davranışlarda işverenin zarara uğraması ya da zararın miktarı belirleyici görülmemekte, işverenin işçiye duyduğu güvenin sarsılması yeterli kabul edilmektedir. Şirketimizin şikâyet ve tazminat hakları saklıdır.',
+    '4857 sayılı İş Kanunu m.25/II-e ve 6098 sayılı TBK m.396'];
   if (konu === KONU_IS_ARKADASI) return i.agir || i.eylem.indexOf('alkol') >= 0
     ? ['Bildirilen davranış, işyerinde çalışanlar arasında bulunması gereken karşılıklı saygı ve iş barışıyla bağdaşmamakta; ' + SADAKAT + ' aykırı nitelik taşımaktadır.',
       'Bildirilen davranış; iş arkadaşınızın kişilik haklarını zedeleyen, işyerindeki çalışma barışını ve huzurunu bozan nitelikte olup 4857 sayılı İş Kanunu’nun 25. maddesinin (II) numaralı bendinde düzenlenen ahlak ve iyi niyet kurallarına uymayan haller arasında sayılan “işverenin başka bir işçisine sataşma” (m.25/II-d) kapsamında değerlendirilmektedir. Yerleşik Yargıtay içtihatlarında da iş arkadaşına yönelik küfür, hakaret ve sataşma niteliğindeki söz ve davranışlar, işverenden iş ilişkisini sürdürmesinin beklenemeyeceği ve iş sözleşmesinin haklı nedenle feshini gerektirebilecek haller arasında kabul edilmektedir.',
@@ -634,7 +665,9 @@ const UCUNCU_SOZ = { 'amirinize': 'amirine', 'kaydınızın': 'kaydının', 'siz
   'arkadaşınıza': 'arkadaşına', 'yöneticinize': 'yöneticisine', 'durumunuza': 'durumuna', 'işinizi': 'işini',
   /* 15.12.2026 araç / gözetim kalıpları */
   'gözetiminizde': 'gözetiminde', 'denetiminizde': 'denetiminde', 'yükümlülüğünüzü': 'yükümlülüğünü', 'görevlendirmeniz': 'görevlendirmesi', 'yetkiniz': 'yetkisi',
-  'amirinizden': 'amirinden', 'belgeniz': 'belgesi', 'yönetiminiz': 'yönetimi' };
+  'amirinizden': 'amirinden', 'belgeniz': 'belgesi', 'yönetiminiz': 'yönetimi',
+  /* 17.12.2026 menfaat kalıbı */
+  'görevinizle': 'göreviyle', 'kendinize': 'kendisine' };
 export function ucuncuSahis(s) {
   return String(s == null ? '' : s).replace(/\p{L}+/gu, (w) => UCUNCU_SOZ[w] || w.replace(/ğ(ınız|iniz|unuz|ünüz)$/u, (m, e) => 'ğ' + e[0]));
 }
@@ -811,6 +844,323 @@ function aracAnaliz(t) {
 function aracBaskasi(t) { const z = aracAnaliz(t); return !!(z && z.uygunsuz && z.mod === 'baskasi'); }
 /** Kilitli araç olayını yalnız stajyer / çırak / öğrenci gerçekleştirdiyse ad biçimleri (kilit metni bunu söyler), değilse null */
 function aracBaskasiAktor(t) { const z = aracAnaliz(t); return z && z.uygunsuz && z.mod === 'baskasi' && z.aktorYalniz ? aktorBicim(z.ok) : null; }
+
+/* ---------------------------------------------------------------- OLAYIN SOMUT ÖZETİ (17.12.2026 kullanıcı kararı)
+   Kullanıcı: "müdürün anlattığı olay belgede yok; savunma talebi ve ihtarname olayı 'işyeri kurallarına aykırılık niteliğinde bir
+   davranış … ayrıntıları tutanakta' diye geçiştiriyor". Eylem tablosunun tanımadığı (ya da yalnız genel ifadeyle tanıdığı) olayda
+   müdürün anlatımı, olgular (ne, kime, kaç TL, nereye) korunarak TESPİT DİLİNE çevrilir: çalışanı anan özne ("Çalışan", adı, unvanı)
+   atılır, her yan cümlenin çekimli fiili adlaşır ("satmış" → "sattığınız"; tutanakta "sattığı"), 2. şahısta "kendi hesabına" →
+   "kendi hesabınıza", "müşterisine" → "müşterinize"; çerçeve "… bildirilmiştir" (tutanakta "… tespit edilmiştir"). Müdürün cümlesi
+   AYNEN girmez (11.12.2026 kuralı). GÜVENLİ ÇEVRİLEMEYEN anlatım çevrilmez, teyit işareti kalır (İK / Hukukçu yazar): ilk cümlede
+   çalışan açıkça özne değilse, başka bir kişi ya da nesne özneyse ("müşteri …", "bu durum …", "araç …"), stajyer / öğrenci
+   anılıyorsa (adı hiçbir belgeye yazılmaz), edilgen / 1. şahıs fiil, alıntı, soru ya da ünlem varsa, metin çok uzunsa. Kanıt, tanık,
+   şikâyet, önceki uyarı, kural ve yorum cümleleri ("bu durum …") özete girmez: kendi paragrafları (kayıt, sonuç, kural) ayrıca yazar.
+   Girdide olmayan olgu EKLENMEZ. */
+const OZ_EN_COK = 900, OZ_CUMLE_EN_COK = 6;
+/* geçmiş zaman çekimli fiil (Türkçe küçük harf): kök + olumsuzluk + zaman eki + ek-fiil ya da 1. / 2. şahıs eki */
+const OZ_FIIL = /^(\p{L}{2,}?)(ma|me)?(mış|miş|muş|müş|dı|di|du|dü|tı|ti|tu|tü)(tır|tir|tur|tür|dır|dir|dur|dür|tı|ti|tu|tü|m|k|nız|niz|nuz|nüz|ım|im|um|üm|ız|iz|uz|üz|sınız|siniz|sunuz|sünüz)?$/u;
+const OZ_KISI_EKI = /^(m|k|nız|niz|nuz|nüz|ım|im|um|üm|ız|iz|uz|üz|sınız|siniz|sunuz|sünüz)$/u;
+const OZ_SUREN = /^(\p{L}{2,}?)(ma|me)?(makta|mekte)(dır|dir)?$/u;
+/* "… aldığı tespit edilmiştir": adlaşmış yüklem + tespit çerçevesi */
+const OZ_DIK = /[dt](ığı|iği|uğu|üğü)$/u;
+const OZ_CERCEVE = /\s+(tespit edil|görül|anlaşıl|belirlen|bildiril|öğrenil|saptan|gözlemlen)(miş|mış|müş|di|dı|dü)(tir|tır|tür)?\s*$/u;
+/* fiil sanılabilecek sık isim / sıfat / zarflar */
+const OZ_FIIL_DEGIL = new Set(['kendi', 'kendim', 'şimdi', 'kredi', 'maddi', 'ferdi', 'hindi', 'vadi', 'ordu', 'kaydı', 'haddi', 'adedi', 'tadı', 'kağıdı',
+  'derdi', 'umudu', 'yurdu', 'kurdu', 'kanadı', 'armudu', 'yemiş', 'üstü', 'katı', 'artı', 'altı', 'yardım', 'sandık', 'yudum', 'kadim']);
+/* cümle başında küçültülmeyecek marka / özel adlar (katlanmış) */
+const OZ_OZEL_AD = /^(honda|fiat|peugeot|citroen|alfa|bmw|mini|jeep|opel|renault|toyota|ford|mercedes|volkswagen|hyundai|ds|inciroglu|turkiye|istanbul|ankara|izmir|bursa|antalya|bodrum|marmaris|fethiye|gocek|kolay|gopoint|whatsapp|instagram|google)$/;
+/* suç adlandırması ve niyet yargısı içeren anlatım tespit diline güvenle çevrilemez (İK yazar; teyit işareti kalır) */
+const OZ_YARGI = /\b(hirsiz\w*|dolandir\w*|gasp\w*|suc isle\w*|suclu\w*|sabika\w*|yalanci\w*|ahlaksiz\w*|namussuz\w*|sahtekar\w*|uckagit\w*)/;
+/* özette kusur belirtisi (katlanmış): izinsiz / aykırı / olumsuz fiil ("yapmadığınız", "almaksızın") / fazla-eksik / zarar … Hiçbiri yoksa
+   ve eylem tanınmadıysa anlatım yalnız olayı aktarır, uygunsuzluğu söylemez (olayYorumu teyit işareti koyar) */
+const OZ_KUSUR = /\b(izinsiz|yetkisiz|habersiz|aykiri\w*|uyma\w*|uymay\w*|ihlal\w*|\w+m[ae](d[iu]|mis|mus|dan|den|yarak|yerek|ksizin|yan|yen)\w*|fazla\w*|eksik\w*|hatali\w*|yanlis\w*|gec (kal|gel)\w*|erken (cik|ayril)\w*|terk\w*|ihmal\w*|kusur\w*|zarar\w*|hasar\w*|usulsuz\w*|kendi (hesab|ceb)\w*|zimmet\w*|rusvet\w*|sahte\w*|bagir\w*|kufur\w*|hakaret\w*|tehdit\w*|kavga\w*|alkol\w*|sarhos\w*|uyu(du|mus|yarak|rken)\w*|unut\w*|kaybet\w*|kir(di|mis|arak|ip)\w*|boz(du|mus|arak)\w*|savsak\w*|ozensiz\w*|dikkatsiz\w*|reddet\w*|bildirmeksizin|haber vermeksizin|yasak\w*|kural\w* dis\w*|kendine|kendinize|kendisine)\b/;
+const OZ_SERT = 'çfhkpsşt';
+const OZ_UNLU = { a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' };
+const OZ_DIK3 = { a: 'ığı', ı: 'ığı', e: 'iği', i: 'iği', o: 'uğu', u: 'uğu', ö: 'üğü', ü: 'üğü' };
+/* edilgen / dönüşlü kök ("yapıl-", "veril-", "alın-", "söylen-", "harcan-"): öznesi çalışan olmayabilir → çevrilmez. Etken kökler istisna. */
+const OZ_ETKEN = /^(katıl|ayrıl|yorul|sıkıl|bayıl|darıl|kullan|kazan|uzan|dayan|inan|utan|kıskan|yaran|bulun|giyin|kaçın)$/u;
+const ozEdilgen = (kok) => kok.length >= 4 && !OZ_ETKEN.test(kok) && /([ıiuü]l|[aeıioöuü]n)$/u.test(kok);
+/* öznesi çoğunlukla olaydan etkilenen şey olan fiiller ("kaybolmuş", "zarara uğramış", "hasar oluşmuş", "açık kalmış") */
+const OZ_ETKISIZ = /^(kaybol|gecik|aksa|patla|yan|düş|devril|kay|uğra|çök|eri|sız|bit|tüken)$/u;
+const OZ_GECISSIZ = /^(oluş|ol|çık|kal|gerçekleş|gel|geç|git|başla|dur|art|azal|değiş)$/u;
+/** Çekimli fiil → { s: adlaşmış biçim ("satmış" → "sattığınız" / "sattığı"), kok }. Fiil değilse null; edilgen ya da 1. / 2. şahıs ise 'X'. */
+function ozFiil(w, kisi) {
+  if (OZ_FIIL_DEGIL.has(w)) return null;
+  let m = OZ_SUREN.exec(w);
+  if (m) return ozEdilgen(m[1]) ? 'X' : { s: m[1] + (m[2] || '') + m[3] + ' ' + (kisi === 2 ? 'olduğunuz' : 'olduğu'), kok: m[1] };
+  m = OZ_FIIL.exec(w);
+  if (!m) return null;
+  const kok = m[1], olz = m[2] || '', zm = m[3], ek = m[4] || '', taban = kok + olz, su = sonUnlu(taban);
+  /* ek-fiil fiil değildir: "yoktu", "vardı", "değildi", "sorumluydu", "izinliymiş" ("yoktuğunuz" gibi bozuk biçim üretmez; cümle
+     çevrilemezse teyit işareti kalır). Ünlü + y ile biten gerçek fiiller kısadır (koy, say, giy, duy, uy). */
+  if (!olz && (/^(yok|var|değil|bir)$/u.test(kok) || (kok.length >= 4 && /[aeıioöuü]y$/u.test(kok) && kok !== 'alıkoy'))) return null;
+  /* ünlü ve ünsüz uyumu tutmuyorsa fiil değildir ("şirketi", "kartı", "fiyatı", "plastik") */
+  if (OZ_UNLU[su] !== zm.replace(/[^ıiuü]/gu, '')) return null;
+  if (olz && (olz === 'ma') !== /[aıou]/u.test(sonUnlu(kok))) return null;
+  if (/^[dt]/.test(zm) && (OZ_SERT.indexOf(taban.slice(-1)) >= 0) !== (zm[0] === 't')) return null;
+  if (OZ_KISI_EKI.test(ek) || ozEdilgen(kok)) return 'X';
+  return { s: taban + (OZ_SERT.indexOf(taban.slice(-1)) >= 0 ? 't' : 'd') + (kisi === 2 ? UNLU_EK[su] : OZ_DIK3[su]), kok };
+}
+/** 3. şahıs iyelik → 2. şahıs çoğul ("hesabına" → "hesabınıza", "müşterisine" → "müşterinize", "aracıyla" → "aracınızla").
+    kesin: yalın "-I" (belirtme hâli de olabilir: "müdürü") çevrilmez. */
+function ozIyelik2(w, kesin) {
+  const m = /^(\p{L}+?)(s?)([ıiuü])(n(?:a|e|ı|i|u|ü|da|de|dan|den|ın|in|un|ün)|y(?:la|le))?$/u.exec(w);
+  if (!m) return null;
+  const kok = m[1], s = m[2], v = m[3], hal = m[4] || '', unluSon = /[aeıioöuü]$/u.test(kok);
+  if (!!s !== unluSon || (kesin && !s && !hal) || OZ_UNLU[sonUnlu(kok)] !== v) return null;
+  const h = !hal ? '' : hal[0] === 'y' ? hal.slice(1) : hal.slice(1).replace(/^[ıiuü]n$/u, v + 'n').replace(/^[ıiuü]$/u, v);
+  return kok + (s ? '' : v) + 'n' + v + 'z' + h;
+}
+/* isim-fiil + 3. şahıs iyelik → 2. şahıs, yalnız "… -masına rağmen / -ması gerekirken / -ması nedeniyle" kalıbında ("uyarılmasına rağmen" →
+   "uyarılmanıza rağmen", "yapması gerekirken" → "yapmanız gerekirken"). Ad tamlaması ("kredi ödemesi") ve edilgen isim-fiil ("teslim
+   edilmesine": öznesi nesne) çevrilmez; tek istisna çalışanın uyarılması / hatırlatılması. */
+const OZ_ISIM_FIIL = /^(\p{L}{2,}?)(ma|me)(sı|si)(na|ne|nı|ni|nın|nin|ndan|nden|nda|nde|yla|yle)?$/u;
+const OZ_ISIM_FIIL_ARD = /^(rağmen|karşın|gerekirken|nedeniyle|sebebiyle|üzerine)$/u;
+function ozIsimFiil2(w) {
+  const m = OZ_ISIM_FIIL.exec(w);
+  if (!m || (ozEdilgen(m[1]) && !/^(uyarıl|hatırlatıl|ikaz edil)$/u.test(m[1]))) return null;
+  return m[1] + m[2] + (m[2] === 'ma' ? 'nız' : 'niz') + (m[4] ? m[4].replace(/^[ny]/u, '') : '');
+}
+/* sıfat-fiil / adlaşmış yan cümle + 3. şahıs iyelik → 2. şahıs ("müşteriden aldığı kaporayı" → "aldığınız kaporayı", "indirim yapacağını
+   söyleyerek" → "yapacağınızı", "geç kaldığı için" → "kaldığınız"). Öznesi başkası olabilecekse ÇEVRİLMEZ: tamlayan özne ("müşterinin
+   aldığı"), önünde yalın kişi adı ("müşteri aradığında"), kişi adını niteleyen sıfat-fiil ("araç alacağı müşteri": müşteri alıcı da
+   olabilir), geçişsiz fiilde yalın ad ("araç geldiğinde"), edilgen kök ("yapılacağını"; çalışanın uyarılması istisna). */
+const OZ_SIFAT_FIIL = /^(\p{L}{2,}?)(ma|me)?([dt](?:ığ|iğ|uğ|üğ)|y?(?:acağ|eceğ))([ıiuü])(n(?:a|e|ı|i|u|ü|da|de|dan|den|ın|in|un|ün)|y(?:la|le))?$/u;
+const OZ_KISI_YALIN = /^(musteri|kisi|sahis|calisan|personel|isci|eleman|arkadas|yonetici|mudur|amir|sef|usta|teknisyen|danisman|kimse|biri|birisi|herkes|misafir|ziyaretci|tedarikci|eksper|sofor|kurye|yetkili|sorumlu|patron|sahip|sahibi|alici|satici)(ler|lar)?$/;
+const OZ_KISI_BAS = /^(musteri|kisi|sahis|calisan|personel|isci|eleman|arkadas|yonetici|mudur|amir|sef|usta|teknisyen|danisman|kimse|misafir|ziyaretci|tedarikci|eksper|sofor|kurye|yetkili|sorumlu|alici|satici)/;
+function ozSifatFiil2(l, i, ilkTok) {
+  const x = l[i], m = OZ_SIFAT_FIIL.exec(x.w);
+  if (!m || OZ_FIIL_DEGIL.has(x.w)) return null;
+  const kok = m[1], olz = m[2] || '', ek = m[3], v = m[4], taban = kok + olz, su = sonUnlu(taban), onc = l[i - 1];
+  /* "ait olduğu", "eksik olduğu", "bulunduğu": öznesi çoğunlukla nitelenen ad; yalnız "almış olduğu" (geçmiş zaman) çevrilir */
+  if (/^(ol|bulun)$/u.test(kok) && !olz && !(onc && /(mış|miş|muş|müş)$/u.test(onc.w))) return null;
+  /* ünlü / ünsüz uyumu: "aldığı", "yaptığı", "ödeyeceği"; tutmuyorsa sıfat-fiil değildir ("artığı") */
+  const ekUnlu = ek.replace(/[^aeıiuü]/gu, '');
+  if (/^[dt]/.test(ek)) {
+    if (OZ_UNLU[su] !== ekUnlu || (OZ_SERT.indexOf(taban.slice(-1)) >= 0) !== (ek[0] === 't')) return null;
+  } else if ((/[aıou]/u.test(su) ? 'aa' : 'ee') !== ekUnlu || (ek[0] === 'y') !== /[aeıioöuü]$/u.test(taban)) return null;
+  if (ekUnlu.slice(-1) !== v && !(ekUnlu.slice(-1) === 'a' && v === 'ı') && !(ekUnlu.slice(-1) === 'e' && v === 'i')) return null;
+  if (olz && (olz === 'ma') !== /[aıou]/u.test(sonUnlu(kok))) return null;
+  if (ozEdilgen(kok) && !/^(uyarıl|hatırlatıl|bilgilendiril|eğitil|görevlendiril)$/u.test(kok) && !(kok === 'edil' && onc && /^(ikaz|ihtar)$/u.test(onc.w))) return null;
+  /* yan cümle başı: önceki çekimli fiil, virgül ya da bağlaç */
+  let b = i - 1;
+  while (b >= 0 && !l[b].yeni && !/[,;]/.test(l[b].p) && !OZ_BAGLAC.test(l[b].w)) b--;
+  for (let j = b + 1; j < i; j++) {
+    const y = l[j];
+    const tamlayan = /[’']/.test(y.o) ? /^(in|un|nin|nun)$/.test(y.ek) : /(nin|nun)$/.test(y.k) || (OZ_KISI_BAS.test(y.k) && /[^aeiou](in|un)$/.test(y.k));
+    /* tamlayan + iyelikli ad ("müşterinin aracını aldığı") özne değil; tamlayan doğrudan sıfat-fiilden ya da başka bir addan önce → özne */
+    if (tamlayan && (j + 1 === i || !ozIyelik2(l[j + 1].w, true))) return null;
+  }
+  /* önünde yalın kişi adı ya da (cümle başı dışında) büyük harfli özel ad: özne o olabilir ("müşteri aradığında", "Ahmet geldiğinde") */
+  if (onc && i - 1 > b && (OZ_KISI_YALIN.test(onc.k)
+    || (onc !== ilkTok && /^\p{Lu}\p{Ll}/u.test(onc.o) && !/[’']/.test(onc.o) && !OZ_BIRIM.test(onc.w)))) return null;
+  if (onc && i - 1 > b && (OZ_GECISSIZ.test(kok) || OZ_ETKISIZ.test(kok)) && OZ_OZNE_SOZ.test(onc.k)) return null;
+  /* sıfat-fiil (hâl eki yok) kişiyi niteliyorsa ("araç alacağı müşteriye") çevrilmez */
+  if (!m[5]) {
+    let j = i + 1;
+    while (l[j] && (/^\d/.test(l[j].w) || OZ_BIRIM.test(l[j].w))) j++;
+    if (l[j] && OZ_KISI_BAS.test(l[j].k)) return null;
+  }
+  return ozIyelik2(x.w, false);
+}
+/** parca[n] kişi adı tamlayanı ve 1–2 sözcük içinde iyelikli ad (hâl ekli) izliyor: tamlama ("müşterinin parasını"), özne değil.
+    Arada fiil ya da sıfat-fiil varsa ("müşterinin servise bıraktığını") tamlayan, gömülü yan cümlenin öznesidir. */
+function ozTamlamaKisi(pp, n) {
+  if (!/(nin|nun)$/.test(pp[n].k) || !OZ_KISI_BAS.test(pp[n].k)) return false;
+  for (let j = n + 1; j <= n + 2 && j < pp.length; j++) {
+    const w = pp[j].w;
+    if (OZ_SIFAT_FIIL.test(w) || ozFiil(w, 3)) return false;
+    if (ozIyelik2(w, true)) return true;
+  }
+  return false;
+}
+const OZ_ILISKI = /^(müşteri|yönetici|amir|müdür|şef|arkadaş|ekib|sorumlu|direktör)(s?[ıiuü])/u;
+const OZ_KENDISI = { kendisi: 'kendiniz', kendisine: 'kendinize', kendisini: 'kendinizi', kendisinden: 'kendinizden', kendisinde: 'kendinizde', kendisiyle: 'kendinizle', kendisinin: 'kendinizin' };
+/* çalışanı anan özne sözcükleri (katlanmış) */
+const OZ_GENEL = /^(calisan|calisanimiz|personel|personelimiz|isci|iscimiz|eleman|elemanimiz|kendisi)$/;
+const OZ_NITEL = /^(soz|konusu|ilgili|bahse|konu|adi|gecen|sozkonusu)$/;
+/* öznenin önünde bulunabilecek zaman / bağlam sözcükleri ("Dün", "10.12.2026 tarihinde", "Satış sırasında", "Kamera kayıtlarında") */
+const OZ_ON = /^(\d[\d.,:/'’\p{L}]*|bugün|dün|sabah|akşam|öğle|öğlen|öğleden|gece|saat|saatte|saatinde|saatlerinde|sularında|civarında|tarihinde|günü|yine|tekrar|ayrıca|ardından|sonra|sonrasında|daha|önce|öncesinde|akabinde|üstelik|hatta|sırasında|esnasında|içinde|boyunca|itibarıyla|ise)$/u;
+const OZ_ARD = /^(sırasında|esnasında|sonrasında|öncesinde|içinde|boyunca|günü|saatinde|saatlerinde|tarihinde|kayıtlarında|kayıtlarından|görüntülerinde|incelemede|incelemesinde|incelemelerde|kontrolde|kontrolünde|kontrollerde|denetimde|denetiminde)$/u;
+const OZ_BAGLAC = /^(ve|ancak|fakat|ama|lakin|ardından|sonra|üstelik|hatta|olup)$/u;
+/* örtük özneli yan cümlenin ilk içerik sözcüğü aranırken atlanan sözcükler */
+const OZ_GECIS = /^(ve|ancak|fakat|ama|lakin|olup|olan|ayrıca|ardından|sonra|sonrasında|daha|akabinde|üstelik|hatta|bunun|üzerine|yine|tekrar|hemen|sürekli|hiç|de|da|kendi|bir|yaklaşık|toplam|toplamda|sadece|yalnızca|ise|özellikle|bizzat|sabah|akşam|tarihinde|günü|saat|saatte|saatinde|sularında|sırasında|esnasında)$/u;
+const OZ_BIRIM = /^(tl|lira|türk|euro|avro|dolar|usd|eur|gün|saat|dakika|dk|kez|defa|adet|km)$/u;
+const OZ_EDAT = /^(olan|olarak|yerine|nedeniyle|sebebiyle|dolayısıyla|dolayı|için|ile|gibi|kadar|karşılığında|karşılığı|üzerinden|aracılığıyla|vasıtasıyla|hakkında|konusunda)$/u;
+/* özne olabilecek adlar (katlanmış; yalın ya da yalın iyelikli): örtük özneli yan cümlede görülürse çevrilmez ("araç kaymış", "kasa açık kalmış") */
+const OZ_OZNE_SOZ = /^(durum|olay|arac|araba|otomobil|sistem|kamera|kayit|kayd|islem|odeme|para|tutar|fatura|dosya|parca|urun|hasar|zarar|konu|is|surec|hata|sorun|problem|musteri|kisi|sirket|firma|isletme|kurum|banka|kasa|hesap|hesab|belge|evrak|senet|cek|ekspertiz|eksper|sigorta|police|teklif|siparis|stok|depo|anahtar|ruhsat|plaka|motor|lastik|cam|kapi|bilgisayar|telefon|program|yazilim|mail|eposta|mesaj|tahsilat|bedel|ucret|prim|kapora|avans|borc|alacak|gider|maliyet|satis|teslimat|randevu|servis|atolye|lift|ekipman|makine|makina|cihaz|tabela|malzeme|mal|esya|yangin|kaza|ariza|rapor|tutanak|sozlesme|talep|yonetim|mudurluk|departman|birim|ekip|magaza|showroom|bayi|marka|kampanya|indirim|fiyat|fark|sonuc|sure|vardiya|mesai|kapak|kilit|alarm|kart|pos|nakit|doviz)(ler|lar)?(i|si|u|su|leri|lari)?$/;
+/* olumsuz sonuç yan cümlesi (sonuç paragrafı ayrıca yazar): başka özneyle ("müşteri mağdur olmuş", "araçta hasar oluşmuş") özete girmez */
+const OZ_SONUC_YAN = /\b(zarar\w*|ziyan\w*|hasar\w*|magdur\w*|zedelen\w*|etkilen\w*|itibar\w*|kayb\w*|kayip\w*|huzursuz\w*|rahatsiz\w*|aksa\w*|gecik\w*|sikayet\w*)/;
+const ozCalisanVar = (k, z) => /\b(calisan|calisanimiz|personel|personelimiz|isci|eleman|kendisi)(in|nin|e|ye|i|yi|den|le|la|yle|yla)?\b/.test(k)
+  || (!!z.kok && new RegExp('\\b' + z.kok + '\\w*').test(k)) || z.adlar.some((a) => new RegExp('\\b' + a + '\\b').test(k));
+/** Örtük özneli yan cümle: ilk içerik sözcüğü özne olabilecek bir ad (başka kişi, nesne, olay) değil (nesne / yer / zaman ya da doğrudan fiil) */
+function ozOrtukUygun(parca) {
+  let i = 0;
+  while (i < parca.length - 1) {
+    const w = parca[i].w, sonraki = parca[i + 1].w;
+    if (OZ_GECIS.test(w) || /^\d/.test(w) || OZ_BIRIM.test(w)) { i++; continue; }
+    if (/^(bu|şu|söz|bahse|sözkonusu|aynı|ilgili)$/u.test(w)) { i += /^(konusu|konu)$/u.test(sonraki) ? 2 : 1; continue; }
+    if (w === 'o') { if (/^(gün|günü|sırada|esnada|an|anda|saatte|saat|tarihte)$/u.test(sonraki)) { i += 2; continue; } return false; }
+    if (sonraki === 'adı' && parca[i + 2] && parca[i + 2].w === 'altında') { i += 3; continue; }
+    if (OZ_EDAT.test(sonraki) && i + 2 < parca.length) { i += 2; continue; }
+    break;
+  }
+  const x = parca[i];
+  if (!x || i >= parca.length - 1) return true;
+  if (/^(o|onlar|bunlar|şunlar|kimse|herkes|biri|birisi|hiçbiri|kimisi)$/u.test(x.w)) return false;
+  if (/[’']/.test(x.o)) return !/^(in|un|nin|nun)$/.test(x.ek);
+  const y = parca[i + 1];
+  /* "aracın kapısı …", "müşterinin parası …": tamlayan + yalın iyelik → özne olabilir */
+  if (/(nin|nun|in|un)$/.test(x.k) && i + 1 < parca.length - 1 && /(s[iu]|[^aeiou][iu])$/.test(y.k) && !/[aeiou]n[iu]$/.test(y.k)) return false;
+  return !OZ_OZNE_SOZ.test(x.k);
+}
+/* özete girmeyen cümle / yan cümle: kanıt / tanık / şikâyet / önceki uyarı / kural / yorum ("bu durum …", "sonuç olarak …") */
+function ozAtla(k) {
+  return DELIL_METIN.some((x) => x[1].test(k)) || /\b(sahit|tanik)\w*/.test(k) || /\bsikayet\w*/.test(k)
+    || (/\b(daha once|onceden|defalarca|bircok kez|birkac kez|bir kac kez)\b/.test(k) && /\b(uyar|ikaz|hatirlat)\w*/.test(k))
+    || /\b(yasak\w*|zorunlu\w*|gerekmekte\w*|gerekir|gerekirdi|\w+(mali|meli)(dir|ydi|ydi)?)\s*$/.test(k)
+    || /^\s*(bu|soz konusu|bahse konu|sozkonusu) (durum|olay|davranis|eylem|hareket|tutum)\w*/.test(k)
+    || /^\s*(sonuc olarak|bunun sonucunda|bu nedenle|bu sebeple|dolayisiyla)\b/.test(k);
+}
+/** Cümleyi tespit diline çevirir. null: güvenli çevrilemez (özet kurulmaz); '': cümlede özete girecek yan cümle yok.
+    ilk: özetin ilk cümlesi (çalışan açıkça özne olmalı). */
+function ozCumle(c0, kisi, z, ilk) {
+  let s = ' ' + String(c0).trim().replace(/[.;:,]+$/, '').replace(/,(?=\p{L})/gu, ', ') + ' ';
+  s = s.replace(/(\s)2\.\s?el(?=\s)/gu, '$1ikinci el')
+    .replace(/\s(kasten|kasıtlı olarak|kasıtlı bir şekilde|bilerek ve isteyerek|bilerek|bile bile|isteyerek|bilinçli olarak|bilinçli bir şekilde|kötü niyetle|kötü niyetli olarak|art niyetle|art niyetli olarak|sorumsuzca|pervasızca|umursamazca|umursamadan|keyfi olarak|maalesef|malesef|ne yazık ki)(?=\s)/giu, '')
+    /* "kapora diyerek … aldığı" → "kapora adı altında"; yalnız para kalemlerinde ("tamam diyerek alanı terk etti" çevrilmez) */
+    .replace(/\s((?:kapora|kaparo|avans|depozito|fark|bedel|ücret|masraf|komisyon|teminat|kesinti|hizmet bedeli|ön ödeme)\p{L}*) diyerek(?=\s(?:\S+\s){0,2}?(?:iste|al[dmıa]|tahsil|talep))/giu, ' $1 adı altında')
+    .replace(/(\p{L}+(?:mış|miş|muş|müş)) bulun(?:makta|mak)(?:dır|dir)?(?=\s)/gu, '$1');
+  let cerceve = false;
+  const cm = OZ_CERCEVE.exec(s);
+  if (cm) { s = s.slice(0, cm.index) + ' '; cerceve = true; }
+  const tok = s.trim().split(/\s+/).map((o) => {
+    const m = /^(.*?)([,;:]*)$/u.exec(o), cek = m[1];
+    return { o: cek, p: m[2], w: trKucuk(cek), k: adAnahtari(cek.split(/[’']/)[0]), ek: adAnahtari(cek.split(/[’']/)[1] || ''), buyuk: /^\p{Lu}/u.test(cek) };
+  }).filter((x) => x.o);
+  if (tok.length < 2) return null;
+  /* çalışanı anan özne (ilk 8 sözcükte; önünde yalnız zaman / bağlam sözcüğü): "Çalışan", "Satış Danışmanı Ad Soyad", "Personelimiz Ad
+     Bey"; tespit çerçevesinde tamlayan ("Çalışanın", "Ad Soyad'ın") */
+  const adMi = (x) => x.buyuk && z.adlar.indexOf(x.k) >= 0;
+  const kokMu = (k) => !!z.kok && k.indexOf(z.kok) === 0 && k.length <= z.kok.length + 5;
+  const cekirdek = (x) => (OZ_GENEL.test(x.k) || kokMu(x.k) || adMi(x) ? 1 : z.unvanSoz.indexOf(x.k) >= 0 || /^(bey|hanim|isimli|adli|adindaki)$/.test(x.k) ? 2 : 0);
+  const tamlayan = (x) => {
+    if (x.ek) return /^(in|un|nin|nun)$/.test(x.ek) && (adMi(x) || /^(bey|hanim)$/.test(x.k));
+    const kk = x.k.replace(/(nin|nun|in|un)$/, '');
+    return kk !== x.k && (OZ_GENEL.test(kk) || kokMu(kk) || (x.buyuk && z.adlar.indexOf(kk) >= 0));
+  };
+  const onIzin = (i) => tok.slice(0, i).every((x, n) => OZ_ON.test(x.w) || OZ_ARD.test(x.w) || OZ_ARD.test(tok[n + 1].w));
+  let ozne = null;
+  for (let i = 0; i < Math.min(tok.length - 1, 8) && !ozne; i++) {
+    if (!onIzin(i)) break;
+    let j = i; while (j < tok.length - 1 && OZ_NITEL.test(tok[j].k)) j++;
+    let son = j, cek = 0;
+    if (!cerceve) {
+      while (son < tok.length - 1 && son - j < 6) { const c = cekirdek(tok[son]); if (!c) break; if (c === 1) cek++; son++; if (tok[son - 1].p) break; }
+      if (cek) ozne = { bas: i, son };
+    } else {
+      while (son < tok.length - 1 && son - j < 6 && !tamlayan(tok[son]) && cekirdek(tok[son]) && !tok[son].p) son++;
+      if (son < tok.length - 1 && tamlayan(tok[son])) ozne = { bas: i, son: son + 1 };
+    }
+  }
+  if ((ilk || cerceve) && !ozne) return null;
+  const t2 = ozne ? tok.slice(0, ozne.bas).concat(tok.slice(ozne.son)) : tok;
+  /* olay tarihi zaten cümlenin başında yazılır: anlatımdaki aynı tarih ve "bugün / dün" tekrarlanmaz */
+  t2.forEach((x, i) => {
+    if (/^(bugün|dün)$/u.test(x.w)) x.sil = true;
+    else if (z.tarih && x.o.replace(/\//g, '.').replace(/[^\d.]/g, '') === z.tarih) { x.sil = true; if (t2[i + 1] && /^(tarihinde|günü)$/u.test(t2[i + 1].w)) t2[i + 1].sil = true; }
+  });
+  /* yan cümle sonları: son sözcük, virgül / noktalı virgül ya da ardından bağlaç gelen sözcük */
+  const sinirlar = [];
+  for (let i = 0; i < t2.length; i++) {
+    const x = t2[i], son = i === t2.length - 1, sonraki = t2[i + 1];
+    if (x.sil || !(son || /[,;]/.test(x.p) || (sonraki && OZ_BAGLAC.test(sonraki.w)))) continue;
+    if (cerceve) {
+      if (OZ_DIK.test(x.w)) x.yeni = kisi === 2 ? x.w.slice(0, -1) + { ı: 'ınız', i: 'iniz', u: 'unuz', ü: 'ünüz' }[x.w.slice(-1)] : x.w;
+    } else {
+      const r = ozFiil(x.w, kisi);
+      if (r === 'X') return null;
+      if (r) { x.yeni = r.s; x.kok = r.kok; }
+    }
+    if (!x.yeni && !son) continue;
+    sinirlar.push(i);
+    if (x.yeni && sonraki && sonraki.w === 'olup') { sonraki.sil = true; x.p = ','; }
+  }
+  /* her yan cümle: özne çalışan (açık ya da örtük); kanıt / şikâyet / yorum ve başka özneli sonuç yan cümleleri düşer */
+  let bas = 0;
+  for (let n = 0; n < sinirlar.length; n++) {
+    const parca = t2.slice(bas, sinirlar[n] + 1).filter((x) => !x.sil);
+    bas = sinirlar[n] + 1;
+    if (!parca.length) continue;
+    const metin = parca.map((x) => x.o).join(' '), kp = katla(metin), fiil = parca[parca.length - 1];
+    const acik = n === 0 && !!ozne;
+    /* "müşterinin parasını", "müşterinin kredi kartından": iyelikli adın tamlayanı olan kişi özne sayılmaz */
+    const p2 = parca.filter((x, n2) => !ozTamlamaKisi(parca, n2)), metin2 = p2.map((x) => x.o).join(' ');
+    const ozn = yanOznesi(metin2, katla(metin2), z);
+    const dus = () => { parca.forEach((x) => { x.sil = true; }); };
+    if (!acik && (ozAtla(kp.replace(/^\s*(ve|ancak|fakat|ama|lakin|olup|ayrica)\s+/, ' ')) || (OZ_SONUC_YAN.test(kp) && ozn !== 'calisan'))) { dus(); continue; }
+    if (!fiil.yeni) return null;
+    if (ozn && ozn !== 'calisan') return null;
+    const onceki = parca.length > 1 ? parca[parca.length - 2].w : '';
+    /* "hasar görmüş", "zarara uğramış", "kaza geçirmiş": çalışanın eylemi değil (hasar / zarar sonuç paragrafında) */
+    if (fiil.kok && /^(gör|geçir|uğra|ol|oluş)$/u.test(fiil.kok) && /^(hasar|hasara|zarar|zarara|kaza|kazaya|arıza|darbe)$/u.test(onceki)) return null;
+    if (!acik && ozn !== 'calisan') {
+      if (fiil.kok && OZ_ETKISIZ.test(fiil.kok)) return null;
+      if (!ozOrtukUygun(parca)) return null;
+      /* geçişsiz fiilde yalın ad ya da tutar özne olabilir ("kasadan 3.000 TL eksik çıkmış", "araçta hasar oluşmuş") */
+      if (fiil.kok && OZ_GECISSIZ.test(fiil.kok) && parca.slice(0, -1).some((x) => OZ_OZNE_SOZ.test(x.k) || /^\d/.test(x.w))) return null;
+    }
+  }
+  const kalan = t2.filter((x) => !x.sil);
+  if (!kalan.length) return '';
+  const ilkOrijinal = kalan[0] === tok[0];
+  let out = kalan.map((x, i, l) => {
+    let w = x.yeni || x.o;
+    if (kisi === 2 && !x.yeni) {
+      const lw = x.w, onc = l[i - 1], onc2 = l[i - 2];
+      const tamlayanOnce = onc && (/(ın|in|un|ün)$/u.test(onc.w) || /[’']/.test(onc.o));
+      if (OZ_KENDISI[lw]) w = OZ_KENDISI[lw];
+      else if (onc && onc.w === 'kendi' && /^\p{L}+$/u.test(lw)) w = ozIyelik2(lw, false) || w;
+      else if (onc2 && onc2.w === 'kendi' && /^\p{L}+$/u.test(lw) && !ozIyelik2(onc.w, false)) w = ozIyelik2(lw, false) || w;
+      else if (OZ_ILISKI.test(lw) && !tamlayanOnce) w = ozIyelik2(lw, true) || w;
+      else if (OZ_ISIM_FIIL.test(lw) && !tamlayanOnce && l[i + 1] && OZ_ISIM_FIIL_ARD.test(l[i + 1].w)) w = ozIsimFiil2(lw) || w;
+      else if (OZ_SIFAT_FIIL.test(lw)) w = ozSifatFiil2(l, i, tok[0]) || w;
+    }
+    return w + x.p;
+  }).join(' ');
+  out = out.replace(/\s+,/g, ',').replace(/,\s+(ve|ile)\s/gu, ' $1 ').replace(/[,;:]+$/, '').trim();
+  if (!out) return '';
+  /* cümle başı (özgün cümlenin ilk sözcüğüyse): özel ad değilse küçük harf ("Ancak …" → "ancak …") */
+  if (ilkOrijinal) {
+    const m = /^(\S+)(\s+\S+)?/.exec(out), w = m[1], sonraki = (m[2] || '').trim();
+    /* marka / özel ad ("Honda servisinde", "Alfa Romeo", "İzmir şubesinde") ve ardından büyük harfli sözcük gelen ad öbeği küçültülmez */
+    if (!/[’']/.test(w) && !/^(Bey|Hanım)\b/u.test(sonraki) && !/^\p{Lu}/u.test(sonraki) && !OZ_OZEL_AD.test(adAnahtari(w)) && !/^\p{Lu}{2,}/u.test(w) && /^\p{Lu}/u.test(w)) out = ilkKucuk(out);
+  }
+  return out;
+}
+/** Olayın somut özeti (kisi 2: savunma talebi / uyarı "… sattığınız, … aldığınız"; kisi 3: tutanak "… sattığı …"). Güvenli değilse ''. */
+export function olayOzeti(t, kisi) {
+  const ham0 = String(kendiMetni(t) || '').replace(/\s+/g, ' ').trim(), k0 = katla(ham0);
+  /* alıntı, soru, ünlem, stajyer / öğrenci (adı hiçbir belgeye yazılmaz) ve 1. şahıs anlatım ("bana", "tarafımca") çevrilmez */
+  if (!ham0 || ham0.length > OZ_EN_COK || /[“”"«»?!]/.test(ham0) || AKTOR_RE.test(k0) || OZ_YARGI.test(k0)
+    || /\b(ben|bana|beni|benim|bende|benden|bence|tarafimca|tarafima|tarafimdan|kanaatimce|sahsen)\b/.test(k0)) return '';
+  const c = (t && t.calisan) || {};
+  const z = { kok: unvanKoku(c.unvan), adlar: adAnahtari(c.ad).split(' ').filter((w) => w.length >= 3), unvanSoz: adAnahtari(c.unvan).split(' ').filter((w) => w.length >= 3),
+    stajyerCalisan: false, yonetici: YONETSEL_RE.test(adAnahtari(c.unvan)), tarih: bilgi(t).tarih };
+  /* sıra sayısı noktası ("10. ayda", "2. el") cümle bölmesin */
+  const cs = cumleler(cumleDuzeni(ham0).replace(/(\d)\.(\s+\p{Ll})/gu, '$1\u0002$2')).map((x) => x.replace(/\u0002/g, '.'));
+  if (!cs.length || cs.length > OZ_CUMLE_EN_COK) return '';
+  const out = [];
+  for (const c0 of cs) {
+    const k = katla(c0), atla = ozAtla(k);
+    if (atla && !ozCalisanVar(k, z)) continue;
+    const r = ozCumle(c0, kisi, z, !out.length);
+    if (r == null) { if (atla) continue; return ''; }
+    if (r) out.push(r);
+  }
+  const s = out.join(', ');
+  return s.length > 1400 ? '' : s;
+}
 /** Araç olayı: { metin (2. şahıs isnat), gozetim, yetkisiz, yetkiTur, izinKim, carpma, aktor, aktorAd, aktorAbl, sahip, yasak, talimat, ayri }
     ya da null. ayri: olay yan cümleleri dışında ayrıca anlatılan somut eylemler (doğrudan olayda korunur). */
 export function aracOlayi(t) {
@@ -900,6 +1250,8 @@ function riskArac(a) {
 }
 /* Somut olmayan (genel) eylemler: yalnız bunlar tanındıysa İK Kontrol Notu uyarır (15.12.2026) */
 const GENEL_EYLEM = ['hasar', 'ozensiz', 'gorevRed', 'talimat', 'prosedur', 'kontrol'];
+/* kalıp ifadesi olayı anlatmaya yetmeyen eylemler: özet varsa onun yerine özet yazılır (17.12.2026) */
+const OZET_TERCIH = ['menfaat', 'sahte'];
 /* araç olayı tanındığında yerini somut anlatıma bırakan genel eylemler ("yetkisiz" anlatımı habersiz / izinsiz eylemini de kapsar) */
 const ARAC_GENEL = ['hasar', 'habersiz', 'ozensiz', 'kontrol', 'talimat', 'prosedur', 'gorevRed'];
 /* 6331 sayılı İSG Kanunu m.19/1 (çalışanların yükümlülükleri), kanun metniyle */
@@ -1102,7 +1454,10 @@ function eylemBilesenleri(t, asilDahil) {
   if (i.uslup && !baskasi && ((arac && !arac.gozetim) || !eylemler.length)) eylemler.push('işyeri ciddiyetiyle bağdaşmayan, kaba ve saygısız bir üslup kullandığınız');
   /* somut olmayan (genel) eylemlerle kalan olay: İK Kontrol Notu uyarır (belgeyi kilitlemez) */
   const genel = !isnat && !arac && !baskasi && !ozel.length && i.eylem.length > 0 && i.eylem.every((k) => GENEL_EYLEM.indexOf(k) >= 0);
-  return { b, i, asil, isnat, ortam, hedef, eylemler, arac, genel, baskasi, baskasiAktor, uslup: !isnat && !arac && !baskasi && i.uslup && eylemler.length && eylemler[0].indexOf('üslup') < 0 ? uslup : '' };
+  /* 17.12.2026 kullanıcı kararı: eylem tanınmadıysa, yalnız genel ifadeyle tanındıysa ya da görevle bağlantılı menfaat / sahtecilikse olay
+     müdürün anlatımından somut tespit diliyle yazılır (olayOzeti; güvenli çevrilemezse eski davranış: kalıp ifade ya da teyit işareti) */
+  const ozetAday = !isnat && !arac && !baskasi && !ozel.length && (!i.eylem.length || genel || i.eylem.some((k) => OZET_TERCIH.indexOf(k) >= 0));
+  return { b, i, asil, isnat, ortam, hedef, eylemler, arac, genel, ozetAday, baskasi, baskasiAktor, uslup: !isnat && !arac && !baskasi && i.uslup && eylemler.length && eylemler[0].indexOf('üslup') < 0 ? uslup : '' };
 }
 /* Teyit işaretleri: tanınamayan anlatım / sonuç belgeye aynen yazılmaz; İK tespit diliyle yazar (işaret kalan belge onaylanamaz) */
 const TESPIT_TEYIT = 'tespit edilen davranışın somut tanımı — ne yapıldı ya da yapılmadı; yöneticinin anlatımı aynen değil, tespit diliyle yazılır (ör. “müşteriye yüksek sesle bağırdığı”)';
@@ -1112,6 +1467,9 @@ const SONUC_TEYIT = 'uygunsuzluğun doğurduğu olumsuz sonuç — yöneticinin 
 export function tespitParagrafi(t) {
   const e = eylemBilesenleri(t, true), b = e.b;
   const kim = 'Şirketimizde ' + (b.unvan ? b.unvan + ' olarak ' : '') + 'görev yapan ' + (b.ad || 'ilgili') + ' isimli çalışanın';
+  /* 17.12.2026: olay müdürün anlatımından 3. şahıs tespit diliyle ("… sattığı, … aldığı tespit edilmiştir") */
+  const oz = e.ozetAday ? olayOzeti(t, 3) : '';
+  if (oz) return [kim, zamanMetni(b), e.ortam].filter(Boolean).join(', ') + ', ' + oz + ' tespit edilmiştir.';
   const parca = [kim, zamanMetni(b), e.ortam, ucuncuSahis(e.hedef)].filter(Boolean);
   /* "… Satış salonu konumunda, Şirket prosedürü …": yer adı eylemle karışmasın */
   const on = parca.join(', ') + (/konumunda$/.test(parca[parca.length - 1]) ? ', ' : ' ');
@@ -1208,19 +1566,26 @@ function delilMetinden(t) {
 /** Olayın hukuki yorumu: { tanindi, isaret, secenekler: [{ v, ad, paragraflar }] }. Paragraflar savunma talebinde fiil cümlesinin
     ardından gelir; müdürün metni içlerinde AYNEN yer almaz. */
 export function olayYorumu(t) {
-  const { b, i, asil, isnat, ortam, hedef, eylemler, uslup, arac, genel, baskasi, baskasiAktor } = eylemBilesenleri(t, false);
-  const tanindi = !baskasi && (eylemler.length > 0 || asil.some((a) => i.eylem.indexOf(a) >= 0));
+  const { b, i, asil, isnat, ortam, hedef, eylemler, uslup, arac, genel, ozetAday, baskasi, baskasiAktor } = eylemBilesenleri(t, false);
+  /* 17.12.2026 kullanıcı kararı: olay müdürün anlatımından somut tespit diliyle ("… sattığınız, … aldığınız bildirilmiştir") */
+  const oz = ozetAday ? olayOzeti(t, 2) : '';
+  /* özet kuruldu ama hiçbir eylem tanınmadı, anlatımda kusur belirtisi yok ve müdür aykırı düzenlemeyi de bildirmedi ("aracı müşteriye
+     teslim ettiğiniz"): olay somut yazılır, ancak neyin uygunsuz olduğu belirsiz → savunma talebinde teyit işareti kalır (denetçi bulgusu) */
+  const ozKusursuz = !!oz && !i.eylem.length && !ekBilgi(t, 'kural') && !OZ_KUSUR.test(katla(oz));
+  const tanindi = !baskasi && ((!!oz && !ozKusursuz) || eylemler.length > 0 || asil.some((a) => i.eylem.indexOf(a) >= 0));
   const on = [zamanMetni(b), ortam, hedef].filter(Boolean).join(', ');
   /* araç olayının uzun cümlesinde yer adı eylemden virgülle ayrılır ("… PSA Servis konumunda, gözetiminizde bulunan …") */
   const ara = arac && /konumunda$/.test(on) ? ', ' : ' ';
   let olay;
-  if (eylemler.length) olay = 'Yöneticinizin bildirimine ve olay tespit tutanağına göre ' + on + ara + uslup + birlestir(eylemler) + ' bildirilmiştir.';
+  if (oz) olay = 'Yöneticinizin bildirimine ve olay tespit tutanağına göre ' + [zamanMetni(b), ortam].filter(Boolean).join(', ') + ', ' + oz + ' bildirilmiştir.';
+  else if (eylemler.length) olay = 'Yöneticinizin bildirimine ve olay tespit tutanağına göre ' + on + ara + uslup + birlestir(eylemler) + ' bildirilmiştir.';
   else if (asil.length && tanindi) olay = '';
   else olay = 'Yöneticinizin bildirimine ve olay tespit tutanağına göre ' + on + ' “' + b.konu + '” niteliğinde bir davranışta bulunduğunuz bildirilmiş olup olayın ayrıntıları ekteki olay tespit tutanağında yer almaktadır.';
   /* 08.12.2026: savunma talebinde uygunsuz durum somut yazılmadan belge gönderilmez — eylem tanınamadıysa teyit işareti (onay/PDF kilidi).
      Uyarı bildirimi `olay`ı işaretsiz kullanır (o aşamada savunma talebindeki düzeltilmiş anlatım esas alınır). */
-  const olayIstem = (!eylemler.length && !(asil.length && tanindi))
-    ? olay + ' ' + teyit(baskasi ? baskasiTeyit(baskasiAktor) : 'tespit edilen uygunsuz durumun somut tanımı — ne yapıldı ya da yapılmadı, hangi kurala aykırı, sonucu ne oldu') : olay;
+  const olayIstem = ozKusursuz ? olay + ' ' + teyit('bu davranışın neden uygunsuz olduğu — hangi kurala, talimata ya da görev gereğine aykırı olduğu (anlatımda kusurlu davranış açıkça yer almıyor)')
+    : (!oz && !eylemler.length && !(asil.length && tanindi))
+      ? olay + ' ' + teyit(baskasi ? baskasiTeyit(baskasiAktor) : 'tespit edilen uygunsuz durumun somut tanımı — ne yapıldı ya da yapılmadı, hangi kurala aykırı, sonucu ne oldu') : olay;
   /* sonuç + risk + işyeri düzeni (+ zarar varsa TBK m.400): A ve B'de ayrı paragraf, C'de kısa cümleler */
   const sk = sonucKalemleri(t), rk = arac ? riskArac(arac) : RISK[riskAnahtari(b.konu, i, isnat)];
   const tazmin = sk.zarar && b.konu !== 'Şirket varlığına zarar / kayıp';
@@ -1247,12 +1612,12 @@ export function olayYorumu(t) {
   const kayit = !kr.liste.length ? '' : (kr.turler.length ? 'Olaya ilişkin kayıt / belge: ' : 'Olaya ilişkin kayıt: ') + kr.liste.join('; ') + '.';
   /* araç olayında yasak kuralı tanındıysa düzenlemenin adıyla tam cümle (15.12.2026) */
   const kural = arac && arac.yasak ? arac.yasak : kuralAd ? 'Bildirime göre davranışın aykırı olduğu düzenleme: ' + kuralAd + '.' : '';
-  const kisa = (eylemler.length
+  const kisa = ((oz && !ozKusursuz) || eylemler.length
     ? olay.replace(/^Yöneticinizin bildirimine ve olay tespit tutanağına göre /, 'Bildirime göre ').replace(/ bildirilmiştir\.$/, ' bildirilmiş olup bu davranış ') + n[2] + ' kapsamında değerlendirilmektedir.'
     : (olayIstem ? olayIstem + ' ' : '') + 'Bildirilen davranış ' + n[2] + ' kapsamında değerlendirilmektedir.') + (kural ? ' ' + kural : '') + (kayit ? ' ' + kayit : '') + ' ' + riskK;
   const olayK = [olayIstem, kural, kayit].filter(Boolean).join(' ');
   return {
-    tanindi, isaret: i, olay, sonuc: sk, sonucMetni: sonuc, kayit, kayitlar, kural, risk: riskP, arac, genelKaldi: genel, baskasi, baskasiAktor, isg: !!isgP, isgD,
+    tanindi, isaret: i, olay, ozet: !!oz, sonuc: sk, sonucMetni: sonuc, kayit, kayitlar, kural, risk: riskP, arac, genelKaldi: genel && !oz, baskasi, baskasiAktor, isg: !!isgP, isgD,
     secenekler: YORUM_SECENEK.map((s) => ({ v: s.v, ad: s.ad, paragraflar: (s.v === 'C' ? [kisa] : [olayK, sonuc, riskP, isgP, s.v === 'A' ? n[0] : n[1]]).filter(Boolean) }))
   };
 }
@@ -1413,8 +1778,13 @@ export function kalinParcalar(s) {
   });
   return out.length ? out : [{ text: '', bold: false }];
 }
-/** Varsayılan uyarı türü: aynı konudan önceki savunma varsa "israr" (25/II-h), yoksa konunun türü */
-export function uyariTuruVarsayilan(t, onceki) { return ayniKonuOnceki(t, onceki).length ? 'israr' : uyariTuruOner(((t && t.olay) || {}).konu); }
+/** Varsayılan uyarı türü: aynı konudan önceki savunma varsa "israr" (25/II-h); görevle bağlantılı menfaat / sahtecilik anlatılıyorsa
+    "doğruluk ve bağlılık" (25/II-e, 17.12.2026); yoksa konunun türü */
+export function uyariTuruVarsayilan(t, onceki) {
+  if (ayniKonuOnceki(t, onceki).length) return 'israr';
+  const e = olayIsaretleri(t).eylem;
+  return e.indexOf('menfaat') >= 0 || e.indexOf('sahte') >= 0 ? 'dogruluk' : uyariTuruOner(((t && t.olay) || {}).konu);
+}
 
 /* ---------------------------------------------------------------- SONUÇLANDIRMA (10.12.2026 kullanıcı kararı)
    Savunma alındıktan (ya da süre dolduktan / imtinadan) sonra İK kararı savunmaSonuc/{id} belgesinde durur (YALNIZ İK ekibi okur ve
@@ -2148,6 +2518,15 @@ export function kontrolNotu(t, o = {}) {
   /* 15.12.2026 (gerçek talep): olay yalnız genel ifadelerle yazıldıysa İK uyarılır (belge kilitlenmez); araç olayını başka biri yaptıysa
      olay paragrafı teyit işaretiyle bırakılır ve İK uyarılır */
   if (yz.genelKaldi) riskler.push('Olay paragrafı yalnız genel ifadelerle kuruldu (ör. “görevin özensiz yapılması”, “Şirket varlığının zarar görmesi”): çalışan neye savunma vereceğini somut olarak bilmelidir (4857 m.19). Ne yapıldığını (hangi işlem, araç / parça / kayıt), nerede ve nasıl olduğunu paragrafa ekleyin ya da müdürden somut anlatım isteyin.');
+  /* 17.12.2026: olay müdürün anlatımından otomatik tespit diline çevrildi — İK olguları ve isnadı gözle kontrol eder */
+  if (yz.ozet) riskler.push('Olay paragrafı müdürün anlatımından tespit diline çevrilerek yazıldı (“… bildirilmiştir”; tutanakta “… tespit edilmiştir”; müdürün cümlesi aynen girmez, kanıt / şikâyet / sonuç cümleleri kendi paragraflarında). Göndermeden önce kontrol edin: tutar, tarih, kişi ve araç bilgileri anlatımla birebir mi; anlatılan her eylem gerçekten bu çalışana mı ait; ' + (yz.isaret.eylem.length ? 'nitelendirme (dayanak) olaya uyuyor mu.' : 'olay türü otomatik sınıflandırılamadığından nitelendirme konu seçimine (“' + (b.konu || 'Diğer') + '”) göre yazıldı — olaya uymuyorsa konuyu ya da hukuki yorum seçeneğini değiştirin.'));
+  if (!yz.baskasi && (yz.isaret.eylem.indexOf('menfaat') >= 0 || yz.isaret.eylem.indexOf('sahte') >= 0)) {
+    /* konuya göre gelen "tekrarında m.25/II-h ya da m.18" satırları bu olayda yanıltıcıdır: dayanak tek seferde m.25/II-e */
+    for (let i = dayanak.length - 1; i >= 0; i--) if (/25\/II-h|\bm\.18\b|^Tekrarında/.test(dayanak[i])) dayanak.splice(i, 1);
+    if (!dayanak.some((x) => /TBK m\.396/.test(x))) dayanak.push('6098 TBK m.396 (özen ve sadakat borcu).');
+    dayanak.push('4857 m.25/II-e: işverenin güvenini kötüye kullanma, doğruluk ve bağlılığa uymayan davranış (görevle bağlantılı kişisel menfaat, belgede sahtecilik). Yerleşik Yargıtay uygulamasında zararın miktarı belirleyici değildir; güvenin sarsılması yeterlidir. Tek seferde bile haklı neden olabildiğinden uyarı yerine fesih de değerlendirilebilir.');
+    riskler.push('Görevle bağlantılı menfaat / sahtecilik anlatılıyor: dayanak 4857 m.25/II-e (doğruluk ve bağlılık), uyarı türü de buna göre önerildi. Haklı fesih düşünülüyorsa m.26’daki 6 iş günlük süre olayın öğrenildiği tarihten işler; işçinin maddi çıkar sağladığı bu halde bir yıllık üst süre uygulanmaz. İddiayı belgeleyen kayıtları (dekont / hesap hareketi, kapora makbuzu, satış faturası ve sözleşmesi, müşteri beyanı) dosyaya ekleyin; suç teşkil edebilecek bir eylem varsa şikâyet hakkını hukuk danışmanıyla ayrıca değerlendirin.');
+  }
   const ba = yz.baskasiAktor;
   if (yz.baskasi && ba) riskler.push('Açıklamaya göre araç olayını ' + ba.yalin + ' gerçekleştirdi; çalışanın ' + ba.ile + ' bağı (ör. ' + ba.ad + ' gözetiminden sorumlu olduğu) açıklamada yazılı değil ve unvanı yönetici unvanı değil: ' + ba.ad + ' eylemi çalışana yüklenmedi, olay paragrafı teyit işaretiyle bırakıldı. Bağı müdürden netleştirip paragrafı yazın; çalışan yöneticiyse personel kaydındaki unvanını düzeltin (müdür, şef, direktör, amir, formen unvanlarında yönetim, gözetim ve denetim yükümlülüğü kendiliğinden yazılır).');
   else if (yz.baskasi) riskler.push('Açıklamaya göre araç olayını başka biri (stajyer / çırak / öğrenci, müşteri ya da başka bir çalışan) gerçekleştirmiş görünüyor ya da eylemin kime ait olduğu netleşmiyor: yanlış kişiye isnat olmaması için savunma talebinde eylem çalışana yüklenmedi, olay paragrafı teyit işaretiyle bırakıldı. Çalışanın bu olaydaki kendi eylemini ya da sorumluluğunu (ör. stajyerin gözetiminden sorumluysa gözetim ve denetim görevi) müdürden netleştirip paragrafı yazın.');

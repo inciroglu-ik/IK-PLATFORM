@@ -4,7 +4,10 @@
    1) PDF'in yazı katmanı (bilgisayarda yazılıp PDF'e basılmış ya da "aranabilir PDF" tarayan cihazlar) → doğrudan okunur.
    2) Yazı katmanı yoksa (taranmış görüntü) sayfa görüntüsünden OCR (Türkçe). Basılı yazı iyi okunur; el yazısında hata olabilir —
       ekranda düzenlenebilir alana gelir, İK belgeyle karşılaştırır.
-   Dönüş: [{ metin, kaynak: 'metin' | 'ocr', guven (0-100) }] (sayfa başına) */
+   Dönüş: [{ metin, kaynak: 'metin' | 'ocr', guven (0-100) }] (sayfa başına)
+   17.12.2026 (kullanıcı: el yazısı savunma "çöp" metne çevrildi): OCR güveni ve okunan metnin niteliği (metinNiteligi) düşükse sayfa
+   okunan metni GÖSTERMEZ; İK "Belgeye bakarak yaz" (pdfGorselleri: sayfa görüntüleri metin alanının yanında) ya da kurucu
+   "Claude ile oku" (Ajan Ofisi klasörü üzerinden Claude Code okur) seçer. */
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
 const PDFJS_ISCI = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 const TESSERACT = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
@@ -78,6 +81,46 @@ export async function pdfMetinleri(bytes, o = {}) {
     try { pdf.destroy(); } catch (e) { /* yok say */ }
   }
   return sayfalar;
+}
+
+/** PDF sayfalarını görüntüye çevirir ("Belgeye bakarak yaz" görünümü): { sayfalar: [{ src (JPEG data URL), en, boy }], toplam }.
+    o: { enFazlaSayfa (8), olcek (1.6) } */
+export async function pdfGorselleri(bytes, o = {}) {
+  await betikYukle(PDFJS, () => !!window.pdfjsLib);
+  const lib = window.pdfjsLib;
+  lib.GlobalWorkerOptions.workerSrc = PDFJS_ISCI;
+  const pdf = await lib.getDocument({ data: bytes, isEvalSupported: false }).promise;
+  const toplam = pdf.numPages, n = Math.min(toplam, o.enFazlaSayfa || 8), l = [];
+  try {
+    for (let i = 1; i <= n; i++) {
+      const sayfa = await pdf.getPage(i), vp = sayfa.getViewport({ scale: o.olcek || 1.6 });
+      const tuval = document.createElement('canvas');
+      tuval.width = Math.ceil(vp.width); tuval.height = Math.ceil(vp.height);
+      const cx = tuval.getContext('2d');
+      cx.fillStyle = '#fff'; cx.fillRect(0, 0, tuval.width, tuval.height);
+      await sayfa.render({ canvasContext: cx, viewport: vp }).promise;
+      l.push({ src: tuval.toDataURL('image/jpeg', 0.86), en: tuval.width, boy: tuval.height });
+      tuval.width = tuval.height = 0;
+    }
+  } finally { try { pdf.destroy(); } catch (e) { /* yok say */ } }
+  return { sayfalar: l, toplam };
+}
+
+/** Okunan metnin niteliği: sözcüklerin ne kadarı gerçek sözcüğe benziyor (0–1). El yazısından OCR çoğunlukla kısa, ünlüsüz, karışık
+    harfli / rakamlı parçalar üretir ("~~ |; l1 ŞgK"). { oran, sozcuk } */
+export function metinNiteligi(metin) {
+  const w = String(metin || '').split(/\s+/).map((x) => x.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '')).filter(Boolean);
+  if (!w.length) return { oran: 0, sozcuk: 0 };
+  const iyi = w.filter((x) => {
+    if (/^\d+([.,:/-]\d+)*$/.test(x)) return true;                          /* tarih, saat, tutar */
+    if (!/^[\p{L}’']+$/u.test(x)) return false;                              /* harf + rakam karışık */
+    const k = x.replace(/[’'].*$/, '');
+    if (k.length < 2) return /^[oO]$/.test(k);                               /* tek harf: yalnız "o" zamiri */
+    if (!/[aeıioöuüâîûAEIİOÖUÜÂÎÛ]/u.test(k)) return /^[A-ZÇĞİÖŞÜ]{2,5}$/u.test(k);   /* ünlüsüz: yalnız kısaltma (TL, SGK) */
+    if (/[^aeıioöuüâîûAEIİOÖUÜÂÎÛ]{4,}/u.test(k)) return false;              /* 4+ ünsüz yan yana */
+    return k === k.toLocaleLowerCase('tr') || k === k.toLocaleUpperCase('tr') || /^\p{Lu}\p{Ll}+$/u.test(k);   /* karışık büyük / küçük harf değil */
+  }).length;
+  return { oran: Math.round((iyi / w.length) * 100) / 100, sozcuk: w.length };
 }
 
 /** base64 parçalarından (Firestore tarama/x_i) Uint8Array */

@@ -5,18 +5,26 @@
      isler\<kimlik>.json      ofis → Claude Code
      sonuclar\<kimlik>.json   Claude Code → ofis (adım adım güncellenir)
      islenen\                 ofisin içe aktarıp kaldırdığı sonuçlar (arşiv)
+     okuma\<talepId>.pdf|.json  17.12.2026 Savunma Talepleri → Claude Code: el yazısı savunmanın okunması (kurucu, "Claude ile oku")
+     okuma\<talepId>-sonuc.json Claude Code → Savunma Talepleri: okunan metin (sayfa uygular; İK kaydedince dosyalar silinir)
    ============================================================================ */
 const DB_AD = 'ajan-ofisi-kopru', DEPO = 'tutamak', ANAHTAR = 'kok';
 
+/* tek bağlantı paylaşılır (17.12.2026: Savunma Talepleri izin beklerken 5 sn'de bir baslat() çağırır — her çağrıda yeni bağlantı birikmesin) */
+let DB_SOZ = null;
 function idb() {
-  return new Promise((coz) => {
+  if (DB_SOZ) return DB_SOZ;
+  DB_SOZ = new Promise((coz) => {
     try {
       const r = indexedDB.open(DB_AD, 1);
       r.onupgradeneeded = () => r.result.createObjectStore(DEPO);
-      r.onsuccess = () => coz(r.result); r.onerror = () => coz(null); r.onblocked = () => coz(null);
+      r.onsuccess = () => { const d = r.result; d.onversionchange = () => { d.close(); DB_SOZ = null; }; coz(d); };
+      r.onerror = () => coz(null); r.onblocked = () => coz(null);
       setTimeout(() => coz(null), 5000);   /* tarayıcı veritabanı yanıt vermezse köprü 'bağlı değil' sayılır */
     } catch (e) { coz(null); }
   });
+  DB_SOZ.then((d) => { if (!d) DB_SOZ = null; });   /* açılamadıysa sonraki çağrı yeniden dener */
+  return DB_SOZ;
 }
 async function tutamakAl() {
   const d = await idb(); if (!d) return null;
@@ -81,6 +89,10 @@ export function kopruKur() {
       return durum;
     },
     async isYaz(ad, veri) { await yaz('isler', guvenliAd(ad), JSON.stringify(veri, null, 2)); },
+    /* 17.12.2026 savunma okuma: okuma\ klasörü (PDF ikili yazılır: Blob / Uint8Array; iş ve sonuç JSON metin) */
+    async okumaYaz(ad, veri) { await yaz('okuma', guvenliAd(ad), veri); },
+    async okumaOku(ad) { try { const d = await alt('okuma'); return await (await (await d.getFileHandle(guvenliAd(ad))).getFile()).text(); } catch (e) { return null; } },
+    async okumaSil(ad) { try { const d = await alt('okuma'); await d.removeEntry(guvenliAd(ad)); } catch (e) { /* zaten yok */ } },
     /* Klasör köküne küçük durum dosyası (ör. ofis-durum.json: sayfanın sürümü; Claude Code okur) */
     async kokYaz(ad, metin) { const f = await kok.getFileHandle(guvenliAd(ad), { create: true }); const w = await f.createWritable(); await w.write(metin); await w.close(); },
     async dosyaVarMi(klasor, ad) { try { const d = await alt(klasor); await d.getFileHandle(guvenliAd(ad)); return true; } catch (e) { return false; } },
