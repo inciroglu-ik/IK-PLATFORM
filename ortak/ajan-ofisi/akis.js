@@ -653,11 +653,18 @@ export function akisKur({ sahne, beyin, veri, durum, kayit, bildir, kopru }) {
       return;
     }
     if (s.durum !== 'tamam' || !s.not) return;          /* henüz bitmedi */
+    /* 'video' (19.12.2026): notun içindeki ```json``` planı Videolar sekmesine düşer; plan okunamazsa not açılmaz */
+    const vp = s.tur === 'video' ? videoPlaniAyir(s.not.icerik || '') : null;
+    if (s.tur === 'video' && !vp) {
+      olay({ tur: 'hata', rol, metin: 'Video planı okunamadı (```json``` bloğu eksik ya da hatalı).' });
+      if (s.dosya) await kopru.arsivle(s.dosya).catch(() => {});
+      return;
+    }
     const c = calisan(rol);
     mesgulYap([rol], true);
     try {
       sahne.durum(rol, 'calisiyor'); await sahne.bekle(2000); sahne.durum(rol, 'bos');
-      const ek = {};
+      const ek = vp ? { plan: vp, baslik: s.not.baslik || vp.baslik } : {};
       await veri.notEkle(Object.assign({ tur: s.tur, rol, ad: c.ad, baslik: s.not.baslik || ((ZAMANLI_ISLER.find((z) => z.id === s.tur) || { ad: s.tur }).ad + ' · ' + trTarih()), icerik: s.not.icerik, kaynaklar: s.not.kaynaklar, maliyet: 0, kaynak: MOTOR_CC }, ek));
       if (ZAMANLI_ISLER.some((z) => z.id === s.tur) && s.anahtar) await veri.zamanTamam(s.tur, s.anahtar).catch(() => {});
       if (s.dosya) await kopru.arsivle(s.dosya).catch(() => {});

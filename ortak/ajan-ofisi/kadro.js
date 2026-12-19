@@ -7,7 +7,7 @@
    Kişisel veri YOK: çalışan adları kurgusaldır.
    ============================================================================ */
 
-export const SURUM = '2026-12-08.2';   /* 08.12 .2: ElevenLabs 401 gerçek nedeni (kota/izin/anahtar); 08.12: Savunma Talepleri video ekranları (sv-*); 27.11: Hukukçu = hukuk birimi talimatı; uyarı bildirimi işleri (alt:'uyari') + İK Kontrol Notu; .2: karşı taraf, arşiv, emsal */
+export const SURUM = '2026-12-19.1';   /* 19.12: 360 tanıtımı — hareketli anlatım sahneleri (cember/takvim/guvence/telefon), akıcı mod, d3-* ekranları, CC 'video' sonucu; 08.12 .2: ElevenLabs 401 gerçek nedeni (kota/izin/anahtar); 08.12: Savunma Talepleri video ekranları (sv-*); 27.11: Hukukçu = hukuk birimi talimatı; uyarı bildirimi işleri (alt:'uyari') + İK Kontrol Notu; .2: karşı taraf, arşiv, emsal */
 /* Ofis yeniden yapılanması (25.11.2026): iş kayıtlarına göre ekip işinde görev almayan 4 rol emekliye ayrıldı,
    yerlerine işin gerçek ihtiyacına göre 4 yeni uzman geldi. Kadroda bu işaret yoksa ofis açılışta yapılanmayı bir kez oynatır. */
 export const YAPILANMA = '2026-11-25b';   /* 25.11 öğleden sonra: + Hukukçu (savunma talepleri) */
@@ -442,9 +442,13 @@ export function kodBlogu(metin, dil) {
   const m = re.exec(String(metin || ''));
   return m ? m[1].trim() : '';
 }
-export const VIDEO_SAHNE_TURLERI = ['baslik', 'madde', 'rakam', 'ekran', 'kapanis', 'form', 'akis', 'tablo', 'karsilastirma', 'goruntu', 'canli', 'neden', 'sonuc'];
+/* 19.12.2026: hareketli anlatım sahneleri — cember (360 halkası), takvim (başlangıç + zaman çizelgesi), guvence (yalnız gelişim +
+   anonim ortalama), telefon (QR okut → anket telefonda) */
+export const VIDEO_SAHNE_TURLERI = ['baslik', 'madde', 'rakam', 'ekran', 'kapanis', 'form', 'akis', 'tablo', 'karsilastirma', 'goruntu', 'canli', 'neden', 'sonuc', 'cember', 'takvim', 'guvence', 'telefon'];
 /* Animasyonlu sahnelerin piktogramları (neden / sonuc) */
-export const VIDEO_IKONLARI = ['kagit', 'imza', 'saat', 'kagitsiz', 'kayit', 'goz'];
+export const VIDEO_IKONLARI = ['kagit', 'imza', 'saat', 'kagitsiz', 'kayit', 'goz', 'tekyon', 'balon', 'kor', 'cember', 'kilit', 'buyume'];
+/* takvim sahnesi adım simgeleri */
+export const VIDEO_MINIK_IKONLAR = ['kisiler', 'anket', 'gorusme', 'hedef', 'takip', 'rapor'];
 /* Gerçek ekran görüntüleri (ortak/ajan-ofisi/gorsel/<kimlik>.jpg, 1600x900, TAMAMEN SENTETİK veri; depo herkese açık).
    vurgu: önerilen vurgu kutusu (0-1 oranları). Yalnız bu listedeki kimlikler kullanılabilir. */
 export const VIDEO_GORSELLERI = {
@@ -511,7 +515,30 @@ export const VIDEO_GORSELLERI = {
   'sv-mudur-teblig': { aciklama: 'Müdür ekranı “Onaylandı · imza bekleniyor”: sağ kart (x .632 y .333 w .275 h .572) — tebliğ talimatı, Savunma talebi (PDF) ve Olay tespit tutanağı (PDF) düğmeleri (x .644 y .497 w .225 h .042), taranmış imzalı belge yükleme (x .644 y .58 w .249 h .051), imtina kutusu (x .644 y .648 w .249 h .063), Talebi tamamla (x .644 y .843 w .078 h .042)', vurgu: { x: 0.644, y: 0.497, w: 0.225, h: 0.042 } },
   'sv-mudur-yuklendi': { aciklama: 'Aynı müdür ekranı, imzalı PDF seçilmiş (dosya satırı x .644 y .58 w .249 h .051)', vurgu: { x: 0.644, y: 0.58, w: 0.249, h: 0.051 } },
   'sv-mudur-tamam': { aciklama: 'Müdür ekranı talep Tamamlandı: başlıkta durum, sağda Durum kartı “Tamamlandı · Direktöre bilgilendirme e-postası gönderildi” (x .632 y .333 w .275 h .125), altta bildirim (x .359 y .925 w .282 h .048)', vurgu: { x: 0.632, y: 0.333, w: 0.275, h: 0.125 } },
-  'sv-arsiv': { aciklama: 'İK › Savunma Arşivi: çalışan bazında tüm talepler — Cem Taslak, 2 talep (02.11 işe geç gelme Tamamlandı, 04.12 görev ve talimatlara aykırı davranış) (x .094 y .358 w .812 h .215)', vurgu: { x: 0.094, y: 0.358, w: 0.812, h: 0.215 } }
+  'sv-arsiv': { aciklama: 'İK › Savunma Arşivi: çalışan bazında tüm talepler — Cem Taslak, 2 talep (02.11 işe geç gelme Tamamlandı, 04.12 görev ve talimatlara aykırı davranış) (x .094 y .358 w .812 h .215)', vurgu: { x: 0.094, y: 0.358, w: 0.812, h: 0.215 } },
+  /* 19.12.2026 · 360 Derece Değerlendirme (kurgu kişiler: müdür Burak Prova, direktör Mehmet Deneme, 360 yöneticisi Ayşe Örnek;
+     tarayıcı saati 2027 takvimine kaydırılarak çekildi; üstte ÖRNEK VERİ işareti) — test\ik\d3_video_ekran_src.ps1, konumlar ekran_video\d3_konum.json */
+  'd3-portal': { aciklama: 'İK Portalı ana ekranı (satış müdürü, 2 Ocak 2027): 360 Derece Değerlendirme kutucuğu (x .505 y .31 w .17 h .267)', vurgu: { x: 0.505, y: 0.31, w: 0.17, h: 0.267 } },
+  'd3-benim-aday': { aciklama: 'Müdürün “Benim 360’ım” ekranı: 6 adımlı süreç şeridi, 2. adım Değerlendirici seçimi etkin (x .113 y .513 w .775 h .131), “Sıra sizde” satırı (x .113 y .672 w .775 h .058), Listemi düzenle düğmesi (x .809 y .685 w .071 h .033)', vurgu: { x: 0.113, y: 0.672, w: 0.775, h: 0.058 } },
+  'd3-liste': { aciklama: 'Değerlendirici listesi penceresi (üst): grup sayıları Yönetici 1 · Ekip 5 · Eş düzey 4 · Toplam 10 (x .245 y .168 w .51 h .024), “Liste tüm kurallara uygun” (x .245 y .204 w .51 h .039), kişi ekleme (x .245 y .28 w .342 h .042)', vurgu: { x: 0.245, y: 0.168, w: 0.51, h: 0.075 } },
+  'd3-liste-alt': { aciklama: 'Aynı pencere alta kaydırılmış: ekip üyeleri ve eş düzey listeleri, Yöneticime gönder düğmesi (x .663 y .918 w .092 h .042)', vurgu: { x: 0.663, y: 0.918, w: 0.092, h: 0.042 } },
+  'd3-yon-onay': { aciklama: 'Direktörün liste onay penceresi (alta kaydırılmış): not alanı dolu (x .245 y .8 w .51 h .082), Düzeltme iste (x .628 y .918), Onayla (x .708 y .918 w .048 h .042)', vurgu: { x: 0.708, y: 0.918, w: 0.048, h: 0.042 } },
+  'd3-ik-kesin': { aciklama: 'İK › Katılımcılar: “Hatasız listeleri kesinleştir (5)” düğmesi (x .189 y .429 w .147 h .038), katılımcı tablosu Y1 · E5 · Eş4 = 10, Uygun, Yönetici onayladı (x .113 y .57 w .775 h .37)', vurgu: { x: 0.113, y: 0.57, w: 0.775, h: 0.37 } },
+  'd3-takip-bos': { aciklama: 'İK › Anket Takibi (anket başı): Yanıt oranı %0 kartı (x .1 y .404 w .193 h .137), E-postası olan bekleyenlere gönder (x .1 y .56 w .188 h .038), Davet kartları (QR) yazdır (x .293 y .56 w .13 h .038), katılımcı bazında yanıt tablosu (x .113 y .702 w .775)', vurgu: { x: 0.1, y: 0.56, w: 0.323, h: 0.038 } },
+  'd3-qr': { aciklama: 'Kişiye özel davet kartları (QR) tam ekran: her kartta değerlendirici adı, değerlendireceği kişi, son gün, QR kod (ilk kart x .191 y .109 w .305 h .199)', vurgu: { x: 0.191, y: 0.109, w: 0.305, h: 0.199 } },
+  'd3-takip-dolu': { aciklama: 'Anket Takibi (8. gün): Yanıt oranı %82 · 41/50 değerlendirici · hedef %80 (x .1 y .404 w .193 h .137), Rapor eşiği sağlanan 5, tabloda grup bazında yanıt sayıları ve Hazır (x .113 y .702 w .775 h .37)', vurgu: { x: 0.1, y: 0.404, w: 0.193, h: 0.137 } },
+  'd3-rapor-uzun': { aciklama: 'UZUN (1600×3371) kişisel 360 raporu (Burak Prova): Özet göstergeleri (x .133 y .069 w .735 h .066), Yetkinlik profili 9 yetkinlik × grup çubukları (y .22 h .546), en güçlü / gelişime açık davranışlar (y .774 h .104), Kör noktalar ve gizli güçlü yönler (y .885 h .104; kör nokta listesi x .133 y .903 w .363 h .086)', vurgu: { x: 0.133, y: 0.885, w: 0.735, h: 0.104 } },
+  'd3-rapor-yorum': { aciklama: 'Raporun devamı: Açık uçlu yorumlar (sürdür / başla / bırak; x .133 y .033 w .735 h .601), Gelişim için öneriler 70-20-10 (y .663)', vurgu: { x: 0.133, y: 0.033, w: 0.735, h: 0.601 } },
+  'd3-plan-bos': { aciklama: 'Müdürün Gelişim planım formu BOŞ: yetkinlik seçimi (x .123 y .23 w .373 h .042), Neden bu alan (x .123 y .308 w .754 h .082), Hedef davranış (x .123 y .425 w .754 h .082), 70 iş içinde deneyim (y .543), 20 ilişki (y .66), 10 eğitim (y .778)', vurgu: { x: 0.123, y: 0.425, w: 0.754, h: 0.082 } },
+  'd3-plan-dolu': { aciklama: 'Aynı form DOLU (aynı kaydırma; alan konumları d3-plan-bos ile aynı), hedef tarih 31.07.2027', vurgu: { x: 0.123, y: 0.308, w: 0.754, h: 0.552 } },
+  'd3-yon-plan': { aciklama: 'Direktörün gelişim planı onay penceresi: planın tamamı, not alanı (x .245 y .725 w .51 h .082), Plan onayla düğmesi (x .688 y .843 w .067 h .042)', vurgu: { x: 0.688, y: 0.843, w: 0.067, h: 0.042 } },
+  'd3-takip-not': { aciklama: 'Takip notu penceresi (3. ay): dönem ve ilerleme seçimi (x .339 y .438 w .157 h .042), not (x .339 y .515 w .323 h .082), Kaydet (x .613 y .633 w .048 h .042)', vurgu: { x: 0.339, y: 0.515, w: 0.323, h: 0.082 } },
+  'd3-anket-ust': { aciklama: 'Değerlendiricinin anket sayfası (bilgisayar): değerlendirilen kişi kartı (x .279 y .325 w .441 h .06), rol bandı (y .4), güvence kutusu — yalnız gelişim, en az 3 kişilik grup ortalaması, 36 madde (x .279 y .466 w .441 h .167)', vurgu: { x: 0.279, y: 0.466, w: 0.441, h: 0.167 } },
+  'd3-anket-madde0': { aciklama: 'Anket maddeleri (puanlanmamış): 4 davranış maddesi, her biri 1-5 ölçek + Gözlemlemedim (1. madde x .279 y .208 w .441 h .125)', vurgu: { x: 0.279, y: 0.208, w: 0.441, h: 0.5 } },
+  'd3-anket-madde1': { aciklama: 'Aynı maddeler puanlanmış (5, 4, 4, 5); ilerleme 4 / 36 madde', vurgu: { x: 0.279, y: 0.208, w: 0.441, h: 0.5 } },
+  'd3-qr-kart': { aciklama: 'Tek davet kartı yakın plan (2x, telefon sahnesi için): QR kod kartın sağında (x .687 y .126 w .26 h .749 — kart görüntüsüne göre)', vurgu: { x: 0.687, y: 0.126, w: 0.26, h: 0.749 } },
+  'd3-tel-uzun': { aciklama: 'TELEFON (780×3324, uzun) anket sayfası puanlanmamış: üstte ilerleme şeridi, değerlendirilen kişi, güvence kutusu (y .294), ilk yetkinlik ve 4 madde (1. madde y .558); telefon sahnesinde kaydırılır', vurgu: { x: 0.08, y: 0.294, w: 0.841, h: 0.169 } },
+  'd3-tel-uzun2': { aciklama: 'Aynı telefon sayfası ilk 3 madde puanlanmış (5 · 4 · 4; düğmeler x .761 y .6 / x .59 y .705 / x .59 y .81, w .16 h .03); ilerleme 3 / 36', vurgu: { x: 0.59, y: 0.6, w: 0.33, h: 0.24 } }
 };
 const vOran = (v) => Math.max(0, Math.min(1, Number(v) || 0));
 const vMetin = (v, n) => String(v == null ? '' : v).slice(0, n);
@@ -527,6 +554,7 @@ export function videoPlaniAyir(metin) {
       const gorselVar = (g) => Object.prototype.hasOwnProperty.call(VIDEO_GORSELLERI, g);
       if (tur === 'goruntu' && !gorselVar(s.gorsel)) tur = 'madde';
       if (tur === 'canli' && !(Array.isArray(s.durumlar) && s.durumlar.some((d) => d && gorselVar(d.gorsel)))) tur = 'madde';
+      if (tur === 'telefon' && !(gorselVar(s.kart) && gorselVar(s.ekran))) tur = 'madde';
       const o = {
         tur, ust: vMetin(s.ust, 60), baslik: vMetin(s.baslik, 120), maddeler: vListe(s.maddeler, 5, 90),
         rakam: vMetin(s.rakam, 12), seslendirme: vMetin(s.seslendirme, 600), sure: Math.max(3, Math.min(20, Number(s.sure) || 7))
@@ -555,21 +583,61 @@ export function videoPlaniAyir(metin) {
         const zaman = (v) => Math.max(0, Math.min(20, Number(v) || 0));
         const kutuAl = (k) => { const x = vOran(k && k.x), y = vOran(k && k.y); return { x, y, w: Math.min(1 - x, vOran(k && k.w)), h: Math.min(1 - y, vOran(k && k.h)) }; };
         o.etiket = vMetin(s.etiket, 32); o.pencere = vMetin(s.pencere, 60);
-        o.durumlar = s.durumlar.filter((d) => d && gorselVar(d.gorsel)).slice(0, 4).map((d) => ({ gorsel: d.gorsel, t: zaman(d.t), gecis: Math.max(0.1, Math.min(2, Number(d.gecis) || 0.6)) })).sort((a, b) => a.t - b.t);
+        o.durumlar = s.durumlar.filter((d) => d && gorselVar(d.gorsel)).slice(0, 6).map((d) => ({ gorsel: d.gorsel, t: zaman(d.t), gecis: Math.max(0.1, Math.min(2, Number(d.gecis) || 0.6)) })).sort((a, b) => a.t - b.t);
         o.kamera = (Array.isArray(s.kamera) ? s.kamera : []).slice(0, 12).map((k) => ({ t: zaman(k && k.t), x: vOran(k && k.x), y: vOran(k && k.y), z: Math.max(1, Math.min(2.6, Number(k && k.z) || 1)) })).sort((a, b) => a.t - b.t);
         o.imlec = (Array.isArray(s.imlec) ? s.imlec : []).slice(0, 16).map((k) => ({ t: zaman(k && k.t), x: vOran(k && k.x), y: vOran(k && k.y), tik: !!(k && k.tik) })).sort((a, b) => a.t - b.t);
-        o.yazilar = (Array.isArray(s.yazilar) ? s.yazilar : []).slice(0, 6).map((k) => Object.assign(kutuAl(k), { t1: zaman(k && k.t1), t2: zaman(k && k.t2), bitis: zaman(k && (k.bitis || 20)), metin: vMetin(k && k.metin, 60) }));
+        o.yazilar = (Array.isArray(s.yazilar) ? s.yazilar : []).slice(0, 6).map((k) => Object.assign(kutuAl(k), { t1: zaman(k && k.t1), t2: zaman(k && k.t2), bitis: zaman(k && (k.bitis || 20)), metin: vMetin(k && k.metin, 120), ust: !!(k && k.ust) }));
         o.vurgular = (Array.isArray(s.vurgular) ? s.vurgular : []).slice(0, 6).map((k) => Object.assign(kutuAl(k), { t1: zaman(k && k.t1), t2: zaman(k && (k.t2 || 20)), etiket: vMetin(k && k.etiket, 40) }));
         o.tasimalar = (Array.isArray(s.tasimalar) ? s.tasimalar : []).slice(0, 3).map((k) => ({ t1: zaman(k && k.t1), t2: zaman(k && k.t2), kaynak: kutuAl(k && k.kaynak), hedef: { x: vOran(k && k.hedef && k.hedef.x), y: vOran(k && k.hedef && k.hedef.y) } }));
         o.bildirim = s.bildirim && typeof s.bildirim === 'object' ? { t: zaman(s.bildirim.t), metin: vMetin(s.bildirim.metin, 48), kaynak: { x: vOran(s.bildirim.kaynak && s.bildirim.kaynak.x), y: vOran(s.bildirim.kaynak && s.bildirim.kaynak.y) } } : null;
+        if (o.bildirim && s.bildirim.bitis != null && s.bildirim.bitis !== '') o.bildirim.bitis = zaman(s.bildirim.bitis);
+        if (o.bildirim && s.bildirim.zarf === false) o.bildirim.zarf = false;
       } else if (tur === 'neden' || tur === 'sonuc') {
         o.etiket = vMetin(s.etiket, 32);
-        o.ogeler = (Array.isArray(s.ogeler) ? s.ogeler : []).slice(0, 3).map((g) => ({ ikon: VIDEO_IKONLARI.indexOf(g && g.ikon) >= 0 ? g.ikon : 'kayit', etiket: vMetin(g && g.etiket, 40) }));
+        o.ogeler = (Array.isArray(s.ogeler) ? s.ogeler : []).slice(0, 3).map((g) => Object.assign({ ikon: VIDEO_IKONLARI.indexOf(g && g.ikon) >= 0 ? g.ikon : 'kayit', etiket: vMetin(g && g.etiket, 40) },
+          g && g.t != null && g.t !== '' ? { t: Math.max(0, Math.min(20, Number(g.t) || 0)) } : {}));
+        /* kapanis (19.12.2026): kartların altında tarih/slogan bandı */
+        if (s.kapanis && typeof s.kapanis === 'object' && s.kapanis.metin) o.kapanis = { metin: vMetin(s.kapanis.metin, 60), t: Math.max(0, Math.min(20, Number(s.kapanis.t) || 0)) };
+      } else if (tur === 'cember' || tur === 'takvim' || tur === 'guvence' || tur === 'telefon') {
+        /* 19.12.2026 hareketli anlatım sahneleri: yalnız kısa metinler, 0-20 sn zamanlar, 0-1 oranlar */
+        const zaman = (v) => (v == null || v === '' ? null : Math.max(0, Math.min(20, Number(v) || 0)));
+        const kutuAl = (k) => { const x = vOran(k && k.x), y = vOran(k && k.y); return { x, y, w: Math.min(1 - x, vOran(k && k.w)), h: Math.min(1 - y, vOran(k && k.h)) }; };
+        o.etiket = vMetin(s.etiket, 32);
+        if (tur === 'cember') {
+          o.merkez = vMetin(s.merkez, 24);
+          o.dugumler = (Array.isArray(s.dugumler) ? s.dugumler : []).slice(0, 4).map((d) => ({ ad: vMetin(d && d.ad, 24), alt: vMetin(d && d.alt, 28), n: Math.max(1, Math.min(5, Math.round(Number(d && d.n) || 1))),
+            yon: ['ust', 'sag', 'alt', 'sol'].indexOf(d && d.yon) >= 0 ? d.yon : 'ust', oz: !!(d && d.oz), t: zaman(d && d.t) }));
+          o.kiyas = zaman(s.kiyas);
+          if (Array.isArray(s.kiyasEtiket)) o.kiyasEtiket = vListe(s.kiyasEtiket, 2, 24);
+          if (s.liste && typeof s.liste === 'object') o.liste = { baslik: vMetin(s.liste.baslik, 40), ogeler: vListe(s.liste.ogeler, 10, 44), not: vMetin(s.liste.not, 44), t: zaman(s.liste.t) };
+        } else if (tur === 'takvim') {
+          const tr = s.tarih && typeof s.tarih === 'object' ? s.tarih : {};
+          o.tarih = { gun: vMetin(tr.gun, 2), ay: vMetin(tr.ay, 10), yil: vMetin(tr.yil, 4) };
+          if (s.rozet && typeof s.rozet === 'object') o.rozet = { metin: vMetin(s.rozet.metin, 40), alt: vMetin(s.rozet.alt, 60), kisi: Math.max(1, Math.min(8, Math.round(Number(s.rozet.kisi) || 6))), t: zaman(s.rozet.t) };
+          if (s.sonra && typeof s.sonra === 'object') o.sonra = { metin: vMetin(s.sonra.metin, 60), t: zaman(s.sonra.t) };
+          o.adimlar = (Array.isArray(s.adimlar) ? s.adimlar : []).slice(0, 6).map((a) => ({ ad: vMetin(a && a.ad, 30), sure: vMetin(a && a.sure, 24), ikon: VIDEO_MINIK_IKONLAR.indexOf(a && a.ikon) >= 0 ? a.ikon : 'kisiler', t: zaman(a && a.t) }));
+        } else if (tur === 'guvence') {
+          const sl = s.sol && typeof s.sol === 'object' ? s.sol : {}, sg = s.sag && typeof s.sag === 'object' ? s.sag : {};
+          o.sol = { baslik: vMetin(sl.baslik, 34), gelisim: vMetin(sl.gelisim, 16), yasak: vListe(sl.yasak, 4, 14), not: vMetin(sl.not, 56), t: zaman(sl.t), tGelisim: zaman(sl.tGelisim), tYasak: zaman(sl.tYasak) };
+          o.sag = { baslik: vMetin(sg.baslik, 34), havuz: vMetin(sg.havuz, 28), ortalama: vMetin(sg.ortalama, 6), esik: vMetin(sg.esik, 28), not: vMetin(sg.not, 56),
+            puanlar: (Array.isArray(sg.puanlar) ? sg.puanlar : []).slice(0, 5).map((v) => Math.max(1, Math.min(5, Math.round(Number(v) || 3)))), t: zaman(sg.t), tPuan: zaman(sg.tPuan), tKilit: zaman(sg.tKilit) };
+          if (!o.sag.puanlar.length) delete o.sag.puanlar;
+        } else {
+          o.kart = s.kart; o.ekran = s.ekran; o.ekran2 = gorselVar(s.ekran2) ? s.ekran2 : s.ekran;
+          if (s.qr && typeof s.qr === 'object') o.qr = kutuAl(s.qr);
+          o.okut = zaman(s.okut); o.acilis = zaman(s.acilis); o.telefon = zaman(s.telefon);
+          o.sabitUst = Math.max(0, Math.min(0.2, Number(s.sabitUst) || 0));
+          o.saat = vMetin(s.saat, 5); o.kameraMetin = vMetin(s.kameraMetin, 30);
+          o.kaydir = (Array.isArray(s.kaydir) ? s.kaydir : []).slice(0, 8).map((k) => ({ t: zaman(k && k.t) || 0, y: vOran(k && k.y) })).sort((a, b) => a.t - b.t);
+          o.dokun = (Array.isArray(s.dokun) ? s.dokun : []).slice(0, 6).map((k) => Object.assign(kutuAl(k), { t: zaman(k && k.t) || 0 })).sort((a, b) => a.t - b.t);
+          o.ciplar = (Array.isArray(s.ciplar) ? s.ciplar : []).slice(0, 6).map((c) => ({ metin: vMetin(c && c.metin, 32), alt: vMetin(c && c.alt, 40), t: zaman(c && c.t) }));
+        }
       }
       return o;
     });
     if (!sahneler.length) return null;
-    return { baslik: vMetin(p.baslik || 'Tanıtım', 100), tema: p.tema === 'acik' ? 'acik' : 'klasik', altyazi: p.altyazi === 'hep' ? 'hep' : 'oto', sahneler };
+    /* akici (19.12.2026): sahneler seslendirme süresine sıkıştırılır, aradaki boşluklar kısalır (video.js videoUret) */
+    return { baslik: vMetin(p.baslik || 'Tanıtım', 100), tema: p.tema === 'acik' ? 'acik' : 'klasik', altyazi: p.altyazi === 'hep' ? 'hep' : 'oto', akici: p.akici === true, sahneler };
   } catch (e) { return null; }
 }
 export function planTemizle(p) {
@@ -763,11 +831,14 @@ export function kadroKararlari(perf, kadro) {
 export const MOTOR_CC = 'claude-code', MOTOR_API = 'api';
 export const PROTOKOL = 'ajan-ofisi-cc-1';
 /* 'rakip' ve 'muhasebe' yalnız eski sonuç dosyaları için tanınır (yeni iş üretilmez) */
-export const CC_TURLERI = ['is', 'icerik', 'mevzuat', 'strateji', 'ofis', 'fikir', 'savunma', 'rakip', 'muhasebe'];
-export const CC_TUR_ROL = { icerik: 'icerik_avcisi', mevzuat: 'mevzuat_danismani', rakip: 'mevzuat_danismani', muhasebe: 'veri_analisti', strateji: 'ik_stratejisti', ofis: 'ofis_muduru', savunma: 'hukukcu' };
+/* 'video' (19.12.2026): ofis sahibinin sohbette istediği tanıtım videosunun planı doğrudan Videolar sekmesine düşer
+   (sonuç dosyası { tur:'video', durum:'tamam', not:{ baslik, icerik: plan md + ```json``` } }; biçim CLAUDE-OKU.md'de) */
+export const CC_TURLERI = ['is', 'icerik', 'mevzuat', 'strateji', 'ofis', 'fikir', 'savunma', 'video', 'rakip', 'muhasebe'];
+export const CC_TUR_ROL = { icerik: 'icerik_avcisi', mevzuat: 'mevzuat_danismani', rakip: 'mevzuat_danismani', muhasebe: 'veri_analisti', strateji: 'ik_stratejisti', ofis: 'ofis_muduru', savunma: 'hukukcu', video: 'video_editor' };
 export const CC_TUR_PANO = {
   icerik: 'Bugünkü içerik notunuz panoda.', mevzuat: 'Haftalık mevzuat bülteni panoya asıldı.', rakip: 'Haftalık rapor panoya asıldı.',
-  muhasebe: 'Harcama notu panoda.', strateji: 'Hedeflerin için stratejini hazırladım, panoda.', ofis: 'Ofis performans raporu panoda.'
+  muhasebe: 'Harcama notu panoda.', strateji: 'Hedeflerin için stratejini hazırladım, panoda.', ofis: 'Ofis performans raporu panoda.',
+  video: 'Tanıtım videosu hazır: Videolar sekmesinden dosyasını oluşturabilirsiniz.'
 };
 
 /* ---------------------------------------------------------------- FİKİR TURU (25.11.2026)
