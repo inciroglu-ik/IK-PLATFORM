@@ -730,6 +730,7 @@ service cloud.firestore {
     // Talebi yalnız İK ve "pidler" dizisindekiler (talep eden, direktör, İK Direktörü) görür. Onay zinciri talepAyar/zincir
     // kaydıyla birebir olmalıdır (talep eden direktörü ya da e-posta adresini değiştiremez). Onay kayıtlarında ad hesaptan,
     // zaman sunucudan doğrulanır. Geçmiş yalnız sonuna ekleme yapılarak büyür. Silme yok.
+    // (22.12.2026) İK KAYDI: İK ekibi talebi onay zinciri olmadan kaydeder; doğrudan CEO kararına düşer (ptIkKaydiYeni).
     match /talepKimlik/{h} {
       allow get: if ik() || (gecerli() && benimHid() == h);
       allow list: if ik();
@@ -842,6 +843,42 @@ service cloud.firestore {
         && y.gecmis is list && y.gecmis.size() == 1 && ptOlayGecerli(y.gecmis[0])
         && y.sonBildirim is string && y.sonBildirim.size() <= 40;
     }
+    // İK KAYDI (22.12.2026, kullanıcı kararı): İK ekibi (ik rolü) talebi onay zinciri OLMADAN kaydeder. Departman
+    // ortak/personel-talep.js DEPARTMANLAR listesinden zorunlu seçilir; direktör ve İK Direktörü aşaması yoktur, e-posta
+    // gönderilmez (sonBildirim boş); talep doğrudan CEO kararına düşer (kararı İK işaretler: ptKarar 'ceo').
+    // Zincir alanı boş yer tutucudur; görünürlük yalnız kaydeden (+ tüm İK). "ikKaydi" bayrağı sonradan değiştirilemez;
+    // bu taleplerde zincirli yeniden gönderim ve zincir yenileme yoktur.
+    function ptBosZincir() {
+      return { 'direktor': { 'pid': '', 'ad': '', 'eposta': '' }, 'ik': { 'pid': '', 'ad': '', 'eposta': '' }, 'ceo': { 'ad': '' } };
+    }
+    function ptIkKaydiMi(o) { return o.get('ikKaydi', false) == true; }
+    function ptIkDepartman(y) {
+      return y.depKey is string && y.depKey.matches('[A-Z0-9_]{1,120}')
+        && metin(y.departman, 60) && y.departman.size() > 0 && y.bolum in ['Satış', 'Servis', 'İdari'];
+    }
+    function ptIkKaydiYeni(y) {
+      return ik()
+        && y.keys().hasOnly(ptAlanlar().concat(['ikKaydi'])) && y.keys().hasAll(ptAlanlar().concat(['ikKaydi']))
+        && y.ikKaydi == true
+        && metin(y.no, 20) && y.no.size() > 0
+        && y.talepEden is map && y.talepEden.keys().hasOnly(['pid', 'ad', 'unvan'])
+        && ptPid(ptBen()) && y.talepEden.pid == ptBen() && y.talepEden.ad == hesap().ad && metin(y.talepEden.unvan, 120)
+        && ptFormGecerli(y.form) && ptIkDepartman(y)
+        && y.zincir == ptBosZincir() && y.pidler == [y.talepEden.pid]
+        && y.durum == 'ceo' && y.onaylar is map && y.onaylar.size() == 0
+        && y.ikDeg is map && y.ikDeg.size() == 0 && y.surum == 1
+        && y.olusturma == request.time && y.guncelleme == request.time
+        && y.gecmis is list && y.gecmis.size() == 1 && ptOlayGecerli(y.gecmis[0])
+        && y.sonBildirim == '';
+    }
+    // CEO revize isterse kaydeden düzeltip yeniden CEO kararına alır (zincir, görünürlük, kaydeden değişmez)
+    function ptIkYenidenGonder(o, s) {
+      return ptIkKaydiMi(o) && ik() && o.durum == 'revize' && o.talepEden.pid == ptBen()
+        && ptDegisen(o, s, ['durum', 'depKey', 'departman', 'bolum', 'form', 'onaylar', 'gecmis', 'surum', 'guncelleme'])
+        && ptFormGecerli(s.form) && ptIkDepartman(s)
+        && s.durum == 'ceo' && s.onaylar is map && s.onaylar.size() == 0
+        && s.surum == o.surum + 1;
+    }
     function ptIkYetkili(o) { return ik() || o.zincir.ik.pid == ptBen(); }
     function ptDegisen(o, s, izinli) { return s.diff(o).affectedKeys().hasOnly(izinli); }
     function ptGecisler() {
@@ -875,7 +912,7 @@ service cloud.firestore {
     }
     // Revize istenen talebi talep eden düzeltip yeniden gönderir: zincir güncel ayardan, onaylar baştan
     function ptYenidenGonder(o, s) {
-      return o.durum == 'revize' && o.talepEden.pid == ptBen()
+      return !ptIkKaydiMi(o) && o.durum == 'revize' && o.talepEden.pid == ptBen()
         && ptDegisen(o, s, ['durum', 'depKey', 'departman', 'bolum', 'form', 'ikDeg', 'zincir', 'pidler', 'onaylar', 'gecmis',
                             'surum', 'guncelleme', 'sonBildirim'])
         && ptFormGecerli(s.form) && ptZincirGecerli(s) && ptBaslangic(s)
@@ -895,20 +932,22 @@ service cloud.firestore {
     }
     // Zincir yenileme (İK): yalnız henüz imzalanmamış aşamalar değişebilir (imza atanın adı ve görünürlüğü korunur)
     function ptZincirYenile(o, s) {
-      return ik() && o.durum in ['direktor', 'ik', 'ceo']
+      return ik() && !ptIkKaydiMi(o) && o.durum in ['direktor', 'ik', 'ceo']
         && ptDegisen(o, s, ['zincir', 'pidler', 'gecmis', 'guncelleme'])
         && ptZincirGecerli(s)
         && (o.durum == 'direktor' || s.zincir.direktor == o.zincir.direktor)
         && (o.durum != 'ceo' || s.zincir.ik == o.zincir.ik);
     }
     function ptGuncelleme(o, s) {
-      return s.keys().hasOnly(ptAlanlar()) && s.keys().hasAll(ptAlanlar())
+      return s.keys().hasOnly(ptAlanlar().concat(['ikKaydi'])) && s.keys().hasAll(ptAlanlar())
+        && s.get('ikKaydi', false) == o.get('ikKaydi', false)
         && s.guncelleme == request.time && ptGecmisEk(o, s)
-        && (ptKarar(o, s) || ptYenidenGonder(o, s) || ptIptal(o, s) || ptCeoyaGeriAl(o, s) || ptZincirYenile(o, s));
+        && (ptKarar(o, s) || ptYenidenGonder(o, s) || ptIkYenidenGonder(o, s) || ptIptal(o, s) || ptCeoyaGeriAl(o, s) || ptZincirYenile(o, s));
     }
     match /personelTalepFormlari/{id} {
       allow get, list: if ik() || (gecerli() && ptBen() in resource.data.pidler);
-      allow create: if yonetim() && ptYeniTalep(request.resource.data);
+      // İK kaydı (zincirsiz) önce denenir: onay zinciri ayarı hiç kaydedilmemişse ptYeniTalep get hatası verir (RED)
+      allow create: if yonetim() && (ptIkKaydiYeni(request.resource.data) || ptYeniTalep(request.resource.data));
       allow update: if gecerli() && ptGuncelleme(resource.data, request.resource.data);
       allow delete: if false;
     }

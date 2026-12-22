@@ -131,6 +131,24 @@ export const talepNo = (id, d = new Date()) => 'PT-' + String(d.getFullYear()).s
 /** Talebi görebilecek hesaplar (kural da birebir aynı diziyi ister). CEO sisteme girmez; CEO kararını İK işaretler. */
 export const pidler = (talepEdenPid, zincir) => [talepEdenPid, zincir.direktor.pid, zincir.ik.pid];
 
+/* ---------------------------------------------------------------- İK kaydı (22.12.2026)
+   Kullanıcı kararı: İnsan Kaynakları ekibi (İK rolü) talep girerken onay zinciri UYGULANMAZ. Departman aşağıdaki listeden
+   zorunlu seçilir; direktör ve İK Direktörü aşaması yoktur, e-posta gönderilmez; talep doğrudan CEO kararına düşer
+   (kararı İK işaretler). Liste 17.10 organizasyon şemasındaki departman / bölüm yapısıdır (onay zinciri dosyasındaki
+   27 departman + İcra Kurulu). Kişi bilgisi içermez. Kural: guvenlik/firestore.rules → ptIkKaydiYeni / ptIkYenidenGonder. */
+export const BOLUMLER = ['Satış', 'Servis', 'İdari'];
+export const DEPARTMANLAR = [
+  ['2. EL', 'Satış'], ['ARJ', 'Satış'], ['BMW', 'Satış'], ['BPS', 'Satış'], ['CITROEN', 'Satış'], ['FIAT', 'Satış'], ['FİLO', 'Satış'],
+  ['HONDA', 'Satış'], ['JAECOO', 'Satış'], ['MINI', 'Satış'], ['OPEL', 'Satış'], ['PEUGEOT', 'Satış'],
+  ['BMW', 'Servis'], ['D-EXPERT', 'Servis'], ['FIAT', 'Servis'], ['HASAR', 'Servis'], ['HONDA', 'Servis'], ['JAECOO', 'Servis'],
+  ['PSA', 'Servis'], ['YIKAMA, TESLİMAT VE SHOWROOM BİRİMİ', 'Servis'],
+  ['BİLGİ İŞLEM', 'İdari'], ['DENETİM', 'İdari'], ['FİNANS', 'İdari'], ['İCRA KURULU', 'İdari'], ['İNSAN KAYNAKLARI', 'İdari'],
+  ['MALİ İŞLER', 'İdari'], ['PAZARLAMA', 'İdari'], ['SATIN ALMA', 'İdari']
+].map(([ad, bolum]) => ({ k: depKey(ad, bolum), ad, bolum }));
+export const ikDepartmani = (k) => DEPARTMANLAR.find((d) => d.k === k) || null;
+/** İK kaydında zincir alanı boş yer tutucudur (kuraldaki ptBosZincir ile birebir) */
+export const bosZincir = () => ({ direktor: { pid: '', ad: '', eposta: '' }, ik: { pid: '', ad: '', eposta: '' }, ceo: { ad: '' } });
+
 /* ---------------------------------------------------------------- form */
 export function formBos() {
   return {
