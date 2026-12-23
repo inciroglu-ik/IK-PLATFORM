@@ -873,9 +873,9 @@ async function gonderTikla(btn) {
     O.bildirim(ikKayit ? 'Talep kaydedildi; CEO kararı bekleniyor.' : 'Talep gönderildi.');
     git('#/talep/' + id);
   } catch (e) {
-    MESGUL = false; btn.disabled = false; btn.querySelector('span').textContent = 'Yeniden dene';
     console.error(e);
-    const metin = await yazimHatasi(e);
+    const metin = await yazimHatasi(e);   /* kural sürümü yoklanırken düğme kilitli kalır (çift gönderim olmaz) */
+    MESGUL = false; btn.disabled = false; btn.querySelector('span').textContent = 'Yeniden dene';
     modal({ baslik: ikKayit ? 'Talep kaydedilemedi' : 'Talep gönderilemedi', govde: O.el('div', { text: metin + ' Formunuz bu cihazda saklandı.' }), dugmeler: [{ metin: 'Tamam', sinif: 'btn-lacivert' }] });
   }
 }
@@ -1119,8 +1119,10 @@ async function kararGonder(t, asama, adina, btn, hataEl) {
     O.bildirim('Kararınız kaydedildi.');
     ciz();
   } catch (e) {
+    console.error(e);
+    const metin = await yazimHatasi(e);   /* kural sürümü yoklanırken düğme kilitli kalır */
     MESGUL = false; btn.disabled = false; btn.querySelector('span').textContent = 'Kararı kaydet';
-    console.error(e); hataEl.textContent = await yazimHatasi(e);
+    hataEl.textContent = metin;
   }
 }
 /** Karar (kural: ptKarar) — tek işlemde talep + gerekirse e-posta + CEO onayında açık pozisyon */

@@ -873,11 +873,11 @@ service cloud.firestore {
         && y.gecmis is list && y.gecmis.size() == 1 && ptOlay(y.gecmis[0], h)
         && ptFormGecerli(y.form);
     }
-    // Yeni talep: geçerli hesap; İK kaydı (zincirsiz) önce denenir, olmazsa zincirli talep
+    // Yeni talep: geçerli hesap + biçimi doğru talep kimliği; İK kaydı (zincirsiz) önce denenir, olmazsa zincirli talep
     function ptYeniKayit(y) {
       let h = hesap();
       let ben = ptBen();
-      return ptGecerliH(h) && (ptIkKaydiYeni(y, h, ben) || ptYeniTalep(y, h, ben));
+      return ptGecerliH(h) && ptPid(ben) && (ptIkKaydiYeni(y, h, ben) || ptYeniTalep(y, h, ben));
     }
     // CEO revize isterse kaydeden düzeltip yeniden CEO kararına alır (zincir, görünürlük, kaydeden değişmez)
     function ptIkYenidenGonder(o, s, h, ben) {
@@ -947,16 +947,18 @@ service cloud.firestore {
         && (o.durum == 'direktor' || s.zincir.direktor == o.zincir.direktor)
         && (o.durum != 'ceo' || s.zincir.ik == o.zincir.ik);
     }
-    // Her güncelleme: geçerli hesap, hiçbir alan silinmez, geçmiş yalnız sona eklenir, "ikKaydi" değişmez. Her dalın ptDegisen
-    // listesinde yalnız ptAlanlar() alanları vardır: bilinmeyen alan (ve "ikKaydi") eklenemez, değiştirilemez, silinemez.
+    // Her güncelleme: geçerli hesap + biçimi doğru talep kimliği, hiçbir alan silinmez, geçmiş yalnız sona eklenir, "ikKaydi"
+    // değişmez. Her dalın ptDegisen listesinde yalnız ptAlanlar() alanları vardır: bilinmeyen alan (ve "ikKaydi") eklenemez,
+    // değiştirilemez, silinemez. İptal (durum 'iptal') yalnız ptIptal ile kabul edilir ve İLK sırada denenir: öteki dallar iptal
+    // yazımında alan okuma hatası verebilir (ör. onaylar[aşama] yok), sonuç o hataya bağlı kalmasın.
     function ptGuncelleme(o, s) {
       let h = hesap();
       let ben = ptBen();
-      return ptGecerliH(h) && s.keys().hasAll(ptAlanlar())
+      return ptGecerliH(h) && ptPid(ben) && s.keys().hasAll(ptAlanlar())
         && s.get('ikKaydi', false) == o.get('ikKaydi', false)
         && s.guncelleme == request.time && ptGecmisEk(o, s, h)
-        && (ptKarar(o, s, h, ben) || ptYenidenGonder(o, s, h, ben) || ptIkYenidenGonder(o, s, h, ben)
-            || ptIptal(o, s, h, ben) || ptCeoyaGeriAl(o, s, h, ben) || ptZincirYenile(o, s, h));
+        && (ptIptal(o, s, h, ben) || ptKarar(o, s, h, ben) || ptYenidenGonder(o, s, h, ben) || ptIkYenidenGonder(o, s, h, ben)
+            || ptCeoyaGeriAl(o, s, h, ben) || ptZincirYenile(o, s, h));
     }
     match /personelTalepFormlari/{id} {
       allow get, list: if ik() || (gecerli() && ptBen() in resource.data.pidler);
@@ -1012,7 +1014,7 @@ service cloud.firestore {
     function apGuncelle(o, y) {
       let h = hesap();
       return ptGecerliH(h) && apGecerli(y)
-        && (h.roller.hasAny(['ik']) || o.ikPid == ptBen())
+        && (h.roller.hasAny(['ik']) || (o.ikPid != '' && o.ikPid == ptBen()))
         && y.diff(o).affectedKeys().hasOnly(['durum', 'kanallar', 'ikNot', 'alinanKisi', 'baslama', 'guncelleme', 'kapanis', 'gecmis'])
         && (y.gecmis == o.gecmis || ptGecmisEk(o, y, h));
     }
@@ -1024,9 +1026,10 @@ service cloud.firestore {
     }
     // Kural sürümü yoklaması (23.12.2026): Personel Talepleri sayfası bir yazım "yetki yok" ile reddedilince bu adresi okur.
     // Okunabiliyorsa Firebase'deki kural bu dosyanın sürümündedir (belge yoktur; yalnız izin denetlenir), okunamıyorsa eskidir.
+    // Yalnız oturum aranır (gecerli() DEĞİL): hesap kapandığı için reddedilen yazımda sayfa yanlışlıkla "kural eski" demesin.
     // Personel Talepleri bölümü her değiştiğinde sürüm adı burada VE personel-talep.html KURAL_SURUM'da birlikte değiştirilir.
     match /kuralSurum/{s} {
-      allow get: if s == 'pt-2026-12-23' && gecerli();
+      allow get: if s == 'pt-2026-12-23' && request.auth != null;
     }
 
     // ====================================================== AJAN OFİSİ (14.11.2026) — YALNIZ OFİS SAHİBİ
