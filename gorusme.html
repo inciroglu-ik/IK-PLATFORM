@@ -1222,7 +1222,7 @@ function raporAnlatimi(oz, { konu, olumluAdlar, nedenYeri }) {
   }
   if (oz.tarihsiz) y(oz.tarihsiz === oz.toplam ? ' Görüşme tarihleri yazılmamış.' : ' ' + oz.tarihsiz + ' kayıtta görüşme tarihi yazılmamış.');
   if (oz.sayac.olumlu) { y(' '); y(oz.sayac.olumlu + ' aday olumlu sonuçlandı', true); y(olumluAdlar && olumluAdlar.length ? ': ' + olumluAdlar.join(', ') + '.' : '.'); }
-  else if (!oz.suren && oz.sayac[''] !== oz.toplam) { y(' '); y('Olumlu sonuçlanan aday olmadı.', true); }
+  else if (oz.gorusulen && !oz.suren && oz.sayac[''] !== oz.toplam) { y(' '); y('Olumlu sonuçlanan aday olmadı.', true); }
   if (oz.sayac.olumsuz) { y(' '); y(oz.sayac.olumsuz + ' aday olumsuz sonuçlandı', true); y('; nedenleri ' + nedenYeri + ' yer alıyor.'); }
   if (oz.suren) {
     const d = [oz.sayac.beklemede ? oz.sayac.beklemede + ' beklemede' : '', oz.sayac.ikinci ? oz.sayac.ikinci + ' ikinci görüşme' : ''].filter(Boolean).join(', ');
