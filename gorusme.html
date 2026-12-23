@@ -183,6 +183,89 @@ body.gorusme #kaputYuva:empty { display: none; }
 .gd-cv-dugmeler .btn { height: 32px; padding: 0 11px; font-size: 12.5px; }
 .gd-cv-not { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; font-weight: 500; color: var(--uy-700); }
 .gd-cv-not .gd-temizle-btn { padding: 2px 0; }
+/* ---- RAPOR SAHNESİ (23.12.2026): tam ekran, buğulu arka plan (Savunma seçim sahnesiyle aynı dil); iki kart: Genel rapor ·
+   Pozisyon bazında rapor (en çok 2 pozisyon). Kartlar "Rapor indir" düğmesinin yerinden büyüyerek açılır. */
+.gd-sahne { position: fixed; inset: 0; z-index: var(--z-modal, 400); overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: clamp(14px, 2.2vh, 22px);
+  padding: clamp(16px, 3.4vh, 36px) clamp(14px, 3vw, 44px) clamp(14px, 2.6vh, 26px);
+  background: linear-gradient(180deg, rgba(10, 20, 36, .52) 0%, rgba(10, 20, 36, .44) 45%, rgba(10, 20, 36, .68) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15); animation: gdSahneAc .3s ease-out both; }
+.gd-sahne.kapaniyor { animation: gdSahneKapa .24s ease-in both; pointer-events: none; }
+@keyframes gdSahneAc { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gdSahneKapa { from { opacity: 1; } to { opacity: 0; } }
+@keyframes gdDon { to { transform: rotate(360deg); } }
+html.gd-sahne-kilit { overflow: hidden; }
+.gd-sahne-ust { width: 100%; max-width: 1120px; margin: 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; color: #fff; }
+.gd-sahne-etiket { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .8); }
+.gd-sahne-ust h2 { margin: 4px 0 6px; font: 600 clamp(22px, 2.6vw, 32px)/1.15 var(--font-serif); color: #fff; letter-spacing: -.01em; }
+.gd-sahne-ust p { margin: 0; max-width: 780px; font-size: 13.5px; line-height: 1.55; color: rgba(255, 255, 255, .88); }
+.gd-sahne-kapat { flex: none; display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; transition: background-color .15s; }
+.gd-sahne-kapat:hover { background: rgba(255, 255, 255, .2); }
+.gd-sahne-kapat:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.gd-sahne-kapat svg { width: 18px; height: 18px; }
+.gd-sahne-kartlar { width: 100%; max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); align-items: stretch; }
+.gd-sahne-kart { position: relative; display: flex; flex-direction: column; min-width: 0; background: #fff; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 28px 70px rgba(4, 10, 22, .38), 0 0 0 1px rgba(255, 255, 255, .5); transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s, opacity .3s; }
+.gd-sahne-kart:hover { transform: translateY(-3px); box-shadow: 0 36px 80px rgba(4, 10, 22, .45), 0 0 0 1px rgba(255, 255, 255, .6); }
+.gd-sahne-kart.secilen { transform: scale(1.012); box-shadow: 0 40px 90px rgba(4, 10, 22, .5), 0 0 0 3px #fff; }
+.gd-sahne-kart.geri { opacity: .45; transform: scale(.985); }
+.gd-sahne-kart-ust { display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 14px; padding: 18px 20px 14px; border-bottom: 1px solid var(--cizgi-1); background: linear-gradient(180deg, var(--n-50), #fff); }
+.gd-sahne-ikon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: var(--lac-800); color: #fff; box-shadow: 0 8px 18px rgba(18, 38, 74, .25); }
+.gd-sahne-ikon svg { width: 22px; height: 22px; }
+.gd-sahne-kart h3 { margin: 0; font-size: 17px; line-height: 1.3; color: var(--metin-marka); }
+.gd-sahne-kart-altad { display: block; margin-top: 3px; font-size: 12.5px; color: var(--metin-3); }
+.gd-sahne-govde { flex: 1; display: grid; gap: 12px; align-content: start; padding: 16px 20px 4px; font-size: 13.5px; line-height: 1.55; color: var(--metin-2); }
+.gd-sahne-icerik { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+.gd-sahne-icerik li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 9px; color: var(--metin-1); }
+.gd-sahne-icerik li svg { width: 16px; height: 16px; margin-top: 2px; color: var(--ok-600); }
+.gd-sahne-icerik li b { font-weight: 600; }
+.gd-sahne-olcu { display: flex; flex-wrap: wrap; gap: 6px; }
+.gd-sahne-olcu span { display: inline-flex; align-items: baseline; gap: 5px; padding: 5px 11px; border-radius: 999px; background: var(--n-50); border: 1px solid var(--cizgi-1); font-size: 12px; color: var(--metin-2); }
+.gd-sahne-olcu b { font-size: 13px; color: var(--metin-1); font-variant-numeric: tabular-nums; }
+.gd-sahne-kart-alt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 12px; padding: 14px 20px 16px; border-top: 1px solid var(--cizgi-1); background: #f8f9fb; }
+.gd-sahne-kart-alt .sol { flex: 1 1 160px; min-width: 0; font-size: 12.5px; line-height: 1.45; color: var(--metin-3); overflow-wrap: anywhere; }
+.gd-sahne-kart-alt .btn { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; }
+.gd-sahne-kart-alt .btn svg { width: 15px; height: 15px; }
+.gd-sahne .btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; transform: none; }
+.gd-sahne .btn[aria-busy="true"] { cursor: progress; }
+.gd-donen { width: 14px; height: 14px; flex: none; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: gdDon .8s linear infinite; }
+.gd-sahne-hata { color: var(--ht-700); font-size: 13px; }
+.gd-sahne-hata:empty { display: none; }
+.gd-sahne-ipucu { text-align: center; font-size: 12px; color: rgba(255, 255, 255, .8); animation: gdSahneAc .4s .5s both; }
+.gd-sahne-ipucu kbd { display: inline-block; min-width: 18px; padding: 1px 6px; margin: 0 2px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, .38); font: 600 11px var(--font-sans); color: #fff; }
+/* pozisyon seçimi (kartın içinde; en çok 2) */
+.gd-rapor-ust { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; color: var(--metin-2); }
+.gd-rapor-sayac { font-weight: 600; color: var(--metin-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gd-rapor-ara { max-width: none; flex: none; }
+.gd-rapor-ara .girdi { height: 38px; font-size: 13.5px; }
+.gd-rapor-liste { display: grid; gap: 5px; align-content: start; max-height: min(300px, 36vh); overflow: auto; padding: 2px; margin: 0 -2px; scrollbar-width: thin; }
+.gd-rapor-oge { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 7px 12px; border: 1px solid var(--cizgi-1); border-radius: 11px; background: #fff; cursor: pointer; transition: border-color .12s, background-color .12s, box-shadow .12s; }
+.gd-rapor-oge:hover { border-color: var(--cizgi-3); background: var(--n-25); }
+.gd-rapor-oge input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--lac-800); cursor: inherit; }
+.gd-rapor-oge .ad { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.gd-rapor-oge .ad b { font-size: 13.5px; font-weight: 600; color: var(--metin-1); overflow-wrap: anywhere; line-height: 1.3; }
+.gd-rapor-oge .ad small { font-size: 11.5px; color: var(--metin-3); font-variant-numeric: tabular-nums; }
+.gd-rapor-oge .n { flex: none; font-size: 12px; font-weight: 700; color: var(--metin-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gd-rapor-oge.secili { border-color: var(--lac-800); background: var(--lac-50); box-shadow: inset 0 0 0 1px var(--lac-800); }
+.gd-rapor-oge.kapali { opacity: .45; cursor: not-allowed; }
+.gd-rapor-oge:has(input:focus-visible) { box-shadow: var(--odak-halkasi); }
+.gd-rapor-ipucu { font-size: 12px; line-height: 1.5; color: var(--uy-700); }
+.gd-rapor-ipucu:empty { display: none; }
+.gd-rapor-bos { font-size: 12.5px; color: var(--metin-3); padding: 6px 2px; }
+@media (max-width: 860px) {
+  .gd-sahne-kartlar { grid-template-columns: minmax(0, 1fr); }
+  .gd-sahne-kart:hover { transform: none; }
+  .gd-sahne-ipucu .klavye { display: none; }
+}
+@media (max-width: 560px) {
+  .gd-sahne { padding: 12px 10px; }
+  .gd-sahne-ust h2 { font-size: 21px; }
+  .gd-sahne-kart-ust { grid-template-columns: 40px minmax(0, 1fr); padding: 14px 14px 12px; }
+  .gd-sahne-ikon { width: 40px; height: 40px; }
+  .gd-sahne-govde { padding: 14px 14px 4px; }
+  .gd-sahne-kart-alt { padding: 12px 14px 14px; }
+  .gd-sahne-kart-alt .btn { flex: 1 1 auto; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .gd-sahne, .gd-sahne.kapaniyor, .gd-sahne-ipucu { animation: none; } .gd-donen { animation-duration: 2.4s; } }
 /* ---- dar ekran */
 @media (max-width: 1100px) {
   .gd-yerlesim { grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -223,6 +306,8 @@ body.gorusme #kaputYuva:empty { display: none; }
   zaman KULLANILMAYAN yuvaya yazılır, kayıt ona bağlanınca öbür yuva temizlenir (yarıda kalan yükleme eski CV'yi bozmaz). Parça adları
   sabit olduğu için kayıt silinince 16 parçanın tamamı silinir: aday silindiğinde CV'si veritabanında kalmaz.
   Kayıt sürerken pencere kapanmaz; kaydetmeden önce kaydın bu arada değişip değişmediğine bakılır.
+  23.12.2026 ek: RAPOR İNDİR (PDF) — genel rapor ya da pozisyon bazında rapor (en çok 2 pozisyon): görüşme tarih aralığı, görüşülen
+  aday sayısı, adlar, sonuçlar ve olumsuz nedenleri (görüşme notundan). PDF tarayıcıda üretilir; telefon / e-posta rapora girmez.
   GÖRENLER: YALNIZ gorusmeAyar/erisim listesindeki hesaplar (kişi bazlı; rol yetmez). DÜZENLEYEN / ADAY EKLEYEN: YALNIZ kurulum İK
   hesabı. Aday verisi (kişisel veri) bu depoda YOKTUR; Firestore gorusmeler koleksiyonundadır. Kurallar: guvenlik/firestore.rules →
   GÖRÜŞME DETAYLARI.
@@ -271,6 +356,11 @@ const IKON_ILETISIM = {
 };
 const IKON_CV = SVG('<path d="m20.5 11.2-8.4 8.4a5.4 5.4 0 0 1-7.7-7.7l8.4-8.4a3.6 3.6 0 0 1 5.1 5.1l-8.4 8.4a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/>');
 const IKON_YUKLE = SVG('<path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9"/><path d="M4.5 15v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/>');
+const IKON_RAPOR = SVG('<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><path d="M8.5 12.5h7M8.5 16h4.5"/>');
+const IKON_GENEL = SVG('<rect x="3.5" y="4" width="17" height="16" rx="2.2"/><path d="M3.5 9.5h17M9.5 9.5V20"/>');
+const IKON_POZ = SVG('<circle cx="12" cy="8.2" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>');
+const IKON_TIK = SVG('<path d="m5.5 12.5 4 4 9-9"/>');
+const IKON_BILGI = SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2M12 7.8v.4"/>');
 
 /* ============================================================== SABİTLER */
 /* Kayıt alanları (kural: gorusmeKaydiGecerli ile birebir aynı) */
@@ -531,7 +621,7 @@ function ciz() {
 }
 /** istenen satıra (ya da sonuç seçicisine) odak verir; satır yoksa (silindi) Aday ekle düğmesine */
 function odakUygula() {
-  if (!ODAK_ISTEK || document.querySelector('.gd-perde')) return;
+  if (!ODAK_ISTEK || document.querySelector('.gd-perde, .gd-sahne')) return;
   const { id, sec } = ODAK_ISTEK; ODAK_ISTEK = null;
   const tr = id ? document.querySelector('#gdTablo tr.gd-satir[data-id="' + CSS.escape(id) + '"]') : null;
   const h = tr ? (sec && tr.querySelector('.gd-sonuc-sec')) || tr : $('gdEkle');
@@ -642,6 +732,7 @@ function anaCiz(ana) {
   if (suzgecVar()) arac.append(el('button', { class: 'gd-temizle-btn', type: 'button', id: 'gdTemizle', text: 'Süzgeçleri temizle', on: { click: suzgecTemizle } }));
   const sag = el('div', { class: 'gd-sag' });
   sag.append(el('span', { class: 'gd-sayac', id: 'gdSayac', text: liste.length + (liste.length !== kapsam.length || suzgecVar() ? ' / ' + kapsam.length : '') + ' aday' }));
+  sag.append(el('button', { class: 'btn', type: 'button', id: 'gdRapor', title: 'Genel ya da pozisyon bazında görüşme raporu (PDF)', 'aria-haspopup': 'dialog', html: IKON_RAPOR + '<span>Rapor indir</span>', on: { click: (e) => raporSahnesi(e.currentTarget) } }));
   sag.append(el('button', { class: 'btn', type: 'button', id: 'gdIndir', title: 'Görünen kayıtları Excel dosyası olarak indirir', html: O.ikon('excel') + '<span>Excel\'e indir</span>', on: { click: indir } }));
   if (DUZENLEYEBILIR) sag.append(el('button', { class: 'btn btn-pirinc', type: 'button', id: 'gdEkle', html: IKON_ARTI + '<span>Aday ekle</span>', on: { click: () => kayitPenceresi(null) } }));
   arac.append(sag);
@@ -1065,6 +1156,370 @@ async function indir() {
   } catch (e) { O.bildirim('Excel oluşturulamadı: ' + ((e && e.message) || e)); }
 }
 
+/* ============================================================== RAPOR (PDF; 23.12.2026)
+   Genel rapor ya da pozisyon bazında rapor (en çok 2 pozisyon). Ekrandaki süzgeçler UYGULANMAZ: seçilen kapsamdaki tüm kayıtlar.
+   Aday sayıları yan listedeki sayıyla ve sonuç çipleriyle birebir aynıdır. "Görüşülen" = kayıt − ulaşılamadı. Telefon / e-posta
+   rapora girmez. Olumsuz nedeni = görüşme notu (ayrı alan yok; not boşsa "Neden yazılmamış"). PDF tarayıcıda pdfmake ile üretilir. */
+const RP_JS = 'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js';
+const RP_FONT = 'https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.min.js';
+let RP_YUK = null;
+function rpBetik(src) {
+  return new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = src; s.async = true; s.crossOrigin = 'anonymous';
+    s.onload = () => ok(); s.onerror = () => { s.remove(); no(new Error('PDF bileşeni indirilemedi; internet bağlantınızı kontrol edip tekrar deneyin.')); };
+    document.head.appendChild(s);
+  });
+}
+function rpPdfMake() {
+  if (window.pdfMake && window.pdfMake.createPdf && window.pdfMake.vfs && Object.keys(window.pdfMake.vfs).length) return Promise.resolve(window.pdfMake);
+  if (!RP_YUK) RP_YUK = (async () => {
+    if (!window.pdfMake || !window.pdfMake.createPdf) await rpBetik(RP_JS);
+    await rpBetik(RP_FONT);
+    if (!window.pdfMake || !window.pdfMake.createPdf || !window.pdfMake.vfs) throw new Error('PDF bileşeni yüklenemedi.');
+    return window.pdfMake;
+  })().catch((e) => { RP_YUK = null; throw e; });
+  return RP_YUK;
+}
+const RP_SONUC_SIRA = ['olumlu', 'beklemede', 'ikinci', 'olumsuz', 'ulasilamadi', 'vazgecti'];
+const rpSira = (a, b) => {
+  const ta = a.tarih || '9999-99-99', tb = b.tarih || '9999-99-99';
+  if (ta !== tb) return ta < tb ? -1 : 1;
+  return ((zaman(a.olusturma) || new Date(0)).getTime() - (zaman(b.olusturma) || new Date(0)).getTime()) || O.trKarsilastir(a.ad || '', b.ad || '');
+};
+function rpGruplar() {
+  const g = new Map();
+  KAYIT.forEach((r) => { const k = anahtar(r.pozisyon); if (!k) return; if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
+  return g;
+}
+function raporOzeti(liste) {
+  const sayac = { olumlu: 0, beklemede: 0, ikinci: 0, olumsuz: 0, ulasilamadi: 0, vazgecti: 0, '': 0 };
+  let ilk = '', son = '', tarihsiz = 0;
+  liste.forEach((r) => {
+    sayac[sonucBul(r.sonuc) ? r.sonuc : '']++;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(r.tarih || '')) { if (!ilk || r.tarih < ilk) ilk = r.tarih; if (!son || r.tarih > son) son = r.tarih; } else tarihsiz++;
+  });
+  const toplam = liste.length;
+  return { toplam, sayac, gorusulen: toplam - sayac.ulasilamadi, suren: sayac.beklemede + sayac.ikinci, diger: sayac.ulasilamadi + sayac.vazgecti + sayac[''], ilk, son, tarihsiz };
+}
+const tarihAraligi = (oz) => (!oz.ilk ? '' : oz.ilk === oz.son ? tarihGoster(oz.ilk) : tarihGoster(oz.ilk) + ' – ' + tarihGoster(oz.son));
+function raporDurumu(oz) {
+  if (oz.sayac.olumlu) return { k: 'olumlu', ad: 'Olumlu aday var' };
+  if (oz.suren) return { k: 'ikinci', ad: 'Süreç devam ediyor' };
+  if (oz.toplam && oz.sayac[''] === oz.toplam) return { k: '', ad: 'Sonuç yazılmamış' };
+  if (oz.toplam && !oz.gorusulen) return { k: 'ulasilamadi', ad: 'Adaya ulaşılamadı' };
+  return { k: 'olumsuz', ad: 'Olumlu sonuç yok' };
+}
+/** kısa anlatım: [[metin, kalın?], …] */
+function raporAnlatimi(oz, { konu, olumluAdlar, nedenYeri }) {
+  const p = [], y = (t, b) => p.push([t, !!b]);
+  const ar = tarihAraligi(oz);
+  if (!oz.gorusulen) { y(konu + ' kayıtlı '); y(oz.toplam + ' adaya', true); y(' ulaşılamadı.'); }
+  else {
+    y(konu + ' ');
+    if (ar) { y(ar, true); y(oz.ilk === oz.son ? ' tarihinde ' : ' tarihleri arasında '); }
+    y('toplam '); y(oz.gorusulen + ' adayla', true); y(' görüşüldü.');
+    if (oz.sayac.ulasilamadi) y(' Ayrıca ' + oz.sayac.ulasilamadi + ' adaya ulaşılamadı.');
+  }
+  if (oz.tarihsiz) y(oz.tarihsiz === oz.toplam ? ' Görüşme tarihleri yazılmamış.' : ' ' + oz.tarihsiz + ' kayıtta görüşme tarihi yazılmamış.');
+  if (oz.sayac.olumlu) { y(' '); y(oz.sayac.olumlu + ' aday olumlu sonuçlandı', true); y(olumluAdlar && olumluAdlar.length ? ': ' + olumluAdlar.join(', ') + '.' : '.'); }
+  else if (!oz.suren && oz.sayac[''] !== oz.toplam) { y(' '); y('Olumlu sonuçlanan aday olmadı.', true); }
+  if (oz.sayac.olumsuz) { y(' '); y(oz.sayac.olumsuz + ' aday olumsuz sonuçlandı', true); y('; nedenleri ' + nedenYeri + ' yer alıyor.'); }
+  if (oz.suren) {
+    const d = [oz.sayac.beklemede ? oz.sayac.beklemede + ' beklemede' : '', oz.sayac.ikinci ? oz.sayac.ikinci + ' ikinci görüşme' : ''].filter(Boolean).join(', ');
+    y(' '); y(oz.suren + ' adayın süreci devam ediyor', true); y(' (' + d + ').');
+  }
+  if (oz.sayac.vazgecti) y(' ' + oz.sayac.vazgecti + ' aday süreçten vazgeçti.');
+  if (oz.sayac['']) y(' ' + oz.sayac[''] + ' kayıtta sonuç yazılmamış.');
+  return p;
+}
+/** rapor modeli — tur: 'genel' | 'pozisyon'; secilen: pozisyon anahtarları (seçim sırası, en çok 2) */
+function raporModeli(tur, secilen) {
+  const tum = pozisyonlar().filter((p) => p.n > 0), gruplar = rpGruplar();
+  let hedef = tum;
+  if (tur !== 'genel') { hedef = []; (secilen || []).forEach((k) => { if (hedef.length < 2 && !hedef.some((p) => p.k === k)) { const p = tum.find((x) => x.k === k); if (p) hedef.push(p); } }); }
+  const bolumler = hedef.map((p) => {
+    const liste = (gruplar.get(p.k) || []).slice().sort(rpSira), oz = raporOzeti(liste);
+    const adi = (r) => String(r.ad || '').trim() || '(adsız)';
+    const olumluAdlar = liste.filter((r) => r.sonuc === 'olumlu').map(adi);
+    const dm = new Map(); let depBos = 0;
+    liste.forEach((r) => { const k = anahtar(r.departman); if (!k) { depBos++; return; } const d = dm.get(k) || { ad: depAdi(k, r.departman), n: 0 }; d.n++; dm.set(k, d); });
+    const depler = [...dm.values()].sort((a, b) => b.n - a.n || O.trKarsilastir(a.ad, b.ad));
+    const grup = GRUPLAR.find((g) => g.k === p.bolum);
+    const anlatimParca = raporAnlatimi(oz, { konu: p.ad + ' pozisyonu için', olumluAdlar, nedenYeri: 'aşağıdaki tabloda' });
+    return {
+      k: p.k, ad: p.ad, bolum: p.bolum, bolumMetni: p.bolum === '@yok' ? 'Çalışan listesinde olmayan pozisyon' : grup ? grup.ad + ' bölümü' : '',
+      depMetni: depler.length ? 'Departman: ' + depler.map((d) => d.ad + ' (' + d.n + ')').concat(depBos ? ['yazılmamış (' + depBos + ')'] : []).join(', ') : '',
+      ozet: oz, durum: raporDurumu(oz), tarihler: tarihAraligi(oz), olumluAdlar, anlatimParca, anlatim: anlatimParca.map((x) => x[0]).join(''),
+      satirlar: liste.map((r, i) => ({
+        no: i + 1, ad: adi(r), departman: r.departman ? depAdi(anahtar(r.departman), r.departman) : '', tarih: tarihGoster(r.tarih), sekil: (iletisimBul(r.iletisim) || {}).ad || '',
+        sonuc: sonucBul(r.sonuc) ? r.sonuc : '', sonucAd: (sonucBul(r.sonuc) || {}).ad || 'Yazılmamış',
+        neden: r.sonuc === 'olumsuz' ? (String(r.notlar || '').trim() || null) : ''
+      }))
+    };
+  });
+  const hepsi = []; hedef.forEach((p) => (gruplar.get(p.k) || []).forEach((r) => hepsi.push(r)));
+  const goz = raporOzeti(hepsi);
+  const tarih = new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const kapsam = tur === 'genel' ? 'Genel' : hedef.map((p) => p.ad).join(' ve ');
+  return {
+    tur: tur === 'genel' ? 'genel' : 'pozisyon', baslik: 'Aday Görüşme Raporu',
+    altBaslik: tur === 'genel' ? 'Genel rapor · tüm pozisyonlar (' + hedef.length + ' pozisyon)' : 'Pozisyon bazında · ' + hedef.map((p) => p.ad).join(' · '),
+    tarihMetni: tarih, hazirlayan: AD,
+    genel: { ozet: goz, tarihler: tarihAraligi(goz), anlatimParca: raporAnlatimi(goz, { konu: 'Tüm pozisyonlarda', olumluAdlar: null, nedenYeri: 'pozisyon ayrıntılarında' }) },
+    bolumler, dosya: ('Görüşme Raporu - ' + kapsam + ' - ' + tarih).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150)
+  };
+}
+/* PDF görünümü: koyu bantta yazılar BEYAZ; açık zeminde koyu yazı; renk yalnız sonuç durumlarında */
+const RP = { LAC9: '#132A46', LAC7: '#1B3A5E', LAC1: '#E2E9F3', LAC05: '#F1F5FA', PIR: '#B98B37', MET1: '#151A23', MET2: '#4F5868', MET3: '#66707F', CIZ: '#DDE3EB' };
+const RP_SONUC = { olumlu: ['#E3F3E7', '#1E6A35'], beklemede: ['#FCF1D3', '#7A5A0C'], ikinci: ['#E2E9F3', '#1B3A5E'], olumsuz: ['#FBE8E5', '#8C3328'], ulasilamadi: ['#ECEFF3', '#4F5868'], vazgecti: ['#F1F2F4', '#5B6472'], '': ['#F1F2F4', '#5B6472'] };
+const RP_GENISLIK = 523.28;
+const rpMetin = (parca) => parca.map(([t, k]) => (k ? { text: t, bold: true } : t));
+function rpKutucuklar(oz) {
+  const k = [['Toplam aday', oz.toplam, null]];
+  if (oz.sayac.ulasilamadi && oz.gorusulen) k.push(['Görüşülen', oz.gorusulen, null]);
+  RP_SONUC_SIRA.forEach((s) => { if (oz.sayac[s]) k.push([sonucBul(s).ad, oz.sayac[s], s]); });
+  if (oz.sayac['']) k.push(['Sonuç yazılmamış', oz.sayac[''], '']);
+  const h = k.map(([ad, n, s]) => ({ stack: [{ text: String(n), fontSize: 15, bold: true, color: s === null ? RP.LAC9 : RP_SONUC[s][1] }, { text: ad, fontSize: 7.5, color: RP.MET2, margin: [0, 1, 0, 0] }], fillColor: s === null ? RP.LAC05 : RP_SONUC[s][0], margin: [8, 6, 6, 6] }));
+  return { table: { widths: h.map(() => '*'), body: [h] }, margin: [0, 9, 0, 0],
+    layout: { hLineWidth: () => 0, vLineWidth: (i) => (i > 0 && i < h.length ? 4 : 0), vLineColor: () => '#FFFFFF', paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0 } };
+}
+function rpPozisyon(b, ilk) {
+  const d = RP_SONUC[b.durum.k] || RP_SONUC[''];
+  const ust = { unbreakable: true, margin: [0, ilk ? 14 : 24, 0, 0], stack: [
+    { columns: [
+      { width: '*', stack: [{ text: b.ad, fontSize: 14, bold: true, color: RP.LAC9 }, { text: [b.bolumMetni, b.depMetni].filter(Boolean).join('  ·  ') || ' ', fontSize: 8.5, color: RP.MET2, margin: [0, 2, 0, 0] }] },
+      { width: 'auto', table: { body: [[{ text: b.durum.ad, fontSize: 8.5, bold: true, color: d[1], fillColor: d[0], margin: [8, 3, 8, 3] }]] }, layout: 'noBorders' }
+    ], columnGap: 10 },
+    { canvas: [{ type: 'line', x1: 0, y1: 0, x2: RP_GENISLIK, y2: 0, lineWidth: 1, lineColor: RP.PIR }], margin: [0, 6, 0, 7] },
+    { text: rpMetin(b.anlatimParca), fontSize: 9.5, lineHeight: 1.35 },
+    rpKutucuklar(b.ozet)
+  ] };
+  const depli = b.satirlar.some((s) => s.departman);
+  const bas = ['#', 'Ad Soyad'].concat(depli ? ['Departman'] : []).concat(['Görüşme tarihi', 'Görüşme şekli', 'Sonuç', 'Olumsuz nedeni'])
+    .map((t) => ({ text: t, bold: true, color: '#FFFFFF', fillColor: RP.LAC7, fontSize: 8 }));
+  const sil = (v) => ({ text: v || '—', color: v ? RP.MET1 : RP.MET3 });
+  const govde = b.satirlar.map((s) => {
+    const r = RP_SONUC[s.sonuc] || RP_SONUC[''];
+    const neden = s.sonuc === 'olumsuz' ? (s.neden ? { text: s.neden } : { text: 'Neden yazılmamış', italics: true, color: RP.MET3 }) : { text: '—', color: RP.MET3 };
+    return [{ text: String(s.no), color: RP.MET3 }, { text: s.ad, bold: true }].concat(depli ? [sil(s.departman)] : [])
+      .concat([sil(s.tarih), sil(s.sekil), { text: s.sonucAd, bold: true, color: r[1], fillColor: r[0] }, neden]);
+  });
+  const uzun = b.satirlar.some((s) => s.neden && s.neden.length > 900);
+  return [ust, { table: { headerRows: 1, dontBreakRows: !uzun, widths: depli ? [12, 84, 52, 46, 40, 58, '*'] : [12, 104, 48, 44, 58, '*'], body: [bas].concat(govde) }, fontSize: 8.5, margin: [0, 11, 0, 0],
+    layout: { hLineWidth: (i, n) => (i === 0 || i === n.table.body.length ? 0 : 0.6), vLineWidth: () => 0, hLineColor: () => RP.CIZ, paddingLeft: () => 5, paddingRight: () => 5, paddingTop: () => 4, paddingBottom: () => 4 } }];
+}
+function rpGenelTablo(m) {
+  const bas = ['Pozisyon', 'Aday', 'Görüşme tarihleri', 'Olumlu', 'Olumsuz', 'Devam eden', 'Diğer', 'Durum']
+    .map((t, i) => ({ text: t, bold: true, color: '#FFFFFF', fillColor: RP.LAC7, fontSize: 8, alignment: [1, 3, 4, 5, 6].indexOf(i) >= 0 ? 'center' : 'left' }));
+  const n = (x, kalin) => ({ text: x ? String(x) : '—', alignment: 'center', bold: !!kalin, color: x ? RP.MET1 : RP.MET3 });
+  const govde = []; let grupOnce = null;
+  m.bolumler.forEach((b) => {
+    if (b.bolum !== grupOnce) { grupOnce = b.bolum; const g = GRUPLAR.find((x) => x.k === b.bolum); govde.push([{ text: g ? g.ad : 'Diğer', colSpan: 8, bold: true, fontSize: 8, color: RP.LAC7, fillColor: RP.LAC1 }, {}, {}, {}, {}, {}, {}, {}]); }
+    const o = b.ozet, d = RP_SONUC[b.durum.k] || RP_SONUC[''];
+    govde.push([{ text: b.ad, bold: true }, n(o.toplam), { text: b.tarihler || 'Tarih yazılmamış', color: b.tarihler ? RP.MET1 : RP.MET3 }, n(o.sayac.olumlu), n(o.sayac.olumsuz), n(o.suren), n(o.diger), { text: b.durum.ad, fontSize: 7.5, bold: true, color: d[1], fillColor: d[0] }]);
+  });
+  const g = m.genel.ozet;
+  govde.push([{ text: 'Toplam', bold: true }, n(g.toplam, 1), { text: m.genel.tarihler || '—', bold: true }, n(g.sayac.olumlu, 1), n(g.sayac.olumsuz, 1), n(g.suren, 1), n(g.diger, 1), { text: '' }].map((c) => Object.assign(c, { fillColor: RP.LAC05 })));
+  return { table: { headerRows: 1, dontBreakRows: true, widths: ['*', 28, 98, 34, 38, 40, 28, 74], body: [bas].concat(govde) }, fontSize: 8.5,
+    layout: { hLineWidth: (i, nd) => (i === 0 || i === nd.table.body.length ? 0 : 0.6), vLineWidth: () => 0, hLineColor: () => RP.CIZ, paddingLeft: () => 5, paddingRight: () => 5, paddingTop: () => 4, paddingBottom: () => 4 } };
+}
+function raporTanimi(m) {
+  const etiket = (t) => ({ text: t, fontSize: 7, bold: true, characterSpacing: 1, color: '#FFFFFF' });
+  const icerik = [
+    { table: { widths: ['*', 150], body: [[
+      { stack: [etiket('İNCİROĞLU OTOMOTİV · İNSAN KAYNAKLARI'), { text: m.baslik, fontSize: 19, bold: true, color: '#FFFFFF', margin: [0, 4, 0, 2] }, { text: m.altBaslik, fontSize: 9.5, color: '#FFFFFF' }], margin: [14, 12, 6, 12] },
+      { stack: [etiket('RAPOR TARİHİ'), { text: m.tarihMetni, fontSize: 10, bold: true, color: '#FFFFFF', margin: [0, 1, 0, 6] }, etiket('HAZIRLAYAN'), { text: m.hazirlayan || '—', fontSize: 9.5, color: '#FFFFFF', margin: [0, 1, 0, 0] }], alignment: 'right', margin: [6, 12, 14, 12] }
+    ]] }, layout: { fillColor: () => RP.LAC9, hLineWidth: () => 0, vLineWidth: () => 0, paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0 } },
+    { canvas: [{ type: 'rect', x: 0, y: 0, w: RP_GENISLIK, h: 2.5, color: RP.PIR }] }
+  ];
+  const h2 = (t, ek) => Object.assign({ text: t, fontSize: 13, bold: true, color: RP.LAC9, margin: [0, 16, 0, 6] }, ek || {});
+  if (m.tur === 'genel') {
+    icerik.push(h2('Genel özet'), { text: rpMetin(m.genel.anlatimParca), fontSize: 9.5, lineHeight: 1.35 }, rpKutucuklar(m.genel.ozet));
+    icerik.push(h2('Pozisyon özeti', { margin: [0, 18, 0, 6] }), rpGenelTablo(m));
+    icerik.push({ text: 'Aday: o pozisyon için kayıtlı tüm adaylar. Devam eden: beklemede ya da ikinci görüşme. Diğer: ulaşılamadı, aday vazgeçti ya da sonuç yazılmamış.', fontSize: 7.5, color: RP.MET3, margin: [0, 5, 0, 0] });
+    if (m.bolumler.length) icerik.push(h2('Pozisyon ayrıntıları', { pageBreak: 'before', margin: [0, 0, 0, 0] }));
+  }
+  m.bolumler.forEach((b, i) => icerik.push(...rpPozisyon(b, i === 0)));
+  if (!m.bolumler.length) icerik.push({ text: 'Raporlanacak görüşme kaydı yok.', margin: [0, 16, 0, 0], color: RP.MET2 });
+  return {
+    pageSize: 'A4', pageMargins: [36, 40, 36, 44],
+    info: { title: m.baslik + ' — ' + m.altBaslik, author: 'İnciroğlu Otomotiv · İnsan Kaynakları', subject: 'Aday görüşme raporu' },
+    header: (sayfa) => (sayfa < 2 ? null : { text: m.baslik + ' · ' + m.altBaslik + ' · ' + m.tarihMetni, fontSize: 7.5, color: RP.MET3, margin: [36, 18, 36, 0] }),
+    footer: (sayfa, toplam) => ({ columns: [{ text: 'İnciroğlu Otomotiv · İnsan Kaynakları — Gizli: aday kişisel verisi içerir; yalnız işe alım değerlendirmesinde kullanılır.', fontSize: 7, color: RP.MET3 }, { text: 'Sayfa ' + sayfa + ' / ' + toplam, fontSize: 7, color: RP.MET3, alignment: 'right', width: 70 }], margin: [36, 14, 36, 0] }),
+    content: icerik,
+    defaultStyle: { font: 'Roboto', fontSize: 9, color: RP.MET1, lineHeight: 1.2 }
+  };
+}
+async function raporIndir(tur, secilen) {
+  const m = raporModeli(tur, secilen);
+  if (!m.bolumler.length) throw new Error(tur === 'genel' ? 'Raporlanacak görüşme kaydı yok.' : 'Önce en az bir pozisyon seçin.');
+  const pdfMake = await rpPdfMake();
+  const blob = await new Promise((ok, no) => { try { pdfMake.createPdf(raporTanimi(m)).getBlob((b) => ok(b)); } catch (e) { no(e); } });
+  const ad = m.dosya + '.pdf';
+  if (typeof window.__gorusmeRaporKanca === 'function') { window.__gorusmeRaporKanca({ ad, blob, model: m }); return ad; }     /* yerel test kancası */
+  const url = URL.createObjectURL(blob);
+  const a = el('a', { href: url, download: ad, style: { display: 'none' } }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  return ad;
+}
+
+/* ---- rapor sahnesi: tam ekran buğulu arka plan; kartlar "Rapor indir" düğmesinin yerinden büyüyerek açılır (Savunma seçim sahnesi dili) */
+const IKON_KAPAT = SVG('<path d="M6 6l12 12M18 6 6 18"/>');
+let SAHNE_ACIK = false;
+function raporSahnesi(kaynak) {
+  if (SAHNE_ACIK || document.querySelector('.gd-perde')) return;
+  SAHNE_ACIK = true;
+  const tum = pozisyonlar().filter((p) => p.n > 0), gruplar = rpGruplar();
+  const genelOz = raporOzeti([...KAYIT.values()].filter((r) => anahtar(r.pozisyon)));
+  const onceOdak = document.activeElement, kok = document.documentElement, cubuk = window.innerWidth - kok.clientWidth;
+  kok.classList.add('gd-sahne-kilit'); if (cubuk > 0) kok.style.paddingRight = cubuk + 'px';
+  const secili = []; if (F.poz && tum.some((p) => p.k === F.poz)) secili.push(F.poz);
+  let mesgul = false;
+
+  const sahne = el('div', { class: 'gd-sahne', id: 'gdRaporSahne', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'gdSahneBaslik' });
+  const dKapat = el('button', { class: 'gd-sahne-kapat', type: 'button', id: 'gdSahneKapat', 'aria-label': 'Kapat', title: 'Kapat (Esc)', html: IKON_KAPAT });
+  const ust = el('div', { class: 'gd-sahne-ust' },
+    el('div', null, el('div', { class: 'gd-sahne-etiket', text: 'Görüşme Detayları · Rapor' }), el('h2', { id: 'gdSahneBaslik', text: 'Hangi raporu istiyorsunuz?' }),
+      el('p', { text: 'Rapor PDF olarak bilgisayarınıza indirilir. Ekrandaki arama ve süzgeçler rapora uygulanmaz; seçtiğiniz kapsamdaki tüm görüşme kayıtları raporlanır. Telefon ve e-posta rapora girmez.' })),
+    dKapat);
+
+  /* 1) Genel rapor */
+  const hataG = el('div', { class: 'gd-sahne-hata', role: 'alert' });
+  const dGenel = el('button', { class: 'btn btn-pirinc', type: 'button', id: 'gdRaporGenel', html: O.ikon('indir') + '<span>Genel raporu indir</span>' });
+  dGenel.disabled = !tum.length;
+  const gAr = tarihAraligi(genelOz);
+  const kGenel = el('section', { class: 'gd-sahne-kart', id: 'gdKartGenel', 'aria-labelledby': 'gdKartGenelB' },
+    el('div', { class: 'gd-sahne-kart-ust' }, el('span', { class: 'gd-sahne-ikon', html: IKON_GENEL }),
+      el('div', null, el('h3', { id: 'gdKartGenelB', text: 'Genel rapor' }), el('span', { class: 'gd-sahne-kart-altad', text: 'Tüm pozisyonlar tek raporda' }))),
+    el('div', { class: 'gd-sahne-govde' },
+      el('ul', { class: 'gd-sahne-icerik' }, ['Tüm pozisyonlar için görüşme tarih aralığı ve görüşülen aday sayısı', 'Pozisyon bazında olumlu · olumsuz · devam eden özet tablosu', 'Her pozisyonun aday adları, sonuçları ve olumsuz nedenleri']
+        .map((t) => el('li', { html: IKON_TIK + '<span>' + O.esc(t) + '</span>' }))),
+      el('div', { class: 'gd-sahne-olcu' }, el('span', { html: '<b>' + tum.length + '</b> pozisyon' }), el('span', { html: '<b>' + genelOz.toplam + '</b> aday' }), gAr ? el('span', { text: gAr }) : null),
+      hataG),
+    el('div', { class: 'gd-sahne-kart-alt' }, el('div', { class: 'sol', text: tum.length ? 'PDF · A4 · özet + pozisyon ayrıntıları' : 'Henüz görüşme kaydı yok' }), dGenel));
+
+  /* 2) Pozisyon bazında (en çok 2) */
+  const sayac = el('span', { class: 'gd-rapor-sayac', id: 'gdRaporSayac', 'aria-live': 'polite' });
+  const ipucu = el('div', { class: 'gd-rapor-ipucu', id: 'gdRaporIpucu', 'aria-live': 'polite' });
+  const liste = el('div', { class: 'gd-rapor-liste', id: 'gdRaporListe', role: 'group', 'aria-label': 'Pozisyonlar' });
+  const bos = el('div', { class: 'gd-rapor-bos', text: 'Aramaya uyan pozisyon yok.' }); bos.hidden = true;
+  const ozetP = el('div', { class: 'sol', id: 'gdRaporOzet' });
+  const hataP = el('div', { class: 'gd-sahne-hata', role: 'alert' });
+  const dPoz = el('button', { class: 'btn btn-pirinc', type: 'button', id: 'gdRaporPozisyon', html: O.ikon('indir') + '<span>Raporu indir</span>' });
+  const ara = tum.length > 6 ? el('input', { class: 'girdi', type: 'search', id: 'gdRaporAra', placeholder: 'Pozisyon ara…', 'aria-label': 'Pozisyon ara', autocomplete: 'off' }) : null;
+  const ogeler = tum.map((p) => {
+    const oz = raporOzeti(gruplar.get(p.k) || []);
+    const cb = el('input', { type: 'checkbox', value: p.k, 'aria-label': p.ad + ' (' + p.n + ' aday)' });
+    const lab = el('label', { class: 'gd-rapor-oge', data: { k: p.k } }, cb,
+      el('span', { class: 'ad' }, el('b', { text: p.ad }), el('small', { text: tarihAraligi(oz) || 'Tarih yazılmamış' })), el('span', { class: 'n', text: p.n + ' aday' }));
+    cb.addEventListener('change', () => {
+      const i = secili.indexOf(p.k);
+      if (cb.checked && i < 0) { if (secili.length >= 2) { cb.checked = false; return; } secili.push(p.k); }
+      else if (!cb.checked && i >= 0) secili.splice(i, 1);
+      guncelle();
+    });
+    liste.append(lab);
+    return { p, cb, lab };
+  });
+  if (ara) ara.addEventListener('input', () => {
+    let g = 0; ogeler.forEach((o) => { const v = !ara.value.trim() || O.aramaEslesir(o.p.ad, ara.value); o.lab.style.display = v ? '' : 'none'; if (v) g++; });
+    bos.hidden = g > 0;
+  });
+  const kPoz = el('section', { class: 'gd-sahne-kart', id: 'gdKartPozisyon', 'aria-labelledby': 'gdKartPozB' },
+    el('div', { class: 'gd-sahne-kart-ust' }, el('span', { class: 'gd-sahne-ikon', html: IKON_POZ }),
+      el('div', null, el('h3', { id: 'gdKartPozB', text: 'Pozisyon bazında rapor' }), el('span', { class: 'gd-sahne-kart-altad', text: 'Bir ya da iki pozisyon seçin' }))),
+    el('div', { class: 'gd-sahne-govde' },
+      el('div', { class: 'gd-rapor-ust' }, el('span', { text: 'Pozisyonlar (aday kaydı olanlar)' }), sayac),
+      ara ? el('div', { class: 'gd-rapor-ara' }, ara) : null,
+      tum.length ? liste : el('div', { class: 'gd-rapor-bos', text: 'Henüz aday kaydı olan pozisyon yok.' }),
+      bos, ipucu, hataP),
+    el('div', { class: 'gd-sahne-kart-alt' }, ozetP, dPoz));
+  function guncelle() {
+    ogeler.forEach((o) => {
+      const s = secili.indexOf(o.p.k) >= 0, kap = !s && secili.length >= 2;
+      o.cb.checked = s; o.cb.disabled = kap || mesgul; o.lab.classList.toggle('secili', s); o.lab.classList.toggle('kapali', kap);
+    });
+    sayac.textContent = secili.length + ' / 2 seçildi';
+    ipucu.textContent = secili.length >= 2 ? 'En çok iki pozisyon seçilebilir. Başka bir pozisyon için seçili olanlardan birini kaldırın.' : '';
+    const sp = secili.map((k) => tum.find((p) => p.k === k)).filter(Boolean);
+    ozetP.textContent = sp.length ? sp.map((p) => p.ad).join(' + ') + ' · ' + sp.reduce((t, p) => t + p.n, 0) + ' aday' : 'Önce pozisyon seçin';
+    dPoz.disabled = !sp.length || mesgul;
+  }
+
+  const ipucuSatir = el('div', { class: 'gd-sahne-ipucu', html: '<span class="klavye"><kbd>←</kbd><kbd>→</kbd> kartlar arasında geçiş · </span><kbd>Esc</kbd> kapatır' });
+  sahne.append(ust, el('div', { class: 'gd-sahne-kartlar' }, kGenel, kPoz), ipucuSatir);
+  document.body.append(sahne);
+  guncelle();
+
+  /* kartlar kaynağın (düğmenin) yerinden büyür */
+  if (!O.azHareket() && kaynak && kaynak.getBoundingClientRect && sahne.animate) {
+    const kr = kaynak.getBoundingClientRect();
+    [kGenel, kPoz].forEach((k, i) => {
+      const r = k.getBoundingClientRect(); if (!r.width || !kr.width) return;
+      const s = Math.min(0.35, Math.max(0.08, kr.width / r.width));
+      const dx = kr.left + kr.width / 2 - (r.left + r.width / 2), dy = kr.top + kr.height / 2 - (r.top + r.height / 2);
+      k.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 640, delay: 60 + i * 90, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'backwards' });
+    });
+  }
+  const ilkOdak = secili.length ? dPoz : !dGenel.disabled ? dGenel : dKapat;
+  try { ilkOdak.focus({ preventScroll: true }); } catch (e) { /* odak verilemedi */ }
+  if (secili.length) { const o = ogeler.find((x) => x.p.k === secili[0]); if (o) try { o.lab.scrollIntoView({ block: 'nearest' }); } catch (e) { /* kaydırılamadı */ } }
+
+  function kapat() {
+    if (mesgul || !SAHNE_ACIK) return;
+    SAHNE_ACIK = false;
+    document.removeEventListener('keydown', tus, true); window.removeEventListener('hashchange', kapat);
+    const bitir = () => {
+      sahne.remove(); kok.classList.remove('gd-sahne-kilit'); kok.style.paddingRight = '';
+      const h = onceOdak && onceOdak.isConnected && onceOdak !== document.body ? onceOdak : $('gdRapor');
+      if (h) try { h.focus({ preventScroll: true }); } catch (e) { /* odak geri verilemedi */ }
+    };
+    if (O.azHareket()) bitir(); else { sahne.classList.add('kapaniyor'); setTimeout(bitir, 240); }
+  }
+  function tus(e) {
+    if (!sahne.isConnected) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); kapat(); return; }
+    if (e.key === 'Tab') {
+      const f = [...sahne.querySelectorAll('button, input')].filter((x) => !x.disabled && x.getClientRects().length);
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
+      return;
+    }
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !(document.activeElement && document.activeElement.matches('input[type="search"]'))) {
+      const h = e.key === 'ArrowLeft' ? (dGenel.disabled ? null : dGenel) : (!dPoz.disabled ? dPoz : (ogeler.find((o) => !o.cb.disabled) || {}).cb);
+      if (h) { e.preventDefault(); h.focus(); }
+    }
+  }
+  document.addEventListener('keydown', tus, true);
+  window.addEventListener('hashchange', kapat);
+  dKapat.addEventListener('click', kapat);
+  sahne.addEventListener('click', (e) => { if (e.target === sahne || e.target.classList.contains('gd-sahne-kartlar') || e.target === ust) kapat(); });
+
+  async function calistir(tur, dugme, kart, hataYeri) {
+    if (mesgul) return;
+    mesgul = true; hataG.textContent = ''; hataP.textContent = '';
+    const eski = dugme.innerHTML;
+    dugme.innerHTML = '<span class="gd-donen" aria-hidden="true"></span><span>Rapor hazırlanıyor…</span>'; dugme.setAttribute('aria-busy', 'true');
+    dGenel.disabled = true; dPoz.disabled = true; guncelle();
+    kart.classList.add('secilen'); (kart === kGenel ? kPoz : kGenel).classList.add('geri');
+    const geriAl = () => { mesgul = false; dugme.innerHTML = eski; dugme.removeAttribute('aria-busy'); };
+    try {
+      const ad = await raporIndir(tur, tur === 'genel' ? null : secili.slice());
+      geriAl(); kapat();
+      O.bildirim('Rapor indirildi: ' + ad + ' (İndirilenler klasörü)');
+    } catch (e) {
+      geriAl();
+      kart.classList.remove('secilen'); kGenel.classList.remove('geri'); kPoz.classList.remove('geri');
+      dGenel.disabled = !tum.length; guncelle();
+      hataYeri.textContent = 'Rapor oluşturulamadı: ' + ((e && e.message) || e);
+    }
+  }
+  dGenel.addEventListener('click', () => calistir('genel', dGenel, kGenel, hataG));
+  dPoz.addEventListener('click', () => calistir('pozisyon', dPoz, kPoz, hataP));
+}
+
 /* ============================================================== ADRES (#/pozisyon/ANAHTAR) */
 function kareYaz() {
   const h = F.poz ? '#/pozisyon/' + encodeURIComponent(F.poz) : '#/';
@@ -1236,7 +1691,7 @@ function kayitBaslat() {
 }
 /* sayfanın herhangi bir yerine (pencere dışı dahil) bırakılan dosya tarayıcıda açılıp sayfadan çıkılmasın */
 ['dragover', 'drop'].forEach((t) => document.addEventListener(t, (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0) e.preventDefault(); }));
-window.__gorusme = { F, kayitlar: () => [...KAYIT.values()], unvanlar: () => UNVANLAR.slice(), departmanlar, pozisyonlar, ciz, DUZENLEYEBILIR };
+window.__gorusme = { F, kayitlar: () => [...KAYIT.values()], unvanlar: () => UNVANLAR.slice(), departmanlar, pozisyonlar, ciz, DUZENLEYEBILIR, raporModeli, raporOzeti, raporTanimi };
 
 if (ERISIM_HATA) durumEkrani('Bağlantı kurulamadı', 'Erişim bilgisi okunamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.');
 else if (!YETKILI && !KURUCU) durumEkrani('Bu sayfa kısıtlı erişimlidir', 'Görüşme Detayları yalnız yetkilendirilmiş kişilere açıktır. Erişim gerekiyorsa İnsan Kaynakları ile görüşün.');
