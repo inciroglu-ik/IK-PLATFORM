@@ -760,87 +760,93 @@ service cloud.firestore {
       allow create, update: if ik() && b == 'zincir' && ptAyarGecerli(request.resource.data);
       allow delete: if false;
     }
+    // ---- İFADE SINIRI (23.12.2026) — BU BÖLÜMÜ AĞIRLAŞTIRMAYIN ---------------------------------------------------------------
+    // Firestore bir istekte en çok 1.000 ifade değerlendirir; sınır aşılırsa yazım ayrıntısız "yetki yok" ile reddedilir. Eski yazımda
+    // (24 alanlı form + her yardımcıda yeniden okunan hesap ve talep kimliği) İK kaydı canlıda bu yüzden reddedildi; sahte Firestore
+    // ile yapılan testler bu sınırı göremez. Bu yüzden bu bölümde:
+    //  · hesap (h) ve talep kimliği (ben) her istekte BİR KEZ okunur (let) ve yardımcılara parametreyle geçer;
+    //    ptGecerliH(h) gecerli() ile, h.roller.hasAny(['ik']) ik() ile aynıdır;
+    //  · metin alanlarının türü ve "< >" denetimi birleştirilmiş tek metinde yapılır ("+" metin olmayan alanda hata verir = RED);
+    //  · bütün alanları okunan haritalarda hasOnly/hasAll yerine size() kullanılır (eksik alan okunurken hata verir = RED).
+    // Kimin neyi yazabileceği DEĞİŞMEDİ. Tek gevşeme: talep formundaki metinlerde alan başına uzunluk sınırı yerine toplam
+    // 16.000 karakter sınırı vardır (alan sınırlarını form uygular; pozisyon adı yine en çok 120).
+    function ptGecerliH(h) { return h.aktif == true && h.uid == request.auth.uid; }
+    function ptTemiz(m) { return !m.matches('(?s).*[<>].*'); }
     function ptTarih(v) { return v is string && v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'); }
     function ptTutar(v) { return v is number && v >= 0 && v <= 100000000; }
     function ptListe(v, liste) { return v is list && v.size() >= 1 && v.size() <= liste.size() && v.hasOnly(liste); }
-    function ptFormAlanlari() {
-      return ['tarih', 'pozisyon', 'deneyim', 'mezuniyet', 'cinsiyet', 'beklentiler', 'sertifikalar', 'adayAd', 'adayYok',
-              'gorevTanimi', 'nedenler', 'yerineKim', 'yerineCikis', 'aciklama', 'icAday', 'devam', 'devamAciklama', 'riskler',
-              'riskAciklama', 'ucretYonetici', 'butceYillik', 'butceKullanilan', 'marka', 'markaDayanak'];
-    }
-    // Kullanıcı kararı: formdaki HER bilgi eksiksiz girilir (marka dayanağı yalnız "Zorunluluk yok" seçilince boş kalabilir)
+    // Kullanıcı kararı: formdaki HER bilgi eksiksiz girilir (marka dayanağı yalnız "Zorunluluk yok" seçilince boş kalabilir).
+    // 24 alanın hepsi aşağıda okunur ve alan sayısı 24'tür: eksik ya da fazla alan = RED.
     function ptFormGecerli(f) {
-      return f is map && f.keys().hasOnly(ptFormAlanlari()) && f.keys().hasAll(ptFormAlanlari())
-        && ptTarih(f.tarih)
-        && metin(f.pozisyon, 120) && f.pozisyon.size() > 0
-        && metin(f.deneyim, 300) && f.deneyim.size() > 0
-        && metin(f.mezuniyet, 200) && f.mezuniyet.size() > 0
+      let m = f.pozisyon + f.deneyim + f.mezuniyet + f.beklentiler + f.sertifikalar + f.adayAd + f.gorevTanimi + f.yerineKim
+        + f.aciklama + f.devamAciklama + f.riskAciklama + f.markaDayanak;
+      return f.size() == 24 && ptTemiz(m) && m.size() <= 16000
+        && f.tarih.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && f.pozisyon != '' && f.pozisyon.size() <= 120 && f.deneyim != '' && f.mezuniyet != ''
+        && f.beklentiler != '' && f.sertifikalar != '' && f.riskAciklama != ''
+        && f.gorevTanimi.size() >= 20 && f.aciklama.size() >= 20
         && f.cinsiyet in ['Fark etmez', 'Kadın', 'Erkek']
-        && metin(f.beklentiler, 2000) && f.beklentiler.size() > 0
-        && metin(f.sertifikalar, 500) && f.sertifikalar.size() > 0
-        && f.adayYok is bool && metin(f.adayAd, 120) && (f.adayYok || f.adayAd.size() > 0)
-        && metin(f.gorevTanimi, 4000) && f.gorevTanimi.size() >= 20
+        && f.adayYok is bool && (f.adayYok || f.adayAd != '')
         && ptListe(f.nedenler, ['Ek kadro', 'İş hacmi artışı', 'Yeni kadro açılması', 'Personel yedekleme', 'Organizasyonel revizyon', 'Yerine alım'])
-        && metin(f.yerineKim, 300) && (f.yerineCikis == '' || ptTarih(f.yerineCikis))
-        && (!('Yerine alım' in f.nedenler) || (f.yerineKim.size() > 0 && f.yerineCikis.size() > 0))
-        && metin(f.aciklama, 4000) && f.aciklama.size() >= 20
+        && (f.yerineCikis == '' || f.yerineCikis.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
+        && (!('Yerine alım' in f.nedenler) || (f.yerineKim != '' && f.yerineCikis != ''))
         && f.icAday in ['İç aday değerlendirilebilir', 'İç aday talebi yoktur', 'Geliştirilebilir iç aday değerlendirilebilir']
         && f.devam in ['Sürdürülebilir', 'Kısa vadede sürdürülebilir', 'Sürdürülemez']
-        && metin(f.devamAciklama, 1000) && (f.devam != 'Sürdürülemez' || f.devamAciklama.size() > 0)
+        && (f.devam != 'Sürdürülemez' || f.devamAciklama != '')
         && ptListe(f.riskler, ['İş kaybı', 'Müşteri memnuniyeti', 'Kalite etkisi'])
-        && metin(f.riskAciklama, 2000) && f.riskAciklama.size() > 0
         && ptTutar(f.ucretYonetici) && ptTutar(f.butceYillik) && ptTutar(f.butceKullanilan)
         && f.marka in ['Zorunlu kadro', 'Tavsiye edilen kadro', 'Zorunluluk yok']
-        && metin(f.markaDayanak, 1000) && (f.marka == 'Zorunluluk yok' || f.markaDayanak.size() > 0);
+        && (f.marka == 'Zorunluluk yok' || f.markaDayanak != '');
     }
     // Zincir ve görünürlük: departman, direktör, İK Direktörü ve CEO ayardaki kayıtla birebir; pidler bunlardan türetilir
+    // (departman anahtarı ayarda yoksa a.departmanlar[...] hata verir = RED)
     function ptZincirGecerli(y) {
       let a = ptAyar();
-      return y.depKey is string && y.depKey in a.departmanlar
-        && y.departman == a.departmanlar[y.depKey].ad
-        && y.bolum == a.departmanlar[y.depKey].bolum
-        && y.zincir is map && y.zincir.keys().hasOnly(['direktor', 'ik', 'ceo'])
-        && y.zincir.direktor == a.departmanlar[y.depKey].direktor
-        && y.zincir.ik == a.ikDirektor
-        && y.zincir.ceo == a.ceo
+      let d = a.departmanlar[y.depKey];
+      return y.departman == d.ad && y.bolum == d.bolum
+        && y.zincir.size() == 3 && y.zincir.direktor == d.direktor && y.zincir.ik == a.ikDirektor && y.zincir.ceo == a.ceo
         && ptKisiGecerli(y.zincir.direktor) && ptPid(y.zincir.direktor.pid)
         && y.pidler == [y.talepEden.pid, y.zincir.direktor.pid, y.zincir.ik.pid];
     }
-    function ptOnayKaydi(k, adina) {
-      return k is map && k.keys().hasOnly(['karar', 'not', 'ad', 'pid', 'zaman', 'adina'])
-        && k.keys().hasAll(['karar', 'not', 'ad', 'pid', 'zaman', 'adina'])
-        && metin(k.not, 1000) && k.pid == ptBen() && k.ad == hesap().ad
-        && k.zaman == request.time && k.adina == adina;
+    // Onay kaydı: 6 alanın hepsi okunur (karar, not, ad, pid, zaman, adina)
+    function ptOnayKaydi(k, adina, h, ben) {
+      return k.size() == 6 && k.karar is string && k.pid == ben && k.ad == h.ad && k.zaman == request.time
+        && k.adina == adina && k.not.size() <= 1000 && ptTemiz(k.not);
     }
     // Başlangıç: direktör onayına gider; talebi departmanın direktörü açtıysa direktör imzası atılmış olarak İK'ya gider
-    function ptBaslangic(y) {
+    function ptBaslangic(y, h, ben) {
       return y.onaylar is map && (
         (y.durum == 'direktor' && y.onaylar.size() == 0)
-        || (y.durum == 'ik' && y.zincir.direktor.pid == ptBen() && y.onaylar.keys().hasOnly(['direktor'])
-            && ptOnayKaydi(y.onaylar.direktor, false) && y.onaylar.direktor.karar == 'onay'));
+        || (y.durum == 'ik' && y.zincir.direktor.pid == ben && y.onaylar.keys().hasOnly(['direktor'])
+            && ptOnayKaydi(y.onaylar.direktor, false, h, ben) && y.onaylar.direktor.karar == 'onay'));
     }
-    function ptOlayGecerli(e) {
-      return e is map && e.keys().hasOnly(['zaman', 'kim', 'olay', 'not']) && e.zaman is int
-        && e.kim == hesap().ad && metin(e.olay, 200) && e.olay.size() > 0 && metin(e.not, 1000);
+    // Geçmiş kaydı: 4 alanın hepsi okunur (zaman, kim, olay, not)
+    function ptOlay(e, h) {
+      return e.size() == 4 && e.zaman is int && e.kim == h.ad && e.olay != '' && e.olay.size() <= 200
+        && e.not.size() <= 1000 && ptTemiz(e.olay + e.not);
     }
-    function ptGecmisEk(o, s) {
+    function ptGecmisEk(o, s, h) {
       return s.gecmis is list && s.gecmis.size() == o.gecmis.size() + 1 && s.gecmis.size() <= 300
         && s.gecmis == o.gecmis.concat([s.gecmis[o.gecmis.size()]])
-        && ptOlayGecerli(s.gecmis[o.gecmis.size()]);
+        && ptOlay(s.gecmis[o.gecmis.size()], h);
     }
     function ptAlanlar() {
       return ['no', 'durum', 'depKey', 'departman', 'bolum', 'form', 'ikDeg', 'talepEden', 'zincir', 'pidler', 'onaylar',
               'gecmis', 'surum', 'olusturma', 'guncelleme', 'sonBildirim'];
     }
-    function ptYeniTalep(y) {
-      return y.keys().hasOnly(ptAlanlar()) && y.keys().hasAll(ptAlanlar())
-        && metin(y.no, 20) && y.no.size() > 0
-        && y.talepEden is map && y.talepEden.keys().hasOnly(['pid', 'ad', 'unvan'])
-        && ptPid(ptBen()) && y.talepEden.pid == ptBen() && y.talepEden.ad == hesap().ad && metin(y.talepEden.unvan, 120)
-        && ptFormGecerli(y.form) && ptZincirGecerli(y) && ptBaslangic(y)
+    // Talep eden (yalnız pid, ad, unvan): kendi talep kimliği ve hesaptaki adı; talep no en çok 20 karakter
+    function ptTalepEden(y, h, ben) {
+      return y.talepEden.size() == 3 && y.talepEden.pid == ben && y.talepEden.ad == h.ad && y.talepEden.unvan.size() <= 120
+        && y.no != '' && y.no.size() <= 20 && ptTemiz(y.no + y.talepEden.unvan);
+    }
+    // Zincirli yeni talep (yönetim rolleri): ptAlanlar()'ın 16 alanının hepsi okunur ve alan sayısı 16'dır ("ikKaydi" olamaz).
+    // Onay zinciri ayarı hiç kaydedilmemişse ptAyar() hata verir = RED.
+    function ptYeniTalep(y, h, ben) {
+      return h.roller.hasAny(yonetimRolleri()) && y.size() == 16 && ptTalepEden(y, h, ben)
+        && ptFormGecerli(y.form) && ptZincirGecerli(y) && ptBaslangic(y, h, ben)
         && y.ikDeg is map && y.ikDeg.size() == 0 && y.surum == 1
         && y.olusturma == request.time && y.guncelleme == request.time
-        && y.gecmis is list && y.gecmis.size() == 1 && ptOlayGecerli(y.gecmis[0])
+        && y.gecmis is list && y.gecmis.size() == 1 && ptOlay(y.gecmis[0], h)
         && y.sonBildirim is string && y.sonBildirim.size() <= 40;
     }
     // İK KAYDI (22.12.2026, kullanıcı kararı): İK ekibi (ik rolü) talebi onay zinciri OLMADAN kaydeder. Departman
@@ -853,33 +859,35 @@ service cloud.firestore {
     }
     function ptIkKaydiMi(o) { return o.get('ikKaydi', false) == true; }
     function ptIkDepartman(y) {
-      return y.depKey is string && y.depKey.matches('[A-Z0-9_]{1,120}')
-        && metin(y.departman, 60) && y.departman.size() > 0 && y.bolum in ['Satış', 'Servis', 'İdari'];
+      return y.depKey.matches('[A-Z0-9_]{1,120}') && y.departman != '' && y.departman.size() <= 60
+        && ptTemiz(y.departman) && y.bolum in ['Satış', 'Servis', 'İdari'];
     }
-    function ptIkKaydiYeni(y) {
-      return ik()
-        && y.keys().hasOnly(ptAlanlar().concat(['ikKaydi'])) && y.keys().hasAll(ptAlanlar().concat(['ikKaydi']))
-        && y.ikKaydi == true
-        && metin(y.no, 20) && y.no.size() > 0
-        && y.talepEden is map && y.talepEden.keys().hasOnly(['pid', 'ad', 'unvan'])
-        && ptPid(ptBen()) && y.talepEden.pid == ptBen() && y.talepEden.ad == hesap().ad && metin(y.talepEden.unvan, 120)
-        && ptFormGecerli(y.form) && ptIkDepartman(y)
-        && y.zincir == ptBosZincir() && y.pidler == [y.talepEden.pid]
-        && y.durum == 'ceo' && y.onaylar is map && y.onaylar.size() == 0
-        && y.ikDeg is map && y.ikDeg.size() == 0 && y.surum == 1
+    // ptAlanlar() + "ikKaydi": 17 alanın hepsi okunur ve alan sayısı 17'dir
+    function ptIkKaydiYeni(y, h, ben) {
+      return h.roller.hasAny(['ik'])
+        && y.size() == 17 && y.ikKaydi == true && y.durum == 'ceo' && y.surum == 1 && y.sonBildirim == ''
+        && ptTalepEden(y, h, ben) && ptIkDepartman(y)
+        && y.zincir == ptBosZincir() && y.pidler == [ben]
+        && y.onaylar is map && y.onaylar.size() == 0 && y.ikDeg is map && y.ikDeg.size() == 0
         && y.olusturma == request.time && y.guncelleme == request.time
-        && y.gecmis is list && y.gecmis.size() == 1 && ptOlayGecerli(y.gecmis[0])
-        && y.sonBildirim == '';
+        && y.gecmis is list && y.gecmis.size() == 1 && ptOlay(y.gecmis[0], h)
+        && ptFormGecerli(y.form);
+    }
+    // Yeni talep: geçerli hesap; İK kaydı (zincirsiz) önce denenir, olmazsa zincirli talep
+    function ptYeniKayit(y) {
+      let h = hesap();
+      let ben = ptBen();
+      return ptGecerliH(h) && (ptIkKaydiYeni(y, h, ben) || ptYeniTalep(y, h, ben));
     }
     // CEO revize isterse kaydeden düzeltip yeniden CEO kararına alır (zincir, görünürlük, kaydeden değişmez)
-    function ptIkYenidenGonder(o, s) {
-      return ptIkKaydiMi(o) && ik() && o.durum == 'revize' && o.talepEden.pid == ptBen()
+    function ptIkYenidenGonder(o, s, h, ben) {
+      return ptIkKaydiMi(o) && h.roller.hasAny(['ik']) && o.durum == 'revize' && o.talepEden.pid == ben
         && ptDegisen(o, s, ['durum', 'depKey', 'departman', 'bolum', 'form', 'onaylar', 'gecmis', 'surum', 'guncelleme'])
         && ptFormGecerli(s.form) && ptIkDepartman(s)
         && s.durum == 'ceo' && s.onaylar is map && s.onaylar.size() == 0
         && s.surum == o.surum + 1;
     }
-    function ptIkYetkili(o) { return ik() || o.zincir.ik.pid == ptBen(); }
+    function ptIkYetkili(o, h, ben) { return h.roller.hasAny(['ik']) || o.zincir.ik.pid == ben; }
     function ptDegisen(o, s, izinli) { return s.diff(o).affectedKeys().hasOnly(izinli); }
     function ptGecisler() {
       return {
@@ -888,67 +896,72 @@ service cloud.firestore {
         'ceo': { 'onay': 'onaylandi', 'revize': 'revize', 'erteleme': 'ertelendi', 'red': 'reddedildi' }
       };
     }
-    // Karar: yalnız o aşamanın kişisi, yalnız kendi onay kaydını yazar; ret / revize / erteleme gerekçesiz olmaz
-    function ptKararOnay(o, s, asama, kararlar, adina) {
-      return s.onaylar is map && s.onaylar.diff(o.onaylar).affectedKeys().hasOnly([asama])
-        && ptOnayKaydi(s.onaylar[asama], adina)
-        && s.onaylar[asama].karar in kararlar
-        && (s.onaylar[asama].karar == 'onay' || s.onaylar[asama].not.size() > 0)
-        && s.durum == ptGecisler()[asama][s.onaylar[asama].karar];
+    // Karar: yalnız o aşamanın kişisi, yalnız kendi onay kaydını yazar; ret / revize / erteleme gerekçesiz olmaz.
+    // Aşamanın geçerli kararları ptGecisler()[asama] anahtarlarıdır (direktör ve İK: onay / revize / red; CEO: + erteleme).
+    function ptKararOnay(o, s, asama, adina, h, ben) {
+      let k = s.onaylar[asama];
+      let g = ptGecisler()[asama];
+      return s.onaylar.diff(o.onaylar).affectedKeys().hasOnly([asama])
+        && ptOnayKaydi(k, adina, h, ben) && k.karar in g
+        && (k.karar == 'onay' || k.not.size() > 0)
+        && s.durum == g[k.karar];
     }
-    function ptKarar(o, s) {
-      return (o.durum == 'direktor' && o.zincir.direktor.pid == ptBen()
+    function ptKarar(o, s, h, ben) {
+      return (o.durum == 'direktor' && o.zincir.direktor.pid == ben
               && ptDegisen(o, s, ['durum', 'onaylar', 'gecmis', 'guncelleme', 'sonBildirim'])
-              && ptKararOnay(o, s, 'direktor', ['onay', 'revize', 'red'], false))
-        || (o.durum == 'ik' && o.zincir.ik.pid == ptBen()
+              && ptKararOnay(o, s, 'direktor', false, h, ben))
+        || (o.durum == 'ik' && o.zincir.ik.pid == ben
               && ptDegisen(o, s, ['durum', 'onaylar', 'ikDeg', 'gecmis', 'guncelleme'])
-              && ptKararOnay(o, s, 'ik', ['onay', 'revize', 'red'], false)
+              && ptKararOnay(o, s, 'ik', false, h, ben)
               && ((s.onaylar.ik.karar != 'onay' && s.ikDeg == o.ikDeg)
-                  || (s.onaylar.ik.karar == 'onay' && s.ikDeg.keys().hasOnly(['ucretIk', 'kadroUygun'])
-                      && s.ikDeg.keys().hasAll(['ucretIk', 'kadroUygun']) && ptTutar(s.ikDeg.ucretIk) && s.ikDeg.kadroUygun is bool)))
-        || (o.durum == 'ceo' && ptIkYetkili(o)
+                  || (s.onaylar.ik.karar == 'onay' && s.ikDeg.size() == 2 && ptTutar(s.ikDeg.ucretIk) && s.ikDeg.kadroUygun is bool)))
+        || (o.durum == 'ceo' && ptIkYetkili(o, h, ben)
               && ptDegisen(o, s, ['durum', 'onaylar', 'gecmis', 'guncelleme'])
-              && ptKararOnay(o, s, 'ceo', ['onay', 'revize', 'erteleme', 'red'], true));
+              && ptKararOnay(o, s, 'ceo', true, h, ben));
     }
     // Revize istenen talebi talep eden düzeltip yeniden gönderir: zincir güncel ayardan, onaylar baştan
-    function ptYenidenGonder(o, s) {
-      return !ptIkKaydiMi(o) && o.durum == 'revize' && o.talepEden.pid == ptBen()
+    function ptYenidenGonder(o, s, h, ben) {
+      return !ptIkKaydiMi(o) && o.durum == 'revize' && o.talepEden.pid == ben
         && ptDegisen(o, s, ['durum', 'depKey', 'departman', 'bolum', 'form', 'ikDeg', 'zincir', 'pidler', 'onaylar', 'gecmis',
                             'surum', 'guncelleme', 'sonBildirim'])
-        && ptFormGecerli(s.form) && ptZincirGecerli(s) && ptBaslangic(s)
+        && ptFormGecerli(s.form) && ptZincirGecerli(s) && ptBaslangic(s, h, ben)
         && s.ikDeg is map && s.ikDeg.size() == 0 && s.surum == o.surum + 1
         && s.sonBildirim is string && s.sonBildirim.size() <= 40;
     }
-    function ptIptal(o, s) {
+    function ptIptal(o, s, h, ben) {
       return s.durum == 'iptal' && ptDegisen(o, s, ['durum', 'gecmis', 'guncelleme'])
         && s.gecmis[o.gecmis.size()].not.size() > 0
-        && ((o.talepEden.pid == ptBen() && o.durum in ['direktor', 'revize'])
-            || (ptIkYetkili(o) && o.durum in ['direktor', 'ik', 'ceo', 'revize', 'ertelendi']));
+        && ((o.talepEden.pid == ben && o.durum in ['direktor', 'revize'])
+            || (ptIkYetkili(o, h, ben) && o.durum in ['direktor', 'ik', 'ceo', 'revize', 'ertelendi']));
     }
-    function ptCeoyaGeriAl(o, s) {
-      return ptIkYetkili(o) && o.durum == 'ertelendi' && s.durum == 'ceo'
+    function ptCeoyaGeriAl(o, s, h, ben) {
+      return ptIkYetkili(o, h, ben) && o.durum == 'ertelendi' && s.durum == 'ceo'
         && ptDegisen(o, s, ['durum', 'onaylar', 'gecmis', 'guncelleme'])
         && s.onaylar.diff(o.onaylar).affectedKeys().hasOnly(['ceo']) && !('ceo' in s.onaylar);
     }
     // Zincir yenileme (İK): yalnız henüz imzalanmamış aşamalar değişebilir (imza atanın adı ve görünürlüğü korunur)
-    function ptZincirYenile(o, s) {
-      return ik() && !ptIkKaydiMi(o) && o.durum in ['direktor', 'ik', 'ceo']
+    function ptZincirYenile(o, s, h) {
+      return h.roller.hasAny(['ik']) && !ptIkKaydiMi(o) && o.durum in ['direktor', 'ik', 'ceo']
         && ptDegisen(o, s, ['zincir', 'pidler', 'gecmis', 'guncelleme'])
         && ptZincirGecerli(s)
         && (o.durum == 'direktor' || s.zincir.direktor == o.zincir.direktor)
         && (o.durum != 'ceo' || s.zincir.ik == o.zincir.ik);
     }
+    // Her güncelleme: geçerli hesap, hiçbir alan silinmez, geçmiş yalnız sona eklenir, "ikKaydi" değişmez. Her dalın ptDegisen
+    // listesinde yalnız ptAlanlar() alanları vardır: bilinmeyen alan (ve "ikKaydi") eklenemez, değiştirilemez, silinemez.
     function ptGuncelleme(o, s) {
-      return s.keys().hasOnly(ptAlanlar().concat(['ikKaydi'])) && s.keys().hasAll(ptAlanlar())
+      let h = hesap();
+      let ben = ptBen();
+      return ptGecerliH(h) && s.keys().hasAll(ptAlanlar())
         && s.get('ikKaydi', false) == o.get('ikKaydi', false)
-        && s.guncelleme == request.time && ptGecmisEk(o, s)
-        && (ptKarar(o, s) || ptYenidenGonder(o, s) || ptIkYenidenGonder(o, s) || ptIptal(o, s) || ptCeoyaGeriAl(o, s) || ptZincirYenile(o, s));
+        && s.guncelleme == request.time && ptGecmisEk(o, s, h)
+        && (ptKarar(o, s, h, ben) || ptYenidenGonder(o, s, h, ben) || ptIkYenidenGonder(o, s, h, ben)
+            || ptIptal(o, s, h, ben) || ptCeoyaGeriAl(o, s, h, ben) || ptZincirYenile(o, s, h));
     }
     match /personelTalepFormlari/{id} {
       allow get, list: if ik() || (gecerli() && ptBen() in resource.data.pidler);
-      // İK kaydı (zincirsiz) önce denenir: onay zinciri ayarı hiç kaydedilmemişse ptYeniTalep get hatası verir (RED)
-      allow create: if yonetim() && (ptIkKaydiYeni(request.resource.data) || ptYeniTalep(request.resource.data));
-      allow update: if gecerli() && ptGuncelleme(resource.data, request.resource.data);
+      allow create: if ptYeniKayit(request.resource.data);
+      allow update: if ptGuncelleme(resource.data, request.resource.data);
       allow delete: if false;
     }
     // Açık pozisyon: CEO onayı işaretlendiği işlemde talepten birebir açılır (ya da İK talepsiz ekler); durumunu İK yönetir.
@@ -956,44 +969,64 @@ service cloud.firestore {
       return ['talepId', 'no', 'pozisyon', 'departman', 'bolum', 'depKey', 'durum', 'kaynak', 'pidler', 'ikPid', 'talepEdenAd',
               'direktorAd', 'kanallar', 'ikNot', 'alinanKisi', 'baslama', 'acilis', 'guncelleme', 'kapanis', 'gecmis'];
     }
+    // Elle eklenen ve güncellenen pozisyon (talepten açılışta her alan talebe eşitlenir: apTalepten)
     function apGecerli(y) {
       return y.keys().hasOnly(apAlanlar())
-        && metin(y.talepId, 40) && metin(y.no, 20) && metin(y.pozisyon, 120) && y.pozisyon.size() > 0
-        && metin(y.departman, 60) && metin(y.bolum, 20) && metin(y.depKey, 120)
+        && ptTemiz(y.talepId + y.no + y.pozisyon + y.departman + y.bolum + y.depKey + y.talepEdenAd + y.direktorAd + y.ikNot
+                   + y.alinanKisi)
+        && y.talepId.size() <= 40 && y.no.size() <= 20 && y.pozisyon != '' && y.pozisyon.size() <= 120
+        && y.departman.size() <= 60 && y.bolum.size() <= 20 && y.depKey.size() <= 120
+        && y.talepEdenAd.size() <= 120 && y.direktorAd.size() <= 120 && y.ikNot.size() <= 2000 && y.alinanKisi.size() <= 120
         && y.durum in ['acik', 'ilanda', 'gorusme', 'teklif', 'dolduruldu', 'iptal']
         && y.kaynak in ['talep', 'elle'] && y.pidler is list && y.pidler.size() <= 3 && (y.ikPid == '' || ptPid(y.ikPid))
-        && metin(y.talepEdenAd, 120) && metin(y.direktorAd, 120)
         && y.kanallar is list && y.kanallar.hasOnly(['Kariyer.net', 'LinkedIn', 'Şirket içi duyuru', 'Referans', 'Distribütör / marka portalı', 'Diğer'])
-        && metin(y.ikNot, 2000) && metin(y.alinanKisi, 120) && (y.baslama == '' || ptTarih(y.baslama))
+        && (y.baslama == '' || ptTarih(y.baslama))
         && y.acilis is timestamp && y.guncelleme == request.time
         && (!('kapanis' in y) || y.kapanis is timestamp)
         && y.gecmis is list && y.gecmis.size() >= 1 && y.gecmis.size() <= 300;
     }
-    function apTalepten(id) {
+    // Talepten açılış: talep bu işlemde CEO kararından "onaylandi"ya geçiyor; pozisyonun her alanı talebe eşit
+    // (no, pozisyon, pidler, ikPid, direktorAd talep tarafında denetlenmiştir; kalan metinler burada denetlenir)
+    function apTalepten(id, y, h) {
       let o = get(yol('personelTalepFormlari', id)).data;
       let t = getAfter(yol('personelTalepFormlari', id)).data;
-      let y = request.resource.data;
-      return o.durum == 'ceo' && t.durum == 'onaylandi' && ptIkYetkili(o)
+      return o.durum == 'ceo' && t.durum == 'onaylandi' && (h.roller.hasAny(['ik']) || o.zincir.ik.pid == ptBen())
+        && y.keys().hasOnly(apAlanlar())
         && y.talepId == id && y.no == t.no && y.pozisyon == t.form.pozisyon && y.departman == t.departman
-        && y.bolum == t.bolum && y.depKey == t.depKey && y.durum == 'acik'
+        && y.bolum == t.bolum && y.depKey == t.depKey && y.durum == 'acik' && y.kaynak == 'talep'
         && y.pidler == t.pidler && y.ikPid == t.zincir.ik.pid
         && y.talepEdenAd == t.talepEden.ad && y.direktorAd == t.zincir.direktor.ad
-        && y.kanallar.size() == 0 && y.ikNot == '' && y.alinanKisi == '' && y.baslama == '' && !('kapanis' in y)
-        && y.acilis == request.time && y.gecmis.size() == 1 && ptOlayGecerli(y.gecmis[0]);
+        && y.talepId.size() <= 40 && y.departman.size() <= 60 && y.bolum.size() <= 20 && y.depKey.size() <= 120
+        && y.talepEdenAd.size() <= 120 && ptTemiz(y.talepId + y.departman + y.bolum + y.depKey + y.talepEdenAd)
+        && y.kanallar == [] && y.ikNot == '' && y.alinanKisi == '' && y.baslama == '' && !('kapanis' in y)
+        && y.acilis == request.time && y.guncelleme == request.time
+        && y.gecmis is list && y.gecmis.size() == 1 && ptOlay(y.gecmis[0], h);
+    }
+    function apYeni(id, y) {
+      let h = hesap();
+      return ptGecerliH(h)
+        && ((y.kaynak == 'elle' && h.roller.hasAny(['ik']) && apGecerli(y) && y.talepId == '' && y.pidler.size() == 0
+             && y.ikPid == '' && y.acilis == request.time)
+            || (y.kaynak == 'talep' && apTalepten(id, y, h)));
+    }
+    function apGuncelle(o, y) {
+      let h = hesap();
+      return ptGecerliH(h) && apGecerli(y)
+        && (h.roller.hasAny(['ik']) || o.ikPid == ptBen())
+        && y.diff(o).affectedKeys().hasOnly(['durum', 'kanallar', 'ikNot', 'alinanKisi', 'baslama', 'guncelleme', 'kapanis', 'gecmis'])
+        && (y.gecmis == o.gecmis || ptGecmisEk(o, y, h));
     }
     match /acikPozisyonlar/{id} {
       allow get, list: if ik() || (gecerli() && ptBen() in resource.data.pidler);
-      allow create: if gecerli() && apGecerli(request.resource.data)
-        && ((request.resource.data.kaynak == 'elle' && ik() && request.resource.data.talepId == ''
-             && request.resource.data.pidler.size() == 0 && request.resource.data.ikPid == ''
-             && request.resource.data.acilis == request.time)
-            || (request.resource.data.kaynak == 'talep' && apTalepten(id)));
-      allow update: if gecerli() && apGecerli(request.resource.data)
-        && (ik() || resource.data.ikPid == ptBen())
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['durum', 'kanallar', 'ikNot', 'alinanKisi', 'baslama',
-                                                                              'guncelleme', 'kapanis', 'gecmis'])
-        && (request.resource.data.gecmis == resource.data.gecmis || ptGecmisEk(resource.data, request.resource.data));
+      allow create: if apYeni(id, request.resource.data);
+      allow update: if apGuncelle(resource.data, request.resource.data);
       allow delete: if false;
+    }
+    // Kural sürümü yoklaması (23.12.2026): Personel Talepleri sayfası bir yazım "yetki yok" ile reddedilince bu adresi okur.
+    // Okunabiliyorsa Firebase'deki kural bu dosyanın sürümündedir (belge yoktur; yalnız izin denetlenir), okunamıyorsa eskidir.
+    // Personel Talepleri bölümü her değiştiğinde sürüm adı burada VE personel-talep.html KURAL_SURUM'da birlikte değiştirilir.
+    match /kuralSurum/{s} {
+      allow get: if s == 'pt-2026-12-23' && gecerli();
     }
 
     // ====================================================== AJAN OFİSİ (14.11.2026) — YALNIZ OFİS SAHİBİ

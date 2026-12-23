@@ -445,6 +445,22 @@ function hataMetni(e) {
   if (k === 'unavailable' || k === 'deadline-exceeded') return 'Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.';
   return (e && e.message) || 'Beklenmeyen bir hata oluştu.';
 }
+/* Kural sürümü yoklaması (23.12.2026): yazım "yetki yok" ile reddedilince Firebase'deki kuralın bu sayfanın sürümünde olup
+   olmadığını sınar. kuralSurum/<sürüm> okunabiliyorsa kural günceldir (belge yoktur; yalnız izin denetlenir). Personel Talepleri
+   kural bölümü her değiştiğinde guvenlik/firestore.rules'taki sürüm adıyla birlikte değiştirilir. */
+const KURAL_SURUM = 'pt-2026-12-23';
+async function kuralGuncelMi() {
+  try { await getDoc(doc(db, 'kuralSurum', KURAL_SURUM)); return true; }
+  catch (e) { return e && e.code === 'permission-denied' ? false : null; }
+}
+/** Yazım hatasının açıklaması; "yetki yok" ise kural sürümünü yoklayıp nedeni ayırır */
+async function yazimHatasi(e) {
+  if (!e || e.code !== 'permission-denied') return hataMetni(e);
+  const g = await kuralGuncelMi();
+  if (g === false) return 'Firebase’deki güvenlik kuralı güncel değil (bu sayfa ' + KURAL_SURUM + ' sürümünü bekliyor). Kural dosyasının tamamı Firebase konsolunda Kurallar sekmesine yeniden yapıştırılıp yayınlanmalı.';
+  if (g === true) return 'Güvenlik kuralı güncel (' + KURAL_SURUM + '), ancak kayıt kurala uymadığı için reddedildi. Bu ekranın görüntüsünü sistem sorumlusuna iletin.';
+  return hataMetni(e);
+}
 
 /* ---------------------------------------------------- modal */
 function modal({ baslik, govde, dugmeler = [] }) {
@@ -859,7 +875,8 @@ async function gonderTikla(btn) {
   } catch (e) {
     MESGUL = false; btn.disabled = false; btn.querySelector('span').textContent = 'Yeniden dene';
     console.error(e);
-    modal({ baslik: ikKayit ? 'Talep kaydedilemedi' : 'Talep gönderilemedi', govde: O.el('div', { text: hataMetni(e) + ' Formunuz bu cihazda saklandı.' }), dugmeler: [{ metin: 'Tamam', sinif: 'btn-lacivert' }] });
+    const metin = await yazimHatasi(e);
+    modal({ baslik: ikKayit ? 'Talep kaydedilemedi' : 'Talep gönderilemedi', govde: O.el('div', { text: metin + ' Formunuz bu cihazda saklandı.' }), dugmeler: [{ metin: 'Tamam', sinif: 'btn-lacivert' }] });
   }
 }
 /** İK kaydı (22.12.2026; kural: ptIkKaydiYeni / ptIkYenidenGonder): onay zinciri YOK (zincir boş yer tutucu), e-posta YOK,
@@ -1103,7 +1120,7 @@ async function kararGonder(t, asama, adina, btn, hataEl) {
     ciz();
   } catch (e) {
     MESGUL = false; btn.disabled = false; btn.querySelector('span').textContent = 'Kararı kaydet';
-    console.error(e); hataEl.textContent = hataMetni(e);
+    console.error(e); hataEl.textContent = await yazimHatasi(e);
   }
 }
 /** Karar (kural: ptKarar) — tek işlemde talep + gerekirse e-posta + CEO onayında açık pozisyon */

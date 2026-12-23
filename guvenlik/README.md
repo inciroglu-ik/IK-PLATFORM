@@ -190,6 +190,13 @@ Kuralların tam metni: [`firestore.rules`](firestore.rules).
 - **Kural değişikliği:** `guvenlik/firestore.rules` dosyasında yapılır, git geçmişinde izlenir ve
   Firebase konsolundan (Firestore Database → Kurallar → Yayınla) yayınlanır. Konsol, önceki kural
   sürümlerini de saklar; gerektiğinde tek tıkla geri alınabilir.
+- **İfade sınırı (23.12.2026):** Firestore bir istekte en çok 1.000 ifade değerlendirir; sınır aşılırsa
+  yazım ayrıntısız "yetki yok" ile reddedilir. Sahte Firestore ve kural taklidiyle yapılan yerel testler
+  bu sınırı göremez. Uzun kurallarda hesap ve kimlik bir kez (`let`) okunup parametreyle geçirilir,
+  metin alanları birleştirilerek tek seferde denetlenir (örnek: Personel Talepleri bölümü).
+  Personel Talepleri sayfası bir yazım reddedilince `kuralSurum/<sürüm>` adresini okuyarak Firebase'deki
+  kuralın güncel olup olmadığını kendisi söyler; o bölüm değişince sürüm adı kural dosyasında ve
+  `personel-talep.html` içindeki `KURAL_SURUM`'da birlikte değiştirilir.
 - **Hesap kapatma:** İK Sistemi → Ayarlar → Erişim Ayarları → Kullanıcı Hesapları → ⋮ → Hesabı kapat
   (anında etkili).
 - **Şüpheli durum / şifre sızıntısı:** İlgili hesaba yeni aktivasyon kodu üretilir; eski şifre ve açık
