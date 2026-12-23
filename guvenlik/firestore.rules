@@ -967,18 +967,28 @@ service cloud.firestore {
       allow delete: if false;
     }
     // Açık pozisyon: CEO onayı işaretlendiği işlemde talepten birebir açılır (ya da İK talepsiz ekler); durumunu İK yönetir.
-    function apAlanlar() {
+    // Genel görünüm (23.12.2026, kullanıcı kararı): isteğe bağlı öncelik, aday, talep türü ve talep nedeni alanları.
+    // Talepten açılışta bunlar YOKTUR (apTalepAlanlari); öncelik ve adayı sonradan İK yazar. Talep türü ve talep nedeni
+    // yalnız TALEPSİZ pozisyonda yazılır/değişir (talepli pozisyonda bu bilgiler talep formundan okunur). Talep eden yönetici
+    // onay zinciri OLMAYAN pozisyonda (ikPid boş: talepsiz ya da İnsan Kaynakları kaydı; yalnız İK düzenler) değişebilir;
+    // İK kaydında formu dolduran İK çalışanıdır, gerçek talep eden yöneticiyi İK pozisyon kartından yazar.
+    // Talepsiz pozisyonda marka belirtilmeyebilir: departman boş, bölüm dolu (ör. "Servis").
+    function apTalepAlanlari() {
       return ['talepId', 'no', 'pozisyon', 'departman', 'bolum', 'depKey', 'durum', 'kaynak', 'pidler', 'ikPid', 'talepEdenAd',
               'direktorAd', 'kanallar', 'ikNot', 'alinanKisi', 'baslama', 'acilis', 'guncelleme', 'kapanis', 'gecmis'];
     }
+    function apAlanlar() { return apTalepAlanlari().concat(['oncelik', 'aday', 'talepTuru', 'talepNedeni']); }
     // Elle eklenen ve güncellenen pozisyon (talepten açılışta her alan talebe eşitlenir: apTalepten)
     function apGecerli(y) {
       return y.keys().hasOnly(apAlanlar())
         && ptTemiz(y.talepId + y.no + y.pozisyon + y.departman + y.bolum + y.depKey + y.talepEdenAd + y.direktorAd + y.ikNot
-                   + y.alinanKisi)
+                   + y.alinanKisi + y.get('aday', '') + y.get('talepNedeni', ''))
         && y.talepId.size() <= 40 && y.no.size() <= 20 && y.pozisyon != '' && y.pozisyon.size() <= 120
         && y.departman.size() <= 60 && y.bolum.size() <= 20 && y.depKey.size() <= 120
         && y.talepEdenAd.size() <= 120 && y.direktorAd.size() <= 120 && y.ikNot.size() <= 2000 && y.alinanKisi.size() <= 120
+        && y.get('aday', '').size() <= 120 && y.get('talepNedeni', '').size() <= 300
+        && y.get('oncelik', '') in ['', 'Acil', 'Normal']
+        && y.get('talepTuru', '') in ['', 'Ek kadro', 'İş hacmi artışı', 'Yeni kadro açılması', 'Personel yedekleme', 'Organizasyonel revizyon', 'Yerine alım']
         && y.durum in ['acik', 'ilanda', 'gorusme', 'teklif', 'dolduruldu', 'iptal']
         && y.kaynak in ['talep', 'elle'] && y.pidler is list && y.pidler.size() <= 3 && (y.ikPid == '' || ptPid(y.ikPid))
         && y.kanallar is list && y.kanallar.hasOnly(['Kariyer.net', 'LinkedIn', 'Şirket içi duyuru', 'Referans', 'Distribütör / marka portalı', 'Diğer'])
@@ -993,7 +1003,7 @@ service cloud.firestore {
       let o = get(yol('personelTalepFormlari', id)).data;
       let t = getAfter(yol('personelTalepFormlari', id)).data;
       return o.durum == 'ceo' && t.durum == 'onaylandi' && (h.roller.hasAny(['ik']) || o.zincir.ik.pid == ptBen())
-        && y.keys().hasOnly(apAlanlar())
+        && y.keys().hasOnly(apTalepAlanlari())
         && y.talepId == id && y.no == t.no && y.pozisyon == t.form.pozisyon && y.departman == t.departman
         && y.bolum == t.bolum && y.depKey == t.depKey && y.durum == 'acik' && y.kaynak == 'talep'
         && y.pidler == t.pidler && y.ikPid == t.zincir.ik.pid
@@ -1013,9 +1023,13 @@ service cloud.firestore {
     }
     function apGuncelle(o, y) {
       let h = hesap();
+      let d = y.diff(o).affectedKeys();
       return ptGecerliH(h) && apGecerli(y)
         && (h.roller.hasAny(['ik']) || (o.ikPid != '' && o.ikPid == ptBen()))
-        && y.diff(o).affectedKeys().hasOnly(['durum', 'kanallar', 'ikNot', 'alinanKisi', 'baslama', 'guncelleme', 'kapanis', 'gecmis'])
+        && d.hasOnly(['durum', 'kanallar', 'ikNot', 'alinanKisi', 'baslama', 'guncelleme', 'kapanis', 'gecmis', 'oncelik', 'aday',
+                      'talepTuru', 'talepNedeni', 'talepEdenAd'])
+        && (o.kaynak == 'elle' || !d.hasAny(['talepTuru', 'talepNedeni']))
+        && (o.ikPid == '' || !d.hasAny(['talepEdenAd']))
         && (y.gecmis == o.gecmis || ptGecmisEk(o, y, h));
     }
     match /acikPozisyonlar/{id} {
@@ -1029,7 +1043,7 @@ service cloud.firestore {
     // Yalnız oturum aranır (gecerli() DEĞİL): hesap kapandığı için reddedilen yazımda sayfa yanlışlıkla "kural eski" demesin.
     // Personel Talepleri bölümü her değiştiğinde sürüm adı burada VE personel-talep.html KURAL_SURUM'da birlikte değiştirilir.
     match /kuralSurum/{s} {
-      allow get: if s == 'pt-2026-12-23' && request.auth != null;
+      allow get: if s == 'pt-2026-12-23b' && request.auth != null;
     }
 
     // ====================================================== AJAN OFİSİ (14.11.2026) — YALNIZ OFİS SAHİBİ

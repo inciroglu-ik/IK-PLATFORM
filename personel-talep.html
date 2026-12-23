@@ -184,6 +184,28 @@ select.pt-girdi { cursor: pointer; }
 .pt-modal-govde { padding: 8px 18px 6px; display: grid; gap: 12px; font-size: 14px; color: var(--metin-2); line-height: 1.55; }
 .pt-modal-alt { padding: 12px 18px 16px; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .pt-modal-alt .btn { height: 38px; }
+.pt-modal-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.pt-modal-izgara .pt-alan { grid-column: auto; gap: 5px; } .pt-modal-izgara .pt-alan.tam { grid-column: 1 / -1; }
+@media (max-width: 560px) { .pt-modal-izgara { grid-template-columns: minmax(0, 1fr); } }
+/* 02 Genel görünüm: İK'nın Excel listesi gibi (koyu başlık, açık şeftali satırlar, ince beyaz ızgara) */
+.pt-genel-kap { overflow-x: auto; border-radius: 10px; border: 1px solid #e3d3c8; background: #fff; }
+.pt-genel { width: 100%; min-width: 1040px; border-collapse: collapse; font-size: 13.5px; line-height: 1.4; }
+.pt-genel thead th { background: #16294a; color: #fff; text-align: left; font-weight: 600; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase;
+  padding: 10px 12px; white-space: nowrap; border-right: 1px solid rgba(255,255,255,.16); }
+.pt-genel thead th:last-child { border-right: 0; }
+.pt-genel tbody td { background: #fce4d6; color: #141414; padding: 9px 12px; border-top: 1px solid #fff; border-right: 1px solid #fff; vertical-align: top; }
+.pt-genel tbody td:last-child { border-right: 0; }
+.pt-genel tbody tr { cursor: pointer; }
+.pt-genel tbody tr:hover td, .pt-genel tbody tr:focus-visible td { background: #f9d4bf; }
+.pt-genel tbody tr:focus-visible { outline: 2px solid #16294a; outline-offset: -2px; }
+.pt-genel td.poz { font-weight: 600; white-space: nowrap; }
+.pt-genel td.tur { font-size: 12.5px; letter-spacing: .02em; }
+.pt-genel td.neden span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 340px; }
+.pt-genel td.bos { color: #6b6b6b; }
+.pt-oncelik { font-weight: 600; white-space: nowrap; }
+.pt-oncelik.acil { color: #9f1d1d; }
+.pt-oncelik.acil::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #c62828; margin-right: 6px; vertical-align: 1px; }
+.pt-genel-bos { padding: 18px 4px; color: var(--metin-3); font-size: 14px; }
 /* yazdırma */
 #baski { display: none; }
 @media (max-width: 1100px) { .pt-detay { grid-template-columns: minmax(0, 1fr); } .pt-detay > aside { position: static; order: -1; } }
@@ -199,35 +221,62 @@ select.pt-girdi { cursor: pointer; }
   .pt-bekleyen-satir { grid-template-columns: minmax(0, 1fr); }
 }
 @media print {
-  @page { size: A4 portrait; margin: 11mm 12mm; }
+  @page { size: A4 portrait; margin: 9mm 11mm 8mm; }
   body > *:not(#baski) { display: none !important; }
   html, body { background: #fff !important; }
   #baski { display: block !important; }
 }
-#baski { font-family: Inter, Arial, sans-serif; color: #111; font-size: 10.5pt; }
-#baski .b-ust { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #16294a; padding-bottom: 6px; }
-#baski .b-marka { font-size: 15pt; font-weight: 700; color: #16294a; letter-spacing: -.01em; } #baski .b-marka span { font-weight: 400; }
-#baski .b-tarih { font-size: 9.5pt; text-align: right; line-height: 1.5; }
-#baski h1 { text-align: center; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 19pt; margin: 10px 0 2px; color: #16294a; letter-spacing: .02em; }
-#baski h2 { font-size: 9.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #16294a; margin: 10px 0 5px; border-bottom: 1px solid #c9d3e2; padding-bottom: 2px; }
-#baski .b-izgara { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px 8px; }
-#baski .b-kutu { background: #eef1f5; border-radius: 8px; padding: 4px 8px; min-height: 22px; break-inside: avoid; }
-#baski .b-kutu i { display: block; font-style: italic; font-size: 7.5pt; color: #555; text-transform: uppercase; letter-spacing: .03em; }
-#baski .b-kutu span { font-size: 9.5pt; white-space: pre-wrap; overflow-wrap: anywhere; }
-#baski .b-kutu.genis { grid-column: 1 / -1; }
-#baski .b-sec { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 9.5pt; }
-#baski .b-sec span::before, #baski .b-k { content: ''; display: inline-block; box-sizing: border-box; width: 9pt; height: 9pt; border: 1px solid #444; border-radius: 2px; margin-right: 4px; vertical-align: -1px; font-size: 7pt; line-height: 7.5pt; text-align: center; font-weight: 700; }
-#baski .b-sec span.var::before, #baski .b-k.var { content: '✓'; background: #16294a; border-color: #16294a; color: #fff; }
-#baski .b-k.var::after { content: '✓'; }
-#baski .b-sec span.var { font-weight: 700; }
-#baski .b-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-#baski .b-iki > div { border-right: 1px solid #c9d3e2; padding-right: 12px; } #baski .b-iki > div:last-child { border-right: 0; padding-right: 0; }
-#baski .b-alt { font-size: 9.5pt; font-weight: 700; font-style: italic; margin: 6px 0 2px; }
-#baski .b-metin { font-size: 9.5pt; white-space: pre-wrap; overflow-wrap: anywhere; }
-#baski .b-imza { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 4px; }
-#baski .b-imza > div { border: 1px solid #c9d3e2; border-radius: 8px; padding: 6px 7px; min-height: 62px; font-size: 8.5pt; line-height: 1.4; break-inside: avoid; }
-#baski .b-imza b { display: block; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .04em; color: #16294a; margin-bottom: 2px; }
-#baski .b-dip { margin-top: 10px; font-size: 7.5pt; color: #555; border-top: 1px solid #c9d3e2; padding-top: 4px; }
+/* Baskı = İK'nın kâğıt "Personel Talep Formu" düzeni (23.12.2026 kullanıcı isteği): gri yuvarlak kutular, ortalı serif
+   başlıklar, iki sütunlu değerlendirme, çizgili ONAY / KARAR bantları. Gri zeminler yazıcıda da çıksın: print-color-adjust */
+#baski, #baski * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+#baski { font-family: Inter, Arial, sans-serif; color: #111; font-size: 9pt; line-height: 1.34; }
+#baski .b-ust { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+#baski .b-marka { font-size: 15pt; letter-spacing: -.01em; color: #1a1a1a; padding-top: 2px; } #baski .b-marka b { font-weight: 700; } #baski .b-marka span { font-weight: 400; }
+#baski .b-tarih { font-family: 'Source Serif 4', 'Times New Roman', serif; font-size: 9pt; text-align: right; line-height: 1.45; }
+#baski .b-tarih small { display: block; font-family: Inter, Arial, sans-serif; font-size: 7.5pt; color: #444; }
+#baski h1 { text-align: center; font-family: 'Source Serif 4', 'Times New Roman', serif; font-weight: 400; font-size: 23pt; margin: 2px 0 6px; letter-spacing: .01em;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+#baski h2 { font-family: 'Source Serif 4', 'Times New Roman', serif; font-weight: 400; font-size: 12.5pt; letter-spacing: .03em; text-transform: uppercase; margin: 4px 0 5px; }
+#baski h2.orta { text-align: center; margin: 9px 0 4px; }
+#baski .b-poz { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 9px; align-items: start; }
+#baski .b-sut { display: grid; gap: 4px; }
+#baski .b-hap { background: #dadada; border-radius: 12px; padding: 4px 12px; min-height: 24px; box-sizing: border-box; break-inside: avoid; }
+#baski .b-hap i { font-style: italic; text-transform: uppercase; font-size: 7.6pt; letter-spacing: .02em; }
+#baski .b-hap span, #baski .b-serbest span { font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+#baski .b-serbest { padding: 2px 4px 3px; }
+#baski .b-serbest i { font-style: italic; font-size: 10pt; }
+#baski .b-serbest.uzun span { font-weight: 400; font-size: 8.6pt; }
+#baski .b-nedenler { display: grid; grid-template-columns: 1fr 1.15fr; gap: 0 26px; padding: 0 3% 0 5%; font-size: 8pt; text-transform: uppercase; }
+#baski .b-aciklama { background: #dadada; border-radius: 22px; padding: 8px 18px 11px; margin: 7px 3% 6px 6%; min-height: 66px; box-sizing: border-box; break-inside: avoid; }
+#baski .b-aciklama i { font-style: italic; text-transform: uppercase; font-size: 7.8pt; }
+#baski .b-aciklama p { margin: 3px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#baski .b-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+#baski .b-iki > div:first-child { border-right: 1px solid #222; padding-right: 14px; }
+#baski h3 { font-size: 10pt; font-weight: 700; font-style: italic; margin: 6px 0 2px; }
+#baski .b-madde { display: flex; gap: 5px; align-items: baseline; margin: 1.5px 0; font-style: italic; }
+#baski .b-madde > span:last-child { overflow-wrap: anywhere; }
+#baski .b-madde.secili > span:last-child { font-weight: 700; }
+#baski .b-madde b, #baski .b-satir b, #baski .b-liste b { font-style: normal; font-weight: 600; white-space: pre-wrap; }
+#baski .b-k { flex: none; position: relative; display: inline-block; box-sizing: border-box; width: 8.5pt; height: 8.5pt; border: 1px solid #222; top: 1px; }
+#baski .b-k.var { background: #16294a; border-color: #16294a; }
+#baski .b-k.var::after { content: '✓'; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 7pt; font-weight: 700; font-style: normal; line-height: 1; }
+#baski .b-satir { margin: 1.5px 0; font-style: italic; overflow-wrap: anywhere; }
+#baski .b-satir.kalin { font-weight: 700; }
+#baski .b-nokta { display: inline-block; vertical-align: baseline; width: 9em; max-width: 100%; border-bottom: 1px dotted #333; height: .9em; }
+#baski .b-liste { margin: 1px 0 0; padding-left: 15px; font-style: italic; } #baski .b-liste li { margin: 1px 0; }
+#baski .b-bant { position: relative; width: 57%; margin: 13px auto 7px; background: #dadada; border-radius: 999px; padding: 5px 0; text-align: center;
+  font-style: italic; text-transform: uppercase; font-size: 9pt; letter-spacing: .03em; break-after: avoid; }
+#baski .b-bant::before, #baski .b-bant::after { content: ''; position: absolute; left: 6%; right: 6%; border-top: 1px solid #222; }
+#baski .b-bant::before { top: -5px; } #baski .b-bant::after { bottom: -5px; }
+#baski .b-imza { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center; break-inside: avoid; }
+#baski .b-imza > div { min-height: 74px; font-size: 7.8pt; line-height: 1.4; }
+#baski .b-imza .u { font-style: italic; text-transform: uppercase; }
+#baski .b-imza .a { font-weight: 700; text-transform: uppercase; margin-top: 2px; font-size: 8.2pt; }
+#baski .b-imza .t { color: #333; }
+#baski .b-imza .d { margin-top: 3px; color: #222; }
+#baski .b-karar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; padding: 3px 3% 0 4%; font-size: 10.5pt; break-inside: avoid; }
+#baski .b-karar .b-madde { margin: 0; }
+#baski .b-dip { margin-top: 10px; font-size: 7pt; color: #555; border-top: 1px solid #bbb; padding-top: 4px; }
 </style>
 <link rel="stylesheet" href="ortak/tema.css?v=20261217">
 </head>
@@ -270,7 +319,7 @@ select.pt-girdi { cursor: pointer; }
 import { doc, getDoc, getDocs, setDoc, writeBatch, runTransaction, collection, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import { db, kimlikBaslat, cikisYap, adBasliklari } from "./ortak/kimlik.js";
 import * as O from "./pano/ortak.js";
-import * as T from "./ortak/personel-talep.js";
+import * as T from "./ortak/personel-talep.js?v=20261223";
 
 const $ = (id) => document.getElementById(id);
 const acilisMetni = (t) => { const e = $('acilis'); if (e) { const m = $('acilisMetin'); if (m) m.textContent = t; } };
@@ -355,7 +404,8 @@ const olay = (metin, not) => ({ zaman: Date.now(), kim: HAM_AD, olay: T.temiz(me
 const sirala = (a, b) => ((T.zamanCoz(b.guncelleme) || T.zamanCoz(b.olusturma) || 0) - (T.zamanCoz(a.guncelleme) || T.zamanCoz(a.olusturma) || 0));
 const talepler = () => [...TALEP.values()].sort(sirala);
 const pozisyonlar = () => [...POZ.values()].sort((a, b) => (T.zamanCoz(b.acilis) || 0) - (T.zamanCoz(a.acilis) || 0));
-const depAdi = (t) => String(t.departman || '') + (t.bolum ? ' · ' + t.bolum : '');
+/* Talepsiz pozisyonda marka belirtilmeyebilir (departman boş): yalnız bölüm adı yazılır, ör. "Servis" */
+const depAdi = (t) => (t.departman ? String(t.departman) + (t.bolum ? ' · ' + t.bolum : '') : String(t.bolum || ''));
 /** Sıra bu oturumdaki kişide mi? (direktör ve İK Direktörü aşaması; CEO kararını İK işaretler, aşağıda) */
 function siraBende(t) {
   const z = t.zincir || {};
@@ -448,7 +498,7 @@ function hataMetni(e) {
 /* Kural sürümü yoklaması (23.12.2026): yazım "yetki yok" ile reddedilince Firebase'deki kuralın bu sayfanın sürümünde olup
    olmadığını sınar. kuralSurum/<sürüm> okunabiliyorsa kural günceldir (belge yoktur; yalnız izin denetlenir). Personel Talepleri
    kural bölümü her değiştiğinde guvenlik/firestore.rules'taki sürüm adıyla birlikte değiştirilir. */
-const KURAL_SURUM = 'pt-2026-12-23';
+const KURAL_SURUM = 'pt-2026-12-23b';
 async function kuralGuncelMi() {
   try { await getDoc(doc(db, 'kuralSurum', KURAL_SURUM)); return true; }
   catch (e) { return e && e.code === 'permission-denied' ? false : null; }
@@ -1203,43 +1253,82 @@ async function epostaYenidenGonder(t) {
 }
 
 /* ---------------------------------------------------- YAZDIR (kâğıt forma benzer A4) */
+/* Baskı (23.12.2026 kullanıcı isteği): İK'nın kâğıt "Personel Talep Formumuz -Güncel-" düzeni birebir — logo + TARİH,
+   altı çizili başlık, 3 sütunda gri yuvarlak kutular (3. sütunda İsim Soyisim ve Görev Tanımı çerçevesiz), ortalı TALEP NEDENİ,
+   büyük açıklama kutusu, dikey çizgiyle ayrılmış iki sütun, çizgili ONAY / KARAR bantları. Değerler kutuların içine yazılır;
+   boş açıklamalar kâğıttaki gibi noktalı kalır. Kişi adları kayıttan gelir (koda ad yazılmaz). */
 function yazdir(t) {
   const f = t.form || {}, ik = t.ikDeg || {};
   const e = O.esc;
-  const kutu = (ad, deger, genis) => '<div class="b-kutu' + (genis ? ' genis' : '') + '"><i>' + e(ad) + '</i><span>' + e(deger === undefined || deger === null || deger === '' ? '—' : deger) + '</span></div>';
-  const sec = (liste, secili) => '<div class="b-sec">' + liste.map((x) => '<span class="' + ((Array.isArray(secili) ? secili.includes(x) : secili === x) ? 'var' : '') + '">' + e(x) + '</span>').join('') + '</div>';
+  const bos = (v) => v === undefined || v === null || v === '';
+  const BUYUK = (s) => String(s || '').toLocaleUpperCase('tr');
+  const hap = (ad, v) => '<div class="b-hap"><i>' + e(ad) + ':</i> <span>' + (bos(v) ? '' : e(v)) + '</span></div>';
+  const serbest = (ad, v, uzun) => '<div class="b-serbest' + (uzun ? ' uzun' : '') + '"><i>' + e(ad) + ':</i> <span>' + (bos(v) ? '' : e(v)) + '</span></div>';
+  const kutu = (secili) => '<span class="b-k' + (secili ? ' var' : '') + '"></span>';
+  /* madde: kâğıttaki "□ seçenek" satırı; ek = seçeneğin yanına yazılan değer (HTML, çağıran kaçışlar) */
+  const madde = (metin, secili, ek) => '<div class="b-madde' + (secili ? ' secili' : '') + '">' + kutu(secili) + '<span>' + e(metin) + (ek || '') + '</span></div>';
+  const deger = (v) => ' <b>' + e(v) + '</b>';
+  const noktali = (v) => (bos(v) ? ' <span class="b-nokta"></span>' : deger(v));
+  const nedenler = f.nedenler || [];
+  const nedenMadde = (x) => (x === 'Yerine alım'
+    ? madde(BUYUK(x), nedenler.includes(x), nedenler.includes(x) ? ' — Kimin yerine:' + deger(f.yerineKim || '') + ' · Çıkış tarihi:' + deger(T.tarihTR(f.yerineCikis)) : ' (KİMİN YERİNE OLDUĞUNU VE ÇIKIŞ TARİHİNİ YAZINIZ)')
+    : madde(BUYUK(x), nedenler.includes(x)));
+  const tl = (v) => (typeof v === 'number' ? T.tl(v) : '');
+  const ikKaydiYok = 'Uygulanmadı (İK kaydı)';
+  const ucretIk = typeof ik.ucretIk === 'number' ? T.tl(ik.ucretIk) : t.ikKaydi ? ikKaydiYok : '';
+  const kadro = t.ikKaydi && typeof ik.kadroUygun !== 'boolean'
+    ? '<div class="b-satir">Kadro Planına Uygunluk:' + deger(ikKaydiYok) + '</div>'
+    : '<div class="b-satir">Kadro Planına Uygunluk: &nbsp;' + kutu(ik.kadroUygun === true) + ' Uygun &nbsp; ' + kutu(ik.kadroUygun === false) + ' Değil</div>';
+  const surdurulemez = f.devam === 'Sürdürülemez';
+  /* ONAY BÖLÜMÜ: kâğıttaki 4 başlık; altına kayıttaki kişi ve e-onay bilgisi (CEO kararını İK işaretler) */
+  const imzaBaslik = { talep: t.ikKaydi ? 'Talep eden (İnsan Kaynakları)' : 'Talep eden müdür', direktor: 'Onay veren direktör', ik: 'İnsan Kaynakları Direktörü', ceo: 'CEO' };
   const imza = T.ASAMALAR.map((a) => {
-    const kisi = { ad: imzaAdi(t, a.kod) };
     const o = (t.onaylar || {})[a.kod];
     const d = asamaDurumu(t, a.kod);
-    const satir = a.kod === 'talep' ? 'E-onay: ' + T.zamanTR(t.olusturma) : o && o.karar ? T.KARAR_SONUC[o.karar] + ' · ' + T.zamanTR(o.zaman) + (o.adina ? '<br>(İşaretleyen: ' + e(kisiAd(o.ad)) + ', İK)' : '') : e(d.metin);
-    return '<div><b>' + e(asamaAdi(t, a)) + '</b>' + e(kisiAd(kisi && kisi.ad)) + '<br>' + satir + '</div>';
+    const ad = imzaAdi(t, a.kod) || (a.kod === 'ceo' && AYAR && AYAR.ceo && AYAR.ceo.ad) || '';
+    const unvan = a.kod === 'talep' ? T.trBaslik((t.talepEden && t.talepEden.unvan) || '') : '';
+    const satir = a.kod === 'talep' ? 'E-onay: ' + e(T.zamanTR(t.olusturma))
+      : o && o.karar ? e(T.KARAR_SONUC[o.karar]) + ' · ' + e(T.zamanTR(o.zaman)) + (o.adina ? '<br>(İşaretleyen: ' + e(kisiAd(o.ad)) + ', İK)' : '')
+      : e(d.metin);
+    return '<div><div class="u">' + e(imzaBaslik[a.kod]) + '</div>' + (ad ? '<div class="a">' + e(BUYUK(ad)) + '</div>' : '')
+      + (unvan ? '<div class="t">' + e(unvan) + '</div>' : '') + '<div class="d">' + satir + '</div></div>';
   }).join('');
   const ceo = (t.onaylar || {}).ceo;
+  const kararAd = ceo ? { onay: 'Onaylandı', revize: 'Revize İstendi', erteleme: 'Ertelendi', red: 'Reddedildi' }[ceo.karar] : '';
+  const gorevUzun = String(f.gorevTanimi || '').length > 140;
   $('baski').innerHTML =
-    '<div class="b-ust"><div class="b-marka">İnciroğlu <span>Otomotiv</span></div><div class="b-tarih">TARİH: <b>' + e(T.tarihTR(f.tarih)) + '</b><br>Talep no: ' + e(t.no || '') + '</div></div>' +
+    '<div class="b-ust"><div class="b-marka"><b>İnciroğlu</b> <span>Otomotiv</span></div><div class="b-tarih">TARİH: ' + e(T.tarihTR(f.tarih)) + (t.no ? '<small>Talep no: ' + e(t.no) + '</small>' : '') + '</div></div>' +
     '<h1>PERSONEL TALEP FORMU</h1>' +
-    '<h2>İstenilen pozisyon bilgileri</h2><div class="b-izgara">' +
-      kutu('Pozisyon adı', f.pozisyon) + kutu('Mezuniyet bilgisi', f.mezuniyet) + kutu('Gerekli sertifikalar', f.sertifikalar) +
-      kutu(t.ikKaydi ? 'Departman' : 'Birim / bölüm', depAdi(t)) + kutu('Cinsiyet', f.cinsiyet) + kutu('İsim soyisim (önerilen aday)', f.adayYok ? 'Yok' : f.adayAd) +
-      kutu('Deneyim', f.deneyim) + kutu('Beklentiler', f.beklentiler) + kutu('Talep eden', kisiAd(t.talepEden && t.talepEden.ad) + ' · ' + T.trBaslik((t.talepEden && t.talepEden.unvan) || '')) +
-      kutu('Görev tanımı', f.gorevTanimi, true) + '</div>' +
-    '<h2>Talep nedeni</h2>' + sec(T.NEDENLER, f.nedenler) +
-      ((f.nedenler || []).includes('Yerine alım') ? '<div class="b-metin" style="margin-top:3px">Kimin yerine: <b>' + e(f.yerineKim) + '</b> · Çıkış tarihi: <b>' + e(T.tarihTR(f.yerineCikis)) + '</b></div>' : '') +
-    '<div class="b-kutu genis" style="margin-top:6px"><i>Alım talebinin detaylı açıklaması (talep eden yönetici)</i><span>' + e(f.aciklama) + '</span></div>' +
-    '<div class="b-iki" style="margin-top:8px"><div>' +
-      '<div class="b-alt">İç aday değerlendirmesi</div>' + sec(T.IC_ADAY, f.icAday) +
-      '<div class="b-alt">Talep edilen ücret</div><div class="b-metin">Yönetici önerisi: <b>' + e(T.tl(f.ucretYonetici)) + '</b><br>İnsan Kaynakları önerisi: <b>' + e(typeof ik.ucretIk === 'number' ? T.tl(ik.ucretIk) : t.ikKaydi ? 'Uygulanmadı (İK kaydı)' : '—') + '</b></div>' +
-      '<div class="b-alt">Bütçe durumu</div><div class="b-metin">İlgili birim bütçesi (yıllık): <b>' + e(T.tl(f.butceYillik)) + '</b><br>Kullanılan bütçe (bugüne kadar): <b>' + e(T.tl(f.butceKullanilan)) + '</b><br>Kalan bütçe: <b>' + e(T.tl(T.butceKalan(f))) + '</b></div>' +
-      '<div class="b-alt">İnsan Kaynakları değerlendirmesi</div><div class="b-metin">Kadro planına uygunluk: ' + (t.ikKaydi && typeof ik.kadroUygun !== 'boolean' ? 'Uygulanmadı (İK kaydı)'
-        : '<span class="b-k' + (ik.kadroUygun === true ? ' var' : '') + '"></span>Uygun &nbsp;<span class="b-k' + (ik.kadroUygun === false ? ' var' : '') + '"></span>Değil') + '</div>' +
+    '<h2>İSTENİLEN POZİSYON BİLGİLERİ</h2>' +
+    '<div class="b-poz">' +
+      '<div class="b-sut">' + hap('POZİSYON ADI', f.pozisyon) + hap('BİRİM/BÖLÜM', depAdi(t)) + hap('DENEYİM', f.deneyim) + '</div>' +
+      '<div class="b-sut">' + hap('MEZUNİYET BİLGİSİ', f.mezuniyet) + hap('CİNSİYET', f.cinsiyet) + hap('BEKLENTİLER', f.beklentiler) + '</div>' +
+      '<div class="b-sut">' + hap('GEREKLİ SERTİFİKALAR', f.sertifikalar) + serbest('İsim Soyisim', f.adayYok ? 'Önerilen aday yok' : f.adayAd)
+        + serbest('Görev Tanımı', f.gorevTanimi, gorevUzun) + '</div>' +
+    '</div>' +
+    '<h2 class="orta">TALEP NEDENİ</h2>' +
+    '<div class="b-nedenler"><div>' + T.NEDENLER.slice(0, 4).map(nedenMadde).join('') + '</div><div>' + T.NEDENLER.slice(4).map(nedenMadde).join('') + '</div></div>' +
+    '<div class="b-aciklama"><i>ALIM TALEBİNİN DETAYLI AÇIKLAMASI: (TALEP EDEN YÖNETİCİ YAZACAKTIR)</i><p>' + e(f.aciklama || '') + '</p></div>' +
+    '<div class="b-iki"><div>' +
+      '<h3>İç Aday Değerlendirmesi</h3>' + T.IC_ADAY.map((x) => madde(T.trBaslik(x), f.icAday === x)).join('') +
+      '<h3>Talep Edilen Ücret (Yönetici)</h3>' + madde('Yönetici Önerisi:', typeof f.ucretYonetici === 'number', noktali(tl(f.ucretYonetici)))
+        + madde('İnsan Kaynakları Önerisi:', typeof ik.ucretIk === 'number', noktali(ucretIk)) +
+      '<h3>Bütçe Durumu</h3><ul class="b-liste"><li>İlgili Birim Bütçesi (Yıllık):' + noktali(tl(f.butceYillik)) + '</li><li>Kullanılan Bütçe (Bugüne Kadar):' + noktali(tl(f.butceKullanilan))
+        + '</li><li>Kalan Bütçe:' + noktali(tl(T.butceKalan(f))) + '</li></ul>' +
+      '<h3>İnsan Kaynakları Değerlendirmesi</h3>' + kadro +
     '</div><div>' +
-      '<div class="b-alt">Eksik personel ile devam edilebilirlik analizi</div>' + sec(T.DEVAM, f.devam) + (f.devamAciklama ? '<div class="b-metin">Açıklama: ' + e(f.devamAciklama) + '</div>' : '') +
-      '<div class="b-alt">Pozisyon alınmazsa oluşacak riskler</div>' + sec(T.RISKLER, f.riskler) + '<div class="b-metin">Açıklama: ' + e(f.riskAciklama) + '</div>' +
-      '<div class="b-alt">Distribütör / marka zorunluluğu</div>' + sec(T.MARKA, f.marka) + '<div class="b-metin">Dayanak: ' + e(f.markaDayanak || '—') + '</div>' +
+      '<h3>Eksik Personel ile Devam Edilebilirlik Analizi</h3>' + madde('Sürdürülebilir', f.devam === 'Sürdürülebilir') + madde('Kısa Vadede Sürdürülebilir', f.devam === 'Kısa vadede sürdürülebilir')
+        + madde('Sürdürülemez (Açıklama):', surdurulemez, surdurulemez ? noktali(f.devamAciklama) : '')
+        + (!surdurulemez && f.devamAciklama ? '<div class="b-satir">Açıklama:' + deger(f.devamAciklama) + '</div>' : '') +
+      '<h3>Pozisyon Alınmazsa Oluşacak Riskler</h3>' + T.RISKLER.map((x) => madde(T.trBaslik(x), (f.riskler || []).includes(x))).join('')
+        + '<div class="b-satir kalin">Açıklama (Zorunlu Alan):' + noktali(f.riskAciklama) + '</div>' +
+      '<h3>Distribütör / Marka Zorunluluğu</h3>' + T.MARKA.map((x) => madde(T.trBaslik(x), f.marka === x)).join('')
+        + '<div class="b-satir">Dayanak (Marka yazısı, denetim, KPI, sözleşme maddesi vb.):' + noktali(f.markaDayanak) + '</div>' +
     '</div></div>' +
-    '<h2>Onay bölümü</h2><div class="b-imza">' + imza + '</div>' +
-    '<h2>Karar bölümü</h2>' + sec(['Onaylandı', 'Revize istendi', 'Ertelendi', 'Reddedildi'], ceo ? { onay: 'Onaylandı', revize: 'Revize istendi', erteleme: 'Ertelendi', red: 'Reddedildi' }[ceo.karar] : '') +
+    '<div class="b-bant">ONAY BÖLÜMÜ</div><div class="b-imza">' + imza + '</div>' +
+    '<div class="b-bant">KARAR BÖLÜMÜ</div>' +
+    '<div class="b-karar"><div>' + madde('Onaylandı', kararAd === 'Onaylandı') + madde('Revize İstendi', kararAd === 'Revize İstendi') + '</div><div>'
+      + madde('Ertelendi', kararAd === 'Ertelendi') + madde('Reddedildi', kararAd === 'Reddedildi') + '</div></div>' +
     '<div class="b-dip">' + (t.ikKaydi
       ? 'Bu form İK Portalı’nda İnsan Kaynakları tarafından kaydedilmiştir; onay zinciri (direktör ve İK Direktörü onayı) uygulanmamıştır. CEO kararını İnsan Kaynakları işaretler.'
       : 'Bu form İK Portalı’nda elektronik olarak doldurulmuş ve onaylanmıştır. Talep eden, direktör ve İK Direktörü onaylarını kendi portal hesaplarıyla vermiştir; CEO kararını İnsan Kaynakları işaretlemiştir.') + ' Yazdırma:' + e(T.zamanTR(Date.now())) + ' · ' + e(t.no || '') + '</div>';
@@ -1263,14 +1352,36 @@ function pozisyonSatirlari() {
     const f = (s.t && s.t.form) || {};
     const kapandi = !!(s.p && !T.pozAcikMi(s.p.durum));
     return Object.assign(s, {
+      g: genelBilgi(s.p, s.t),
       poz: (s.p && s.p.pozisyon) || f.pozisyon || '', dep: depAdi(s.p || s.t), eden: kisiAd((s.t && s.t.talepEden && s.t.talepEden.ad) || (s.p && s.p.talepEdenAd)),
       no: (s.t && s.t.no) || (s.p && s.p.no) || (s.p && s.p.kaynak === 'elle' ? 'Talepsiz' : ''), tarih: f.tarih || '',
-      neden: (f.nedenler || []).join(', ') + ((f.nedenler || []).includes('Yerine alım') && f.yerineKim ? ' (' + f.yerineKim + ')' : ''),
+      neden: s.t ? (f.nedenler || []).join(', ') + ((f.nedenler || []).includes('Yerine alım') && f.yerineKim ? ' (' + f.yerineKim + ')' : '')
+        : s.p && s.p.kaynak === 'elle' ? (s.p.talepTuru || '') + (s.p.talepTuru && s.p.talepNedeni ? ' (' + s.p.talepNedeni + ')' : s.p.talepNedeni || '') : '',
       onay: T.ONAY_DURUMU[s.od].ad, asama: s.od === 'asamada' ? (T.ASAMA_ACIKLAMA[s.t.durum] || T.durumAdi(s.t.durum)) : '',
       pdurum: s.p ? (T.POZ_DURUM[s.p.durum] || {}).ad || s.p.durum : '', gun: s.p ? (kapandi ? T.gunFarki(s.p.acilis, s.p.kapanis) : T.gunFarki(s.p.acilis)) : null,
       kapandi, alinan: s.p ? kisiAd(s.p.alinanKisi) : ''
     });
   });
+}
+/** Genel görünüm bilgileri (23.12.2026, İK'nın Excel listesi gibi). Talepli pozisyonda talep türü / nedeni talep formundan
+    (Yerine alım → "<kim> yerine alım", değilse alım açıklaması); talepsiz pozisyonda İK'nın girdiği alanlardan. Aday: İK'nın
+    pozisyona yazdığı ad; alan hiç yazılmadıysa formdaki önerilen aday. Öncelik yalnız pozisyonda tutulur.
+    Talep eden yönetici: zincirli talepte formu dolduran yönetici; İnsan Kaynakları kaydında formu İK çalışanı doldurduğu için
+    İK pozisyon kartından gerçek yöneticiyi yazana kadar boş ("—"; pozisyondaki ad kaydı yapan İK çalışanıyla aynıysa yazılmamış
+    sayılır); talepsiz pozisyonda İK'nın girdiği ad. */
+function genelBilgi(p, t) {
+  const f = (t && t.form) || {};
+  const nedenler = f.nedenler || [];
+  const talepli = !!(t || (p && p.kaynak === 'talep'));
+  const tur = talepli ? nedenler.join(', ') : (p && p.talepTuru) || '';
+  const neden = talepli ? (nedenler.includes('Yerine alım') && f.yerineKim ? f.yerineKim + ' yerine alım' : f.aciklama || '') : (p && p.talepNedeni) || '';
+  const aday = p && 'aday' in p ? p.aday || '' : f.adayYok ? '' : f.adayAd || '';
+  const formuDolduran = (t && t.talepEden && t.talepEden.ad) || '';
+  const ikKaydi = t ? !!t.ikKaydi : !!(p && p.kaynak === 'talep' && !p.ikPid);
+  const eden = !talepli ? (p && p.talepEdenAd) || ''
+    : ikKaydi ? (p && p.talepEdenAd && p.talepEdenAd !== formuDolduran ? p.talepEdenAd : '')
+    : formuDolduran || (p && p.talepEdenAd) || '';
+  return { bolum: (p ? p.bolum : t && t.bolum) || '', marka: (p ? p.departman : t && t.departman) || '', oncelik: (p && p.oncelik) || '', tur, neden, aday, eden };
 }
 function onayCip(od, alt) {
   const x = T.ONAY_DURUMU[od];
@@ -1323,7 +1434,9 @@ function pozisyonlarSayfasi(kok) {
     satirTikla: (r) => git(r.p ? '#/pozisyon/' + r.p.id : '#/talep/' + r.id),
     bos: { baslik: tum.length ? 'Bu süzgece uyan kayıt yok' : 'Henüz personel talebi yok', metin: tum.length ? '' : 'Personel talepleri oluşturuldukça burada onay durumlarıyla görünür.' }
   });
-  O.akisBaslik(kok, { no: '02', baslik: 'Kapanan pozisyonlar', aciklama: 'Doldurulan ve iptal edilen onaylı pozisyonlar' });
+  O.akisBaslik(kok, { no: '02', baslik: 'Genel görünüm', aciklama: 'Onaylı açık pozisyonlar tek listede · satıra tıklayınca pozisyon kartı açılır' });
+  genelGorunum(kok, onayliAcik);
+  O.akisBaslik(kok, { no: '03', baslik: 'Kapanan pozisyonlar', aciklama: 'Doldurulan ve iptal edilen onaylı pozisyonlar' });
   const k2 = O.kart(O.izgara(kok), { baslik: 'Kapanan', aciklama: kapanan.length + ' pozisyon', sinif: 's12' });
   O.tablo(k2.govde, {
     sutunlar: [{ k: 'poz', ad: 'Pozisyon', sinif: 'ad-hucre' }, { k: 'dep', ad: 'Departman' }, { k: 'pdurum', ad: 'Durum', bicim: (v, r) => durumCip(r.p.durum, true) },
@@ -1335,8 +1448,30 @@ function pozisyonlarSayfasi(kok) {
     'ONAY AŞAMASINDA: talep direktörde, İK Direktöründe ya da CEO kararını bekliyor; revize istenen ve CEO’nun ertelediği talepler de buradadır.',
     'ONAYLI DEĞİL: talep direktör, İK Direktörü ya da CEO tarafından reddedilmiştir. İptal edilen talepler listelenmez.',
     'Açık kalma süresi CEO onayının işaretlendiği günden bugüne sayılır; doldurma süresi açılıştan “Dolduruldu” işaretlenen güne kadardır.',
+    'GENEL GÖRÜNÜM: onaylı açık pozisyonların tek listesidir. Talep türü, talep nedeni ve talep eden yönetici talep formundan gelir; talepsiz pozisyonda bunları İnsan Kaynakları girer. İnsan Kaynakları kaydında formu İK doldurduğu için talep eden yönetici, İK pozisyon kartından yazana kadar “—” görünür. Öncelik ve adayı İnsan Kaynakları pozisyon kartından günceller (aday yazılmamışsa formdaki önerilen aday görünür).',
     IK ? 'Pozisyon durumunu, ilan kanallarını ve notları İnsan Kaynakları değiştirir; talep eden yönetici ve direktör durumu buradan izler.' : 'Pozisyonun durumunu İnsan Kaynakları günceller; siz buradan izleyebilirsiniz.'
   ]);
+}
+/** 02 Genel görünüm (23.12.2026 kullanıcı isteği: İK'nın açık pozisyon Excel listesi gibi tek bakışta). Satırlar = ONAYLI açık
+    pozisyonlar: sayı "Onaylı açık pozisyon" göstergesiyle aynıdır. Sıra: Acil önce, sonra bölüm, departman, pozisyon. */
+const GENEL_SUTUNLAR = ['Pozisyon', 'Bölüm', 'Departman', 'Talep eden yönetici', 'Öncelik durumu', 'Talep türü', 'Talep nedeni', 'Aday'];
+function genelGorunum(kok, satirlar) {
+  const bolumSira = { 'Satış': 0, 'Servis': 1, 'İdari': 2 };
+  const liste = satirlar.slice().sort((a, b) => ((a.g.oncelik === 'Acil' ? 0 : 1) - (b.g.oncelik === 'Acil' ? 0 : 1))
+    || ((bolumSira[a.g.bolum] ?? 9) - (bolumSira[b.g.bolum] ?? 9)) || O.trKarsilastir(a.g.marka, b.g.marka) || O.trKarsilastir(a.poz, b.poz));
+  const kart = O.kart(O.izgara(kok), { baslik: 'Açık pozisyonlar listesi', aciklama: liste.length + ' onaylı açık pozisyon', sinif: 's12' });
+  if (!liste.length) { kart.govde.append(O.el('div', { class: 'pt-genel-bos', text: 'Onaylı açık pozisyon yok.' })); return; }
+  const td = (v, sinif) => O.el('td', { class: (sinif || '') + (v ? '' : ' bos'), text: v || '—' });
+  const ac = (s) => git(s.p ? '#/pozisyon/' + s.p.id : '#/talep/' + s.id);
+  const tablo = O.el('table', { class: 'pt-genel' },
+    O.el('thead', {}, O.el('tr', {}, ...GENEL_SUTUNLAR.map((x) => O.el('th', { scope: 'col', text: x })))),
+    O.el('tbody', {}, ...liste.map((s) => O.el('tr', { tabindex: '0', title: 'Pozisyon kartını aç', on: { click: () => ac(s), keydown: (e) => { if (e.key === 'Enter') ac(s); } } },
+      td(s.poz, 'poz'), td(s.g.bolum), td(s.g.marka), td(kisiAd(s.g.eden)),
+      O.el('td', { class: s.g.oncelik ? '' : 'bos' }, s.g.oncelik ? O.el('span', { class: 'pt-oncelik ' + (s.g.oncelik === 'Acil' ? 'acil' : 'normal'), text: s.g.oncelik }) : '—'),
+      td(s.g.tur.toLocaleUpperCase('tr'), 'tur'),
+      O.el('td', { class: 'neden' + (s.g.neden ? '' : ' bos') }, s.g.neden ? O.el('span', { text: s.g.neden, title: s.g.neden }) : '—'),
+      td(kisiAd(s.g.aday), 'aday')))));
+  kart.govde.append(O.el('div', { class: 'pt-genel-kap' }, tablo));
 }
 function pozisyonSayfasi(kok, id) {
   ustBantKur('Açık Pozisyon');
@@ -1351,24 +1486,43 @@ function pozisyonSayfasi(kok, id) {
   const ana = O.el('div', { class: 'pt-form' }), yan = O.el('aside', {});
   izg.append(ana, yan); kok.append(izg);
   const dd = (ad, v, s) => O.el('div', { class: s || '' }, O.el('dt', { text: ad }), O.el('dd', { text: v === undefined || v === null || v === '' ? '—' : v }));
+  const gb = genelBilgi(p, t);
+  const elle = p.kaynak === 'elle';
   ana.append(O.el('section', { class: 'pt-kart' }, O.el('header', { class: 'pt-kart-ust' }, O.el('h3', { text: 'Pozisyon' }), O.el('span', { class: 'sag' }, durumCip(p.durum, true))),
-    O.el('div', { class: 'pt-kart-govde' }, O.el('dl', { class: 'pt-dl' }, dd('Pozisyon', p.pozisyon), dd('Departman', depAdi(p)), dd('Kaynak', p.kaynak === 'elle' ? 'Talepsiz (İK ekledi)' : 'Personel talebi ' + (p.no || '') + (t && t.ikKaydi ? ' · İnsan Kaynakları kaydı' : '')),
-      dd('Talep eden', kisiAd(p.talepEdenAd)), dd('Onaylayan direktör', t && t.ikKaydi && !p.direktorAd ? 'Uygulanmadı (İK kaydı)' : kisiAd(p.direktorAd)), dd('İlan kanalları', (p.kanallar || []).join(', ')),
+    O.el('div', { class: 'pt-kart-govde' }, O.el('dl', { class: 'pt-dl' }, dd('Pozisyon', p.pozisyon), dd('Departman', depAdi(p)), dd('Kaynak', elle ? 'Talepsiz (İK ekledi)' : 'Personel talebi ' + (p.no || '') + (t && t.ikKaydi ? ' · İnsan Kaynakları kaydı' : '')),
+      dd('Öncelik durumu', gb.oncelik), dd('Aday', kisiAd(gb.aday)), dd('Talep eden yönetici', kisiAd(gb.eden)),
+      dd('Talep türü', gb.tur), dd('Talep nedeni', gb.neden, 'iki'),
+      dd('Onaylayan direktör', t && t.ikKaydi && !p.direktorAd ? 'Uygulanmadı (İK kaydı)' : kisiAd(p.direktorAd)), dd('İlan kanalları', (p.kanallar || []).join(', ')),
       dd('Alınan kişi', kisiAd(p.alinanKisi)), dd('İşe başlama', T.tarihTR(p.baslama)), dd('İK notu', p.ikNot, 'genis')))));
   const g = O.el('div', { class: 'pt-gecmis' }, ...(p.gecmis || []).slice().reverse().map((x) => O.el('div', { class: 'pt-olay' }, O.el('i'), O.el('div', {}, O.el('b', { text: x.olay || '' }), O.el('small', { text: kisiAd(x.kim) + ' · ' + T.zamanTR(x.zaman) }), x.not ? O.el('p', { text: x.not }) : null))));
   ana.append(O.el('section', { class: 'pt-kart' }, O.el('header', { class: 'pt-kart-ust' }, O.el('h3', { text: 'Geçmiş' })), O.el('div', { class: 'pt-kart-govde' }, g)));
   if (!(IK || (p.ikPid && p.ikPid === PID))) return;      /* düzenleme: İK rolü ya da talebin İK Direktörü (kural: apYazar) */
   /* İK düzenleyici */
-  const d = { durum: p.durum, kanallar: (p.kanallar || []).slice(), ikNot: p.ikNot || '', alinanKisi: p.alinanKisi || '', baslama: p.baslama || '', not: '' };
+  const d = { durum: p.durum, kanallar: (p.kanallar || []).slice(), ikNot: p.ikNot || '', alinanKisi: p.alinanKisi || '', baslama: p.baslama || '', not: '',
+    oncelik: p.oncelik || '', aday: gb.aday, talepEdenAd: gb.eden, talepTuru: p.talepTuru || '', talepNedeni: p.talepNedeni || '' };
+  const ilk = Object.assign({}, d);      /* ekrandaki ilk değerler: yalnız kullanıcının değiştirdiği genel görünüm alanı yazılır */
+  const degisti = (a) => d[a] !== ilk[a];
   const k = O.el('div', { class: 'pt-karar' }, O.el('div', { class: 'pt-karar-ust' }, O.el('small', { text: 'İnsan Kaynakları' }), O.el('b', { text: 'Pozisyonu güncelle' })));
   const gv = O.el('div', { class: 'pt-karar-govde' }); k.append(gv);
   const durumSec = O.el('select', { class: 'pt-girdi', on: { change: (e) => { d.durum = e.target.value; dolduAlan.style.display = d.durum === 'dolduruldu' ? '' : 'none'; } } }, ...T.POZ_SIRA.map((x) => O.el('option', { value: x, text: T.POZ_DURUM[x].ad, selected: d.durum === x ? true : null })));
-  gv.append(O.el('label', { class: 'pt-alan s6' }, O.el('span', { class: 'pt-etiket', text: 'Durum' }), durumSec));
+  gv.append(O.el('label', { class: 'pt-alan s6', 'data-alan': 'durum' }, O.el('span', { class: 'pt-etiket', text: 'Durum' }), durumSec));
+  /* genel görünüm alanları (23.12.2026): öncelik + aday her pozisyonda; talep eden yönetici onay zinciri olmayan pozisyonda
+     (talepsiz ya da İK kaydı: ikPid boş); talep türü / nedeni yalnız talepsiz pozisyonda (talepli pozisyonda talep formundan
+     gelir; kural apGuncelle) */
+  const yazi = (alan, sinir, ozel) => { const i = O.el('input', Object.assign({ class: 'pt-girdi', type: 'text', maxlength: sinir, on: { input: (e) => { d[alan] = e.target.value; } } }, ozel || {})); i.value = d[alan]; return i; };
+  const secim = (alan, bosMetin, liste) => O.el('select', { class: 'pt-girdi', on: { change: (e) => { d[alan] = e.target.value; } } }, O.el('option', { value: '', text: bosMetin }),
+    ...liste.map((x) => O.el('option', { value: x, text: x, selected: d[alan] === x ? true : null })));
+  const etiketli = (alan, ad, el) => O.el('label', { class: 'pt-alan s6', 'data-alan': alan }, O.el('span', { class: 'pt-etiket', text: ad }), el);
+  gv.append(etiketli('oncelik', 'Öncelik durumu', secim('oncelik', 'Belirtilmedi', T.ONCELIK)),
+    etiketli('aday', 'Aday', yazi('aday', T.SINIR.aday, { placeholder: 'Süreçteki adayın adı soyadı' })));
+  if (!p.ikPid) gv.append(etiketli('talepEdenAd', 'Talep eden yönetici', yazi('talepEdenAd', T.SINIR.talepEdenAd, { list: 'ptPersonel2', placeholder: elle ? '' : 'Talebi isteyen yönetici' })));
+  if (elle) gv.append(etiketli('talepTuru', 'Talep türü', secim('talepTuru', 'Belirtilmedi', T.NEDENLER)),
+    etiketli('talepNedeni', 'Talep nedeni', yazi('talepNedeni', T.SINIR.talepNedeni, { placeholder: 'ör. Ad Soyad yerine alım' })));
   const kn = O.el('div', { class: 'pt-secenekler' });
   T.KANALLAR.forEach((x) => kn.append(O.el('label', { class: 'pt-secenek' + (d.kanallar.includes(x) ? ' secili' : '') }, O.el('input', { type: 'checkbox', checked: d.kanallar.includes(x) ? true : null, on: { change: (e) => { const s = new Set(d.kanallar); if (e.target.checked) s.add(x); else s.delete(x); d.kanallar = T.KANALLAR.filter((y) => s.has(y)); e.target.closest('label').classList.toggle('secili', e.target.checked); } } }), O.el('span', { text: x }))));
   gv.append(O.el('div', { class: 'pt-alan s6' }, O.el('span', { class: 'pt-etiket', text: 'İlan kanalları' }), kn));
   const dolduAlan = O.el('div', { style: { display: d.durum === 'dolduruldu' ? '' : 'none' } },
-    O.el('label', { class: 'pt-alan s6' }, O.el('span', { class: 'pt-etiket', text: 'Alınan kişi' }), O.el('input', { class: 'pt-girdi', type: 'text', value: d.alinanKisi, maxlength: 120, list: 'ptPersonel2', on: { input: (e) => { d.alinanKisi = e.target.value; } } })),
+    O.el('label', { class: 'pt-alan s6', 'data-alan': 'alinanKisi' }, O.el('span', { class: 'pt-etiket', text: 'Alınan kişi' }), O.el('input', { class: 'pt-girdi', type: 'text', value: d.alinanKisi, maxlength: 120, list: 'ptPersonel2', on: { input: (e) => { d.alinanKisi = e.target.value; } } })),
     O.el('label', { class: 'pt-alan s6', style: { marginTop: '10px' } }, O.el('span', { class: 'pt-etiket', text: 'İşe başlama tarihi' }), O.el('input', { class: 'pt-girdi', type: 'date', value: d.baslama, on: { change: (e) => { d.baslama = e.target.value; } } })),
     O.el('datalist', { id: 'ptPersonel2' }, ...PERSONEL.map((x) => O.el('option', { value: x.ad }))));
   gv.append(dolduAlan);
@@ -1391,37 +1545,87 @@ function pozisyonSayfasi(kok, id) {
         const kapanacak = !T.pozAcikMi(d.durum), acikti = T.pozAcikMi(o.durum);
         const yeni = Object.assign({}, o, { durum: d.durum, kanallar: d.kanallar, ikNot: T.temiz(d.ikNot, T.SINIR.ikNot),
           alinanKisi: d.durum === 'dolduruldu' ? T.temiz(d.alinanKisi, 120) : '', baslama: d.durum === 'dolduruldu' ? d.baslama : '', guncelleme: serverTimestamp() });
+        /* genel görünüm alanları yalnız kullanıcı ekranda değiştirdiyse yazılır: aynı anda başka biri başka bir alanı
+           güncellediyse onun değeri geri alınmaz; kural yayımlanmadan önceki kayıtlar da bozulmadan güncellenebilir */
+        if (degisti('oncelik')) { yeni.oncelik = d.oncelik; if ((o.oncelik || '') !== d.oncelik) degisen.push(d.oncelik ? 'Öncelik: ' + d.oncelik : 'Öncelik kaldırıldı'); }
+        if (degisti('aday')) {
+          const aday = T.temiz(d.aday, T.SINIR.aday); yeni.aday = aday;
+          if (aday !== ('aday' in o ? o.aday || '' : T.temiz(gb.aday, T.SINIR.aday))) degisen.push(aday ? 'Aday güncellendi' : 'Aday kaldırıldı');
+        }
+        if (!o.ikPid && degisti('talepEdenAd')) {
+          const te = T.temiz(d.talepEdenAd, T.SINIR.talepEdenAd); yeni.talepEdenAd = te;
+          if ((o.talepEdenAd || '') !== te) degisen.push(te ? 'Talep eden yönetici güncellendi' : 'Talep eden yönetici kaldırıldı');
+        }
+        if (o.kaynak === 'elle' && (degisti('talepTuru') || degisti('talepNedeni'))) {
+          const once = (o.talepTuru || '') + '|' + (o.talepNedeni || '');
+          if (degisti('talepTuru')) yeni.talepTuru = d.talepTuru;
+          if (degisti('talepNedeni')) yeni.talepNedeni = T.temiz(d.talepNedeni, T.SINIR.talepNedeni);
+          if ((yeni.talepTuru || '') + '|' + (yeni.talepNedeni || '') !== once) degisen.push('Talep bilgileri güncellendi');
+        }
         if (kapanacak && acikti) yeni.kapanis = serverTimestamp();
         if (!kapanacak && !acikti) delete yeni.kapanis;
         if (degisen.length || T.temiz(d.not, T.SINIR.not)) yeni.gecmis = (o.gecmis || []).concat([olay(degisen.join(' · ') || 'Not eklendi', d.not)]);
         tx.set(ref, yeni);
       });
       MESGUL = false; O.bildirim('Pozisyon güncellendi.'); ciz();
-    } catch (e) { MESGUL = false; btn.disabled = false; hata.textContent = hataMetni(e); }
+    } catch (e) { console.error(e); const metin = await yazimHatasi(e); MESGUL = false; btn.disabled = false; hata.textContent = metin; }
   } } });
   gv.append(hata, btn);
   yan.append(k);
 }
+/** Talepsiz pozisyonun departman seçenekleri: İK kaydıyla aynı sabit liste (T.DEPARTMANLAR; onay zinciri ayarı canlıda hiç
+    kaydedilmediği için oradan okunmaz), onay zinciri ayarında olup listede olmayanlar ve Satış / Servis için "marka belirtmeden"
+    (23.12.2026 kullanıcı isteği: departman boş, yalnız bölüm). */
+function elleDepartmanlari() {
+  const ayar = departmanSecenekleri().map(({ k, d }) => ({ k, ad: d.ad, bolum: d.bolum }));
+  return T.BOLUMLER.map((b) => {
+    const sabit = T.DEPARTMANLAR.filter((x) => x.bolum === b);
+    return { b, l: (T.MARKASIZ_BOLUMLER.includes(b) ? [{ k: T.depKey('', b), ad: '', bolum: b }] : [])
+      .concat(sabit, ayar.filter((x) => x.bolum === b && !sabit.some((y) => y.k === x.k))) };
+  });
+}
 function elleEkle() {
-  const d = { pozisyon: '', depKey: '', not: '' };
-  const deps = departmanSecenekleri();
-  const poz = O.el('input', { class: 'pt-girdi', type: 'text', maxlength: T.SINIR.pozisyon, placeholder: 'ör. Servis Danışmanı', on: { input: (e) => { d.pozisyon = e.target.value; } } });
-  const dep = O.el('select', { class: 'pt-girdi', on: { change: (e) => { d.depKey = e.target.value; } } }, O.el('option', { value: '', text: 'Departman seçin…' }), ...deps.map(({ k, d: x }) => O.el('option', { value: k, text: x.ad + ' · ' + x.bolum })));
+  const d = { pozisyon: '', depKey: '', talepEdenAd: '', oncelik: '', talepTuru: '', talepNedeni: '', aday: '', not: '' };
+  const gruplar = elleDepartmanlari();
+  const yazi = (alan, sinir, ozel) => O.el('input', Object.assign({ class: 'pt-girdi', type: 'text', maxlength: sinir, on: { input: (e) => { d[alan] = e.target.value; } } }, ozel || {}));
+  const secim = (alan, bosMetin, liste) => O.el('select', { class: 'pt-girdi', on: { change: (e) => { d[alan] = e.target.value; } } }, O.el('option', { value: '', text: bosMetin }), ...liste.map((x) => O.el('option', { value: x, text: x })));
+  const dep = O.el('select', { class: 'pt-girdi', on: { change: (e) => { d.depKey = e.target.value; } } }, O.el('option', { value: '', text: 'Departman seçin…' }),
+    ...gruplar.map((g) => O.el('optgroup', { label: g.b }, ...g.l.map((x) => O.el('option', { value: x.k, text: x.ad ? x.ad + ' · ' + x.bolum : x.bolum + ' · marka belirtmeden' })))));
   const nt = O.el('textarea', { class: 'pt-girdi', rows: 2, maxlength: T.SINIR.ikNot, placeholder: 'ör. Eylül’de yönetim kurulunca onaylandı', on: { input: (e) => { d.not = e.target.value; } } });
+  const alan = (ad, ad2, el, tam, zorunlu) => O.el('label', { class: 'pt-alan' + (tam ? ' tam' : ''), 'data-alan': ad }, O.el('span', { class: 'pt-etiket', html: O.esc(ad2) + (zorunlu ? ' <span class="zorunlu">*</span>' : '') }), el);
   const hata = O.el('div', { class: 'pt-hata' });
-  modal({ baslik: 'Talepsiz pozisyon ekle', govde: O.el('div', { style: { display: 'grid', gap: '10px' } },
-    O.el('div', { text: 'Personel talep formu olmadan açılmış (ör. sistemden önce onaylanmış) pozisyonlar için. Bu kayıtları yalnız İnsan Kaynakları görür.' }),
-    O.el('label', { class: 'pt-alan s6' }, O.el('span', { class: 'pt-etiket', text: 'Pozisyon' }), poz), O.el('label', { class: 'pt-alan s6' }, O.el('span', { class: 'pt-etiket', text: 'Departman' }), dep),
-    O.el('label', { class: 'pt-alan s6' }, O.el('span', { class: 'pt-etiket', text: 'Not' }), nt), hata),
+  let yaziyor = false;
+  modal({ baslik: 'Talepsiz pozisyon ekle', govde: O.el('div', { style: { display: 'grid', gap: '12px' } },
+    O.el('div', { text: 'Personel talep formu olmadan açılan (ör. sistemden önce onaylanmış) pozisyonlar içindir; pozisyon “Onaylı açık pozisyon” olarak listeye ve genel görünüme eklenir. Bu kayıtları yalnız İnsan Kaynakları görür.' }),
+    O.el('div', { class: 'pt-modal-izgara' },
+      alan('pozisyon', 'Pozisyon', yazi('pozisyon', T.SINIR.pozisyon, { placeholder: 'ör. Servis Danışmanı' }), true, true),
+      alan('depKey', 'Departman', dep, true, true),
+      alan('talepEdenAd', 'Talep eden yönetici', yazi('talepEdenAd', T.SINIR.talepEdenAd, { list: 'ptPersonelElle' })),
+      alan('oncelik', 'Öncelik durumu', secim('oncelik', 'Belirtilmedi', T.ONCELIK)),
+      alan('talepTuru', 'Talep türü', secim('talepTuru', 'Belirtilmedi', T.NEDENLER)),
+      alan('aday', 'Aday', yazi('aday', T.SINIR.aday, { placeholder: 'Süreçteki aday (varsa)' })),
+      alan('talepNedeni', 'Talep nedeni', yazi('talepNedeni', T.SINIR.talepNedeni, { placeholder: 'ör. Ad Soyad yerine alım' }), true),
+      alan('not', 'İK notu', nt, true),
+      O.el('datalist', { id: 'ptPersonelElle' }, ...PERSONEL.map((x) => O.el('option', { value: x.ad })))),
+    hata),
     dugmeler: [{ metin: 'Vazgeç' }, { metin: 'Ekle', sinif: 'btn-lacivert', tikla: async (kapat) => {
-      const pz = T.temiz(d.pozisyon, T.SINIR.pozisyon); const x = AYAR && AYAR.departmanlar && AYAR.departmanlar[d.depKey];
+      if (yaziyor) return;
+      const pz = T.temiz(d.pozisyon, T.SINIR.pozisyon);
+      let x = null; gruplar.forEach((g) => { x = x || g.l.find((y) => y.k === d.depKey) || null; });
       if (!pz || !x) { hata.textContent = 'Pozisyonu ve departmanı girin.'; return; }
+      const a = AYAR && AYAR.departmanlar && AYAR.departmanlar[x.k];
+      const kayit = { talepId: '', no: '', pozisyon: pz, departman: x.ad, bolum: x.bolum, depKey: x.k, durum: 'acik', kaynak: 'elle', pidler: [], ikPid: '',
+        talepEdenAd: T.temiz(d.talepEdenAd, T.SINIR.talepEdenAd), direktorAd: (a && a.direktor && a.direktor.ad) || '',
+        kanallar: [], ikNot: T.temiz(d.not, T.SINIR.ikNot), alinanKisi: '', baslama: '', acilis: serverTimestamp(), guncelleme: serverTimestamp(),
+        gecmis: [olay('Pozisyon İK tarafından eklendi (talepsiz)', d.not)] };
+      /* isteğe bağlı genel görünüm alanları yalnız doluysa yazılır */
+      const ek = { oncelik: d.oncelik, aday: T.temiz(d.aday, T.SINIR.aday), talepTuru: d.talepTuru, talepNedeni: T.temiz(d.talepNedeni, T.SINIR.talepNedeni) };
+      Object.keys(ek).forEach((k) => { if (ek[k]) kayit[k] = ek[k]; });
       try {
-        const ref = doc(collection(db, 'acikPozisyonlar'));
-        await setDoc(ref, { talepId: '', no: '', pozisyon: pz, departman: x.ad, bolum: x.bolum, depKey: d.depKey, durum: 'acik', kaynak: 'elle', pidler: [], ikPid: '', talepEdenAd: '', direktorAd: (x.direktor && x.direktor.ad) || '',
-          kanallar: [], ikNot: T.temiz(d.not, T.SINIR.ikNot), alinanKisi: '', baslama: '', acilis: serverTimestamp(), guncelleme: serverTimestamp(), gecmis: [olay('Pozisyon İK tarafından eklendi (talepsiz)', d.not)] });
-        kapat(); O.bildirim('Pozisyon eklendi.'); git('#/pozisyon/' + ref.id);
-      } catch (e) { hata.textContent = hataMetni(e); }
+        yaziyor = true; hata.textContent = '';
+        await setDoc(doc(collection(db, 'acikPozisyonlar')), kayit);
+        kapat(); O.bildirim('Pozisyon eklendi: ' + pz); ciz();
+      } catch (e) { console.error(e); const metin = await yazimHatasi(e); yaziyor = false; hata.textContent = metin; }
     } }] });
 }
 

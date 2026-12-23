@@ -22,7 +22,8 @@ export const FORM_ALANLARI = ['tarih', 'pozisyon', 'deneyim', 'mezuniyet', 'cins
 /* Metin alanlarının en fazla uzunluğu (kuraldaki metin(v, n) sınırlarıyla aynı) */
 export const SINIR = {
   pozisyon: 120, deneyim: 300, mezuniyet: 200, beklentiler: 2000, sertifikalar: 500, adayAd: 120, gorevTanimi: 4000,
-  yerineKim: 300, aciklama: 4000, devamAciklama: 1000, riskAciklama: 2000, markaDayanak: 1000, not: 1000, ikNot: 2000
+  yerineKim: 300, aciklama: 4000, devamAciklama: 1000, riskAciklama: 2000, markaDayanak: 1000, not: 1000, ikNot: 2000,
+  aday: 120, talepNedeni: 300, talepEdenAd: 120
 };
 export const UCRET_UST = 100000000;   /* TL; kuraldaki üst sınır */
 
@@ -83,6 +84,11 @@ export const POZ_DURUM = {
 export const POZ_SIRA = ['acik', 'ilanda', 'gorusme', 'teklif', 'dolduruldu', 'iptal'];
 export const KANALLAR = ['Kariyer.net', 'LinkedIn', 'Şirket içi duyuru', 'Referans', 'Distribütör / marka portalı', 'Diğer'];
 export const pozAcikMi = (d) => !!(POZ_DURUM[d] && POZ_DURUM[d].acik);
+/* Genel görünüm alanları (23.12.2026; kural apGecerli ile birebir): öncelik, aday, talepsiz pozisyonda talep türü ve nedeni.
+   Talep türü seçenekleri NEDENLER'dir. Uzunluklar: aday 120, talep nedeni 300 (SINIR). */
+export const ONCELIK = ['Acil', 'Normal'];
+/** Talepsiz pozisyonda marka belirtilmeden seçilebilen bölümler (departman adı boş kalır) */
+export const MARKASIZ_BOLUMLER = ['Satış', 'Servis'];
 
 /* ---------------------------------------------------------------- yardımcılar */
 export const katla = (s) => String(s ?? '').toLocaleLowerCase('tr').normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
