@@ -16,10 +16,13 @@
 <style>
 /* Oryantasyon Formları — İK Portalı kutucuğu. Kabuk ve bileşenler İK Dashboard ile ortaktır (pano/*.css, pano/ortak.js). */
 body.oryantasyon .ust-marka { display: flex; }
+a.btn { text-decoration: none; }
+.oy-capa { scroll-margin-top: 18px; }
 .oy-izgara-kart { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 .oy-unvan { display: flex; flex-direction: column; gap: 10px; }
 .oy-unvan h3 { font-family: var(--font-serif); font-size: 19px; font-weight: 600; color: var(--metin-marka); margin: 0; }
 .oy-unvan .oy-alt { font-size: 12.5px; color: var(--metin-3); }
+.oy-unvan .oy-alt-ikinci { font-size: 11.5px; margin-top: -6px; }
 .oy-unvan .oy-durum { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 24px; }
 .oy-unvan .oy-durum .cip { height: auto; min-height: 22px; padding: 3px 9px; white-space: normal; line-height: 1.3; }
 .oy-unvan .oy-eylem { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
@@ -28,6 +31,81 @@ body.oryantasyon .ust-marka { display: flex; }
 .oy-isimler { display: flex; gap: 5px; flex-wrap: wrap; }
 .oy-isimler span { font-size: 11.5px; background: var(--lac-50); color: var(--lac-700); border: 1px solid var(--lac-100); border-radius: 999px; padding: 2px 8px; }
 .oy-sira { font-size: 11px; font-weight: 700; color: var(--metin-3); letter-spacing: .08em; text-transform: uppercase; }
+.oy-unvan.vurgu { animation: oy-vurgu 1.8s var(--egri-cikis, ease-out) 1; }
+@keyframes oy-vurgu { 0%, 35% { box-shadow: 0 0 0 3px var(--pir-400), var(--gol-2); } 100% { box-shadow: var(--gol-1); } }
+
+/* Giriş ekranı (29.12.2026): unvan arama + bölüm / unvan seçimi + üç bölüm kutusu */
+.oy-bul { position: relative; z-index: 6; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, .85fr) minmax(0, 1.25fr); gap: 14px 16px; align-items: end;
+  background: var(--yuzey-kart); border-radius: 18px; padding: 18px 20px 20px; box-shadow: var(--gol-3); }
+.oy-bul-alan { display: grid; gap: 7px; min-width: 0; position: relative; }
+.oy-bul-alan > label, .oy-bul-alan > .oy-bul-et { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--metin-3); }
+.oy-ara { position: relative; }
+.oy-ara > .ikon { position: absolute; left: 15px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--lac-600); pointer-events: none; }
+.oy-ara .girdi { height: 48px; padding: 0 44px 0 45px; font-size: 15px; border-radius: 12px; background: var(--n-50); border-color: var(--cizgi-2); }
+.oy-ara .girdi:hover { border-color: var(--cizgi-3); }
+.oy-ara .girdi:focus { outline: none; background: #fff; border-color: var(--pir-500); box-shadow: var(--odak-halkasi); }
+.oy-ara .girdi::placeholder { color: var(--metin-3); }
+.oy-ara-temizle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 9px; background: transparent; color: var(--metin-3); cursor: pointer; display: grid; place-items: center; }
+.oy-ara-temizle[hidden] { display: none; }
+.oy-ara-temizle:hover { background: var(--n-100); color: var(--metin-1); }
+.oy-ara-temizle .ikon { width: 15px; height: 15px; }
+.oy-bul .secim { height: 48px; border-radius: 12px; font-size: 14px; background-color: #fff; }
+.oy-ara-liste { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 60; background: #fff; border: 1px solid var(--cizgi-2); border-radius: 14px;
+  box-shadow: 0 22px 48px -12px rgba(10, 24, 44, .32), 0 0 0 1px rgba(10, 24, 44, .04); padding: 6px; max-height: min(470px, 64vh); overflow: auto; overscroll-behavior: contain; }
+.oy-ara-satir { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+.oy-ara-satir b { font-size: 14px; font-weight: 600; color: var(--metin-1); overflow-wrap: anywhere; }
+.oy-ara-satir small { grid-column: 1; font-size: 12px; color: var(--metin-3); }
+.oy-ara-satir .cip { grid-column: 2; grid-row: 1 / span 2; }
+.oy-ara-satir:hover, .oy-ara-satir[aria-selected="true"] { background: var(--lac-50); box-shadow: inset 3px 0 0 var(--pir-500); }
+.oy-ara-satir mark { background: var(--pir-100); color: inherit; border-radius: 3px; padding: 0 1px; }
+.oy-ara-alt { padding: 8px 12px 6px; font-size: 11.5px; color: var(--metin-3); border-top: 1px solid var(--cizgi-1); margin-top: 4px; }
+.oy-ara-bos { padding: 16px 14px; font-size: 13px; color: var(--metin-2); line-height: 1.5; }
+.oy-arac-satir { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.oy-arac-satir .bolumlu button { height: 34px; padding: 0 14px; }
+.oy-arac-satir .bolumlu button small { font-size: 11.5px; color: var(--metin-3); font-weight: 500; }
+
+.oy-kutular { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.oy-kutu { position: relative; display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 28px 28px 24px; border-radius: 20px; overflow: hidden;
+  background: linear-gradient(180deg, #fff, var(--n-50)); box-shadow: var(--gol-2); color: var(--metin-1); text-decoration: none; cursor: pointer;
+  transition: transform var(--sure-kisa), box-shadow var(--sure-kisa); }
+.oy-kutu::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--lac-700), var(--lac-500) 55%, var(--pir-500)); }
+.oy-kutu:hover { transform: translateY(-3px); box-shadow: var(--gol-3); }
+.oy-kutu:focus-visible { outline: none; box-shadow: var(--gol-3), var(--odak-halkasi); }
+.oy-kutu-filigran { position: absolute; right: -26px; bottom: -30px; width: 190px; height: 190px; color: var(--lac-900); opacity: .04; pointer-events: none; }
+.oy-kutu-filigran .ikon { width: 100%; height: 100%; stroke-width: 1.2; }
+.oy-kutu-ust { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; position: relative; }
+.oy-kutu-ikon { flex: none; width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(150deg, var(--lac-600), var(--lac-900)); box-shadow: 0 10px 22px -10px rgba(10, 24, 44, .6), inset 0 1px 0 rgba(255, 255, 255, .14); }
+.oy-kutu-ikon .ikon { width: 28px; height: 28px; }
+.oy-kutu-sayi { text-align: right; display: grid; gap: 3px; }
+.oy-kutu-sayi b { font-family: var(--font-serif); font-size: 42px; line-height: 1; font-weight: 600; color: var(--metin-marka); font-variant-numeric: tabular-nums; }
+.oy-kutu-sayi small { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--metin-3); }
+.oy-kutu h3 { position: relative; margin: 6px 0 0; font-family: var(--font-serif); font-size: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--metin-marka); }
+.oy-kutu p { position: relative; margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--metin-2); }
+.oy-kutu-seviye { position: relative; display: flex; flex-wrap: wrap; gap: 6px; }
+.oy-kutu-seviye span { font-size: 11.5px; line-height: 1.3; padding: 3px 9px; border-radius: 999px; background: #fff; border: 1px solid var(--cizgi-1); color: var(--metin-2); }
+.oy-kutu-seviye b { color: var(--metin-1); font-variant-numeric: tabular-nums; }
+.oy-kutu-alt { position: relative; margin-top: auto; display: grid; gap: 8px; padding-top: 6px; }
+.oy-kutu-cubuk { height: 6px; border-radius: 999px; background: var(--n-100); overflow: hidden; }
+.oy-kutu-cubuk i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--lac-600), var(--pir-500)); }
+.oy-kutu-durum { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--metin-2); }
+.oy-kutu-durum b { color: var(--metin-1); font-variant-numeric: tabular-nums; }
+.oy-kutu-ac { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--lac-700); white-space: nowrap; }
+.oy-kutu-ac .ikon { width: 15px; height: 15px; transition: transform var(--sure-kisa); }
+.oy-kutu:hover .oy-kutu-ac .ikon { transform: translateX(3px); }
+.oy-seviye-bos { font-size: 13px; color: var(--metin-3); }
+@media (max-width: 1100px) { .oy-bul { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .oy-bul-alan.ara-alan { grid-column: 1 / -1; } }
+@media (max-width: 980px) {
+  .oy-kutular { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .oy-kutu { padding: 22px 22px 20px; }
+  .oy-kutu-filigran { width: 150px; height: 150px; }
+}
+@media (max-width: 640px) {
+  .oy-bul { grid-template-columns: minmax(0, 1fr); padding: 14px; border-radius: 16px; }
+  .oy-kutu h3 { font-size: 24px; }
+  .oy-kutu-sayi b { font-size: 34px; }
+  .oy-arac-satir .bolumlu { width: 100%; } .oy-arac-satir .bolumlu button { flex: 1; justify-content: center; padding: 0 8px; }
+}
 
 /* Düzenleyici */
 .oy-cubuk { position: sticky; top: 0; z-index: 30; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: rgba(255,255,255,.96); backdrop-filter: blur(6px);
@@ -164,10 +242,16 @@ button.oy-kisi-cip.kaldir:hover { background: #fdf3f1; border-color: #e0a7a0; co
 .oy-madde.silindi .oy-oku, .oy-madde.bolumle-silindi .oy-oku { text-decoration: line-through; color: #8a4038; }
 .oy-etiket-sil { display: inline-flex; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #9b3a2e; background: #f8dcd7; border-radius: 6px; padding: 2px 7px; margin: 0 0 4px 38px; }
 @media (max-width: 1180px) { .oy-inceleme { grid-template-columns: 260px minmax(0, 1fr); } .oy-notlar { grid-column: 1 / -1; position: static; } }
+/* orta genişlik: tarih · saat · süre bir satır, açıklama alt satırda tam genişlik */
+@media (min-width: 761px) and (max-width: 980px) {
+  .oy-alanlar .oy-alan[data-alan="termin"], .oy-alanlar .oy-alan[data-alan="saat"], .oy-alanlar .oy-alan[data-alan="sure"] { grid-column: span 2; }
+  .oy-alanlar .oy-alan[data-alan="aciklama"] { grid-column: span 6; }
+}
 @media (max-width: 760px) {
   .oy-inceleme { grid-template-columns: minmax(0, 1fr); }
   .oy-alanlar { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-left: 0; }
   .oy-alan, .oy-alan.s3, .oy-alan.s4, .oy-alan.s6 { grid-column: span 2; } .oy-alan.s1 { grid-column: span 1; }
+  .oy-alanlar .oy-alan[data-alan="termin"] { grid-column: span 2; }
   .oy-etiket-yeni, .oy-etiket-tasindi, .oy-etiket-sil { margin-left: 0; }
   .oy-ust-alan .oy-girdi { width: 150px; }
 }
@@ -230,6 +314,16 @@ const IK_KAYDET = SVG('<path d="M5 4.5h11l3 3V19.5H5z"/><path d="M8 4.5v5h7v-5M8
 const IK_GERI = SVG('<path d="M15 6l-6 6 6 6"/>');
 const IK_INDIR = SVG('<path d="M12 4.5v10M7.5 10.5 12 15l4.5-4.5"/><path d="M5 17.5v2h14v-2"/>');
 const IK_YAZDIR = SVG('<path d="M7 9V4.5h10V9"/><rect x="4" y="9" width="16" height="7.5" rx="1.5"/><path d="M7 14h10v5.5H7z"/>');
+const svgDugum = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t.content.firstChild; };
+const IK_ARA = SVG('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>');
+const IK_KAPAT = SVG('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>');
+const IK_SAG = SVG('<path d="M9 6l6 6-6 6"/>');
+/* Bölüm simgeleri: Satış = otomobil, Servis = anahtar, İdari = plaza */
+const BOLUM_IKON = {
+  satis: SVG('<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>'),
+  servis: SVG('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
+  idari: SVG('<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/>')
+};
 
 /* ============================================================== OTURUM */
 const ROLLER = ['ik', 'direktor', 'satis_mudur', 'servis_mudur', 'idari_mudur', 'mudur'];
@@ -271,6 +365,21 @@ const HEPSINI_GOREN = ['ik', 'direktor', 'idari_mudur', 'mudur'];
 const GORUNUR = HESAP.roller.some((r) => HEPSINI_GOREN.includes(r)) ? null : new Set(HESAP.roller.flatMap((r) => ROL_UNVAN[r] || []));
 const gorebilir = (kod) => !GORUNUR || GORUNUR.has(kod);
 const gorunurUnvanlar = () => F.UNVANLAR.filter((u) => gorebilir(u.kod));
+/* Tüm formları gören (İK, direktör, idari / departman müdürü): giriş ekranı üç bölüm kutusu + arama; bölüm sayfası #/bolum/{satis|servis|idari}.
+   Yalnız kendi unvanlarını gören (satış / servis müdürü): giriş ekranı doğrudan kendi unvan kartları (2 kart — kutu ve arama gereksiz). */
+const TAM = !GORUNUR;
+const bolumUnvanlari = (k) => F.UNVANLAR.filter((u) => (u.bolumler || []).includes(k)).sort((a, b) => O.trKarsilastir(a.ad, b.ad));
+const bolumAdlari = (u) => (u.bolumler || []).map((b) => F.BOLUM_AD[b] || b).join(' · ');
+let SON_BOLUM = '';             /* en son açılan bölüm sayfası (dönüş adresi bu bölüme döner) */
+let VURGU = '';                 /* bölüm sayfasına dönüşte vurgulanacak unvan kartı */
+/** Bir unvanın formundan dönüş adresi: tam görünümde unvanın bölüm sayfası (en son o bölümden gelindiyse o), değilse liste */
+function donusAdresi(kod) {
+  if (!TAM) return '#/';
+  const u = F.unvanBul(kod);
+  const b = u && SON_BOLUM && u.bolumler.includes(SON_BOLUM) ? SON_BOLUM : F.asilBolum(kod);
+  return '#/bolum/' + b;
+}
+const donusEtiketi = (kod) => (TAM ? (F.BOLUM_AD[donusAdresi(kod).split('/')[2]] || '') + ' unvanlarına dön' : 'Unvanlara dön');
 const tarihCoz = (t) => (t && typeof t.toDate === 'function' ? t.toDate() : t instanceof Date ? t : (t && typeof t.seconds === 'number' ? new Date(t.seconds * 1000) : null));
 const gunSaat = (t) => { const d = tarihCoz(t); return d ? d.toLocaleDateString('tr-TR') + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '—'; };
 const benimKayit = (kod) => DUZ.get(kod + '__' + HID) || null;
@@ -289,10 +398,11 @@ let SON_SIL = 0;
 const silKilit = () => { const t = Date.now(); if (t - SON_SIL < 450) return false; SON_SIL = t; return true; };
 
 /* ============================================================== YÖNLENDİRME */
-function rota() {
-  const p = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+function rotaCoz(h) {
+  const p = (h || '').replace(/^#\/?/, '').split('/').filter(Boolean);
   return { sayfa: p[0] || 'liste', kod: p[1] || '', hid: p[2] || '' };
 }
+const rota = () => rotaCoz(location.hash);
 let SON_HASH = location.hash;
 window.addEventListener('hashchange', () => {
   /* kayıt sürerken sayfadan çıkılmaz (kayıt tamamlanınca kendiliğinden yönlenir) */
@@ -301,7 +411,19 @@ window.addEventListener('hashchange', () => {
     if (!confirm('Kaydedilmemiş değişiklikleriniz var. Kaydetmeden çıkılsın mı? (Değişiklikler silinir.)')) { history.replaceState(null, '', SON_HASH); return; }
     taslakSil(ED);                 /* bilerek vazgeçti: bu cihazdaki taslak da silinir */
   }
+  /* Kaydırma: bir unvanın formundan bölüm sayfasına dönülünce o unvanın kartı ekrana getirilip kısa süre vurgulanır;
+     kişi formundan dönülünce kişi formları bölümüne gidilir; aynı sayfada kalınan geçişte (ör. incelemede müdür değiştirme)
+     yer korunur; diğer geçişlerde sayfa başa kayar */
+  const once = rotaCoz(SON_HASH), r = rota();
+  const ayniSayfa = once.sayfa === r.sayfa && once.kod === r.kod;
+  VURGU = r.sayfa !== 'bolum' ? '' : BEKLEYEN_VURGU || (['form', 'ana', 'inceleme'].includes(once.sayfa) ? once.kod : '');
+  BEKLEYEN_VURGU = '';
+  if (!ayniSayfa) ARA_SORGU = '';
+  KARTA_GIDILDI = false;
   ED = null; SON_HASH = location.hash; ciz();
+  if (KARTA_GIDILDI || ayniSayfa) return;
+  const kisiCapa = once.sayfa === 'kisi' && r.sayfa === 'liste' ? document.getElementById('oyKisiBolum') : null;
+  if (kisiCapa) kisiCapa.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
 });
 /* Sayfa kapanırken / oturum düşerken kaydedilmemiş düzenleme taslak olarak hemen yazılır */
 window.addEventListener('beforeunload', (e) => { if (ED && ED.kirli) { taslakYaz(ED, true); e.preventDefault(); e.returnValue = ''; } });
@@ -323,13 +445,16 @@ function ciz() {
   ustBantKur();
   const r = rota();
   O.grafikleriTemizle();
+  /* canlı güncellemeyle yeniden çizimde arama kutusunun yazısı ve odağı korunur */
+  ARA_ODAKTA = !!(document.activeElement && document.activeElement.id === 'oyAra');
   const kok = O.el('section', { class: 'pg on', id: 'p-oryantasyon' });
   $('icerik').replaceChildren(kok);
   /* İK kendi kopyasını oluşturmaz (sayıma karışmasın); İK ana formu düzenler */
   if (r.sayfa === 'form' && ANA.get(r.kod) && !IK && gorebilir(r.kod)) duzenleyiciAc(kok, 'mudur', r.kod);
-  else if (r.sayfa === 'ana' && IK) duzenleyiciAc(kok, 'ana', r.kod);
+  else if (r.sayfa === 'ana' && IK && (F.unvanBul(r.kod) || ANA.get(r.kod))) duzenleyiciAc(kok, 'ana', r.kod);
   else if (r.sayfa === 'kisi' && IK && KISI.get(r.kod) && ANA.get(KISI.get(r.kod).kod)) duzenleyiciAc(kok, 'kisi', r.kod);
   else if (r.sayfa === 'inceleme' && IK) incelemeCiz(kok, r.kod, r.hid);
+  else if (r.sayfa === 'bolum' && TAM && Object.prototype.hasOwnProperty.call(F.BOLUM_AD, r.kod)) bolumCiz(kok, r.kod);
   else {
     /* yetkisiz / geçersiz adres: liste gösterilir, adres çubuğu da listeye döner */
     if (r.sayfa !== 'liste') { history.replaceState(null, '', '#/'); SON_HASH = '#/'; }
@@ -338,33 +463,244 @@ function ciz() {
   window.__TEST_HAZIR = true;
 }
 
-/* ---------------------------------------------------- 1) LİSTE */
+/* ---------------------------------------------------- 1) GİRİŞ / LİSTE */
+const NOT_MUDUR = ['Kaydetmediğiniz değişiklikler saklanmaz.', 'Hiçbir değişiklik gerekmiyorsa formu açıp “Değişiklik önerim yok” diyebilirsiniz; İnsan Kaynakları formu incelediğinizi görür.'];
+const ortakUnvanSayisi = () => F.UNVANLAR.filter((u) => (u.bolumler || []).length > 1).length;
+const ozetHazir = (liste) => '<b>' + liste.filter((u) => ANA.get(u.kod)).length + '</b> / ' + liste.length + ' unvanın ' + (IK ? 'ana formu' : 'formu') + ' hazır';
 function listeCiz(kok) {
   ED = null;
+  if (TAM) { girisCiz(kok); return; }
+  /* yalnız kendi unvanlarını gören müdür: doğrudan kartlar */
   const liste = gorunurUnvanlar();
-  const hazir = liste.filter((u) => ANA.get(u.kod)).length;
   O.kaput(kok, {
     ustEtiket: 'İnsan Kaynakları · Oryantasyon', baslik: 'Oryantasyon Formları',
-    ozetHtml: IK
-      ? 'Her unvanın <b>ana formunu</b> siz hazırlarsınız; müdür ve direktörler kendi kopyalarında düzenler. Düzenleyenleri ve yaptıkları değişiklikleri buradan izleyebilirsiniz.'
-      : 'İnsan Kaynakları’nın hazırladığı oryantasyon formlarını inceleyin; gerekli gördüğünüz yerleri <b>düzenleyin, ekleyin ya da çıkarın</b> ve kaydedin. Düzenlemenizi yalnız siz ve İnsan Kaynakları görür.',
-    meta: [GORUNUR
-      ? { ikon: 'kisiler', html: 'Sizinle ilgili <b>' + liste.length + ' unvan</b>' }
-      : { ikon: 'kisiler', html: '2026’da en çok alım yapılan <b>5 unvan</b> + <b>satış ve servis müdürü</b>' },
-    { ikon: 'dosya', html: '<b>' + hazir + '</b> / ' + liste.length + ' unvanın formu hazır' }]
+    ozetHtml: 'İnsan Kaynakları’nın hazırladığı oryantasyon formlarını inceleyin; gerekli gördüğünüz yerleri <b>düzenleyin, ekleyin ya da çıkarın</b> ve kaydedin. Düzenlemenizi yalnız siz ve İnsan Kaynakları görür.',
+    meta: [{ ikon: 'kisiler', html: 'Sizinle ilgili <b>' + liste.length + ' unvan</b>' }, { ikon: 'dosya', html: ozetHazir(liste) }]
   });
+  O.akisBaslik(kok, { no: '01', baslik: 'Unvanlar', aciklama: 'Formu açıp düzenleyin; değişiklikler kaydedene kadar saklanmaz' });
+  kok.append(kartIzgarasi(liste));
+  O.notlar(kok, NOT_MUDUR);
+}
+/* Tüm formları gören: arama şeridi + üç bölüm kutusu (İK: altında kişiye özel formlar) */
+function girisCiz(kok) {
+  const tum = F.UNVANLAR;
+  O.kaput(kok, {
+    bindirme: true, ustEtiket: 'İnsan Kaynakları · Oryantasyon', baslik: 'Oryantasyon Formları',
+    ozetHtml: IK
+      ? 'Şirketteki her unvanın <b>ana formunu</b> siz hazırlarsınız; müdür ve direktörler kendi kopyalarında düzenler. Bölüm seçin ya da doğrudan unvan arayın.'
+      : 'İnsan Kaynakları’nın hazırladığı oryantasyon formlarını inceleyin; gerekli gördüğünüz yerleri <b>düzenleyin, ekleyin ya da çıkarın</b> ve kaydedin. Düzenlemenizi yalnız siz ve İnsan Kaynakları görür.',
+    meta: [{ ikon: 'kisiler', html: '<b>' + tum.length + ' unvan</b> · ' + F.BOLUMLER.length + ' bölüm' }, { ikon: 'dosya', html: ozetHazir(tum) }]
+  });
+  kok.append(bulCubugu(''));
   if (IK) hazirlanacakUyarisi(kok);
-  O.akisBaslik(kok, { no: '01', baslik: 'Unvanlar', aciklama: IK ? 'Karta tıklayarak müdür düzenlemelerini inceleyin ya da ana formu düzenleyin' : 'Formu açıp düzenleyin; değişiklikler kaydedene kadar saklanmaz' });
-  const g = O.el('div', { class: 'oy-izgara-kart' });
-  liste.forEach((u, i) => g.append(IK ? unvanKartiIK(u, i) : unvanKartiMudur(u, i)));
-  kok.append(g);
+  O.akisBaslik(kok, { no: '01', baslik: 'Bölümler', aciklama: 'Bölüme tıklayarak unvanlarını açın ya da yukarıdan unvan arayın' });
+  kok.append(bolumKutulari());
   if (IK) kisiBolumu(kok);
+  const katalog = 'Unvan kataloğu: ' + tum.length + ' unvan, ' + F.BOLUMLER.length + ' bölüm (' + F.BOLUMLER.map((b) => b.ad + ' ' + bolumUnvanlari(b.k).length).join(' · ') + '). Birden çok bölümde çalışan '
+    + ortakUnvanSayisi() + ' unvan (ör. Resepsiyonist, Oto Yıkama Elemanı) iki bölümde de sayılır; formu tektir.';
   O.notlar(kok, IK
-    ? ['Kim hangi formu görür: satış müdürleri satış danışmanı ve satış müdürü formlarını, servis müdürleri servis danışmanı ve servis müdürü formlarını görür; direktörler, idari müdür ve departman müdürleri tüm formları görür.',
+    ? [katalog,
+       'Kim hangi formu görür: satış müdürleri satış danışmanı ve satış müdürü formlarını, servis müdürleri servis danışmanı ve servis müdürü formlarını görür; direktörler, idari müdür ve departman müdürleri tüm formları görür.',
        'Müdürler birbirinin düzenlemesini göremez; düzenlemeleri yalnız İnsan Kaynakları görür.',
        'Ana formu değiştirdiğinizde müdürlerin daha önce kaydettiği düzenlemeler değişmez; karşılaştırma her müdürün başladığı ana form sürümüne göre yapılır.',
        '“Değişiklik önerim yok” diyen müdürler de listede görünür.']
-    : ['Kaydetmediğiniz değişiklikler saklanmaz.', 'Hiçbir değişiklik gerekmiyorsa formu açıp “Değişiklik önerim yok” diyebilirsiniz; İnsan Kaynakları formu incelediğinizi görür.']);
+    : [katalog].concat(NOT_MUDUR));
+}
+/* Bölüm sayfası: unvanlar kademeye göre gruplu (üst yönetim → operasyon) */
+function bolumCiz(kok, k) {
+  ED = null; SON_BOLUM = k;
+  const b = F.BOLUMLER.find((x) => x.k === k), us = bolumUnvanlari(k);
+  const ortak = us.filter((u) => u.bolumler.length > 1);
+  O.kaput(kok, {
+    bindirme: true, ustEtiket: 'Oryantasyon · Bölüm', baslik: b.ad + ' unvanları',
+    ozetHtml: O.esc(b.aciklama) + '. ' + (IK ? 'Kartlardan ana formu düzenleyin ya da müdürlerin düzenlemelerini inceleyin.' : 'Formu açıp düzenleyin; düzenlemenizi yalnız siz ve İnsan Kaynakları görür.'),
+    meta: [{ ikon: 'kisiler', html: '<b>' + us.length + ' unvan</b>' + (ortak.length ? ' · ' + O.esc(ortakBolumAdi(ortak, k)) + ' ile ortak: ' + ortak.length + ' unvan' : '') }, { ikon: 'dosya', html: ozetHazir(us) }]
+  });
+  kok.append(bulCubugu(k));
+  kok.append(O.el('div', { class: 'oy-arac-satir' },
+    O.el('a', { class: 'btn btn-hayalet', href: '#/', html: IK_GERI + 'Tüm bölümler' }),
+    O.el('div', { class: 'bolumlu', role: 'group', 'aria-label': 'Bölüm değiştir' }, ...F.BOLUMLER.map((x) => O.el('button', { type: 'button', 'data-bolum': x.k, 'aria-pressed': x.k === k ? 'true' : 'false',
+      html: O.esc(x.ad) + ' <small>' + bolumUnvanlari(x.k).length + '</small>', on: { click: () => { if (x.k !== k) git('#/bolum/' + x.k); } } })))));
+  let no = 0;
+  F.SEVIYELER.forEach((s) => {
+    const g = us.filter((u) => u.seviye === s.s);
+    if (!g.length) return;
+    O.akisBaslik(kok, { no: String(++no).padStart(2, '0'), baslik: s.ad, aciklama: g.length + ' unvan · ' + s.aciklama });
+    kok.append(kartIzgarasi(g));
+  });
+  O.notlar(kok, ['Birden çok bölümde çalışan unvanlar her iki bölümde de listelenir; formu tektir — hangi bölümden açarsanız açın aynı form açılır.',
+    'Gruplar unvanın kademesine göredir: üst yönetim, müdür / yönetici, şef / formen, uzman / danışman, operasyon / teknik ekip.'].concat(IK ? [] : NOT_MUDUR));
+  /* bir formdan dönüldüyse o unvanın kartı ekrana getirilir; canlı güncellemeyle yeniden çizimde vurgu kaldığı yerden sürer */
+  if (VURGU) {
+    const kod = VURGU, kart = kok.querySelector('[data-unvan="' + CSS.escape(kod) + '"]'); VURGU = '';
+    if (kart) { KARTA_GIDILDI = true; VURGU_IZ = { kod, t0: performance.now() }; requestAnimationFrame(() => { kart.scrollIntoView({ block: 'center' }); kart.classList.add('vurgu'); }); }
+  } else if (VURGU_IZ) {
+    const gecen = performance.now() - VURGU_IZ.t0, kart = kok.querySelector('[data-unvan="' + CSS.escape(VURGU_IZ.kod) + '"]');
+    if (gecen < 1800 && kart) { kart.style.animationDelay = '-' + Math.round(gecen) + 'ms'; kart.classList.add('vurgu'); } else VURGU_IZ = null;
+  }
+}
+/** Ortak unvanların paylaşıldığı diğer bölümlerin adı (ör. "Servis" ya da "Satış ve Servis") */
+const ortakBolumAdi = (ortak, k) => [...new Set(ortak.flatMap((u) => u.bolumler).filter((x) => x !== k))].map((x) => F.BOLUM_AD[x]).join(' ve ');
+function kartIzgarasi(liste) {
+  const g = O.el('div', { class: 'oy-izgara-kart' });
+  liste.forEach((u) => g.append(IK ? unvanKartiIK(u) : unvanKartiMudur(u)));
+  return g;
+}
+/* Üç bölüm kutusu: unvan sayısı, kademe dağılımı, hazır form oranı */
+function bolumKutulari() {
+  const g = O.el('div', { class: 'oy-kutular' });
+  F.BOLUMLER.forEach((b) => {
+    const us = bolumUnvanlari(b.k), hazir = us.filter((u) => ANA.get(u.kod)).length, oran = us.length ? Math.round((hazir / us.length) * 100) : 0;
+    const ortak = us.filter((u) => u.bolumler.length > 1), ortakBolum = ortakBolumAdi(ortak, b.k);
+    const sev = F.SEVIYELER.map((s) => [s, us.filter((u) => u.seviye === s.s).length]).filter(([, n]) => n);
+    g.append(O.el('a', { class: 'oy-kutu', href: '#/bolum/' + b.k, 'data-bolum-kutu': b.k, 'aria-label': b.ad + ': ' + us.length + ' unvan, ' + hazir + ' unvanın formu hazır' },
+      O.el('span', { class: 'oy-kutu-filigran', 'aria-hidden': 'true', html: BOLUM_IKON[b.k] }),
+      O.el('div', { class: 'oy-kutu-ust' },
+        O.el('span', { class: 'oy-kutu-ikon', 'aria-hidden': 'true', html: BOLUM_IKON[b.k] }),
+        O.el('div', { class: 'oy-kutu-sayi' }, O.el('b', { text: String(us.length) }), O.el('small', { text: 'unvan' }))),
+      O.el('h3', { text: b.ad }),
+      O.el('p', { text: b.aciklama + (ortak.length ? ' · ' + ortakBolum + ' ile ortak ' + ortak.length + ' unvan dahil' : '') }),
+      O.el('div', { class: 'oy-kutu-seviye' }, ...sev.map(([s, n]) => O.el('span', { html: '<b>' + n + '</b> ' + O.esc(s.kisa) }))),
+      O.el('div', { class: 'oy-kutu-alt' },
+        O.el('div', { class: 'oy-kutu-cubuk', 'aria-hidden': 'true' }, O.el('i', { style: 'width:' + oran + '%' })),
+        O.el('div', { class: 'oy-kutu-durum' }, O.el('span', { html: '<b>' + hazir + '</b> / ' + us.length + ' formu hazır' }), O.el('span', { class: 'oy-kutu-ac', html: 'Unvanları aç' + IK_SAG })))));
+  });
+  return g;
+}
+/* ---------------------------------------------------- UNVAN ARAMA ve SEÇİMİ */
+let ARA_SORGU = '', ARA_ODAKTA = false, BEKLEYEN_VURGU = '';
+let KARTA_GIDILDI = false;      /* son çizimde vurgulanacak karta kaydırıldı mı (kaydırıldıysa sayfa başa kaydırılmaz) */
+let VURGU_IZ = null;            /* { kod, t0 } — süren kart vurgusu (canlı güncellemeyle yeniden çizimde kesilmesin) */
+const seviyeAdi = (s) => (F.SEVIYELER.find((x) => x.s === s) || {}).kisa || '';
+/** Arama: ad, ek sözcükler (ara) ve bölüm adı; Türkçe harf ve büyük/küçük harf duyarsız. Sıra: adın başı › sözcük başı › adın içi › ek sözcük › bölüm */
+function unvanAra(q) {
+  const k = O.aramaAnahtari(q);
+  if (!k) return [];
+  const parca = k.split(' ');
+  const out = [];
+  F.UNVANLAR.forEach((u) => {
+    const ad = O.aramaAnahtari(u.ad), ara = (u.ara || []).map(O.aramaAnahtari);
+    const hepsi = [ad].concat(ara, (u.bolumler || []).map((b) => O.aramaAnahtari(F.BOLUM_AD[b] || b))).join('\u0001');   /* ayraç yazılamayan karakter: aramada eşleşmez */
+    if (!parca.every((p) => hepsi.includes(p))) return;
+    let puan = 5, es = '';
+    if (ad.startsWith(k)) puan = 0;
+    else if ((' ' + ad).includes(' ' + k)) puan = 1;
+    else if (ad.includes(k)) puan = 2;
+    else if (parca.every((p) => ad.includes(p))) puan = 3;
+    else { const i = ara.findIndex((a) => parca.some((p) => a.includes(p))); if (i >= 0) { puan = 4; es = u.ara[i]; } }
+    out.push({ u, puan, es });
+  });
+  return out.sort((a, b) => a.puan - b.puan || O.trKarsilastir(a.u.ad, b.u.ad));
+}
+/** Eşleşen yeri işaretler (Türkçe katlamada harf sayısı korunur; korunmazsa işaretsiz) */
+function vurgula(metin, q) {
+  const k = O.aramaAnahtari(q), h = [...String(metin)], kat = h.map((c) => O.katla(c));
+  const i = kat.every((c) => c.length === 1) ? kat.join('').indexOf(k) : -1;
+  if (!k || i < 0) return O.esc(metin);
+  return O.esc(h.slice(0, i).join('')) + '<mark>' + O.esc(h.slice(i, i + k.length).join('')) + '</mark>' + O.esc(h.slice(i + k.length).join(''));
+}
+function durumCipi(u) {
+  const ana = ANA.get(u.kod);
+  if (IK) return O.el('span', { class: 'cip ' + (ana ? 'cip-ok' : 'cip-uy'), text: ana ? 'Ana form hazır' : 'Ana form yok' });
+  if (!ana) return O.el('span', { class: 'cip cip-bilgi', text: 'Hazırlanıyor' });
+  return O.el('span', { class: 'cip ' + (benimKayit(u.kod) ? 'cip-pirinc' : 'cip-ok'), text: benimKayit(u.kod) ? 'İncelediniz' : 'Form hazır' });
+}
+/** Unvanı aç: İK → ana form (yoksa oluşturma penceresi); müdür / direktör → kendi kopyası; form yoksa bölüm sayfasında kartı gösterilir */
+function unvanAc(kod) {
+  const u = F.unvanBul(kod);
+  if (!u) return;
+  ARA_SORGU = '';
+  if (IK) {
+    if (ANA.get(kod)) { git('#/ana/' + kod); return; }
+    /* oluşturma penceresi bu sayfanın üstünde açılır: arama kutusu da temizlenir */
+    const a = document.getElementById('oyAra'); if (a && a.value) { a.value = ''; a.dispatchEvent(new Event('input')); }
+    anaFormOlustur(kod); return;
+  }
+  if (ANA.get(kod) && gorebilir(kod)) { git('#/form/' + kod); return; }
+  O.bildirim(u.ad + ' · İnsan Kaynakları bu unvanın formunu hazırlıyor');
+  const h = '#/bolum/' + (SON_BOLUM && u.bolumler.includes(SON_BOLUM) ? SON_BOLUM : u.bolumler[0]);
+  if (location.hash === h) { VURGU = kod; ciz(); } else { BEKLEYEN_VURGU = kod; git(h); }
+}
+/* Seçince sayfa açan açılır liste. Fareyle / dokunarak (ya da açık listede Enter ile) seçimde hemen açılır. Windows'ta
+   KAPALI listede ok tuşları değeri anında değiştirip "change" verir; bu klavyeyle gezinmedir, sayfa açılmaz, Enter açar. */
+function secinceAc(sel, ac) {
+  let tusZamani = -1e9;
+  const GEZINME = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'];
+  sel.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { if (sel.value) { e.preventDefault(); ac(sel.value); } return; }
+    if (!e.altKey && !e.ctrlKey && !e.metaKey && (GEZINME.includes(e.key) || (e.key.length === 1 && e.key !== ' '))) tusZamani = performance.now();
+  });
+  sel.addEventListener('change', () => { if (performance.now() - tusZamani < 250) return; ac(sel.value); });
+  sel.title = 'Klavyede: ok tuşlarıyla gezin, Enter ile açın';
+}
+/* Arama şeridi: unvan arama (yazdıkça öneri) + bölüm seçimi + unvan seçimi (açılır listeler) */
+function bulCubugu(bolumK) {
+  const kap = O.el('section', { class: 'oy-bul bindir', role: 'search', 'aria-label': 'Unvan arama ve seçimi' });
+  /* 1) arama kutusu */
+  const inp = O.el('input', { class: 'girdi', id: 'oyAra', type: 'text', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search', maxlength: '60',
+    placeholder: window.matchMedia('(max-width: 640px)').matches ? 'Unvan yazın…' : 'Unvan yazın… (ör. kaporta, garanti, finans)', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': 'oyAraListe' });
+  inp.value = ARA_SORGU;
+  const temizle = O.el('button', { class: 'oy-ara-temizle', type: 'button', title: 'Aramayı temizle', 'aria-label': 'Aramayı temizle', html: IK_KAPAT, hidden: !ARA_SORGU });
+  const liste = O.el('div', { class: 'oy-ara-liste', id: 'oyAraListe', role: 'listbox', 'aria-label': 'Bulunan unvanlar', hidden: true });
+  const araAlan = O.el('div', { class: 'oy-bul-alan ara-alan' }, O.el('label', { for: 'oyAra', text: 'Unvan ara' }), O.el('div', { class: 'oy-ara' }, svgDugum(IK_ARA), inp, temizle), liste);
+  let sonuc = [], aktif = -1;
+  const kapat = () => { liste.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); aktif = -1; };
+  const aktifYap = (i, kaydir) => {
+    aktif = i;
+    liste.querySelectorAll('.oy-ara-satir').forEach((s, j) => { s.setAttribute('aria-selected', j === i ? 'true' : 'false'); if (j === i) { inp.setAttribute('aria-activedescendant', s.id); if (kaydir) s.scrollIntoView({ block: 'nearest' }); } });
+  };
+  const sec = (x) => { kapat(); unvanAc(x.u.kod); };
+  const goster = () => {
+    const q = inp.value; ARA_SORGU = q; temizle.hidden = !q;
+    if (!O.aramaAnahtari(q)) { sonuc = []; kapat(); return; }
+    const tum = unvanAra(q); sonuc = tum.slice(0, 8);
+    liste.replaceChildren();
+    if (!sonuc.length) liste.append(O.el('div', { class: 'oy-ara-bos', html: '“<b>' + O.esc(q.trim()) + '</b>” ile eşleşen unvan yok. Başka bir sözcük deneyin ya da yandaki listelerden seçin.' }));
+    sonuc.forEach((x, i) => liste.append(O.el('div', { class: 'oy-ara-satir', role: 'option', id: 'oyAraS' + i, 'aria-selected': 'false', 'data-kod': x.u.kod,
+      on: { click: () => sec(x), mousemove: () => { if (aktif !== i) aktifYap(i, false); } } },
+      O.el('b', { html: vurgula(x.u.ad, q) }),
+      O.el('small', { text: bolumAdlari(x.u) + ' · ' + seviyeAdi(x.u.seviye) + (x.es ? ' · “' + x.es + '”' : '') }),
+      durumCipi(x.u))));
+    if (tum.length > sonuc.length) liste.append(O.el('div', { class: 'oy-ara-alt', text: tum.length + ' unvan bulundu; ilk ' + sonuc.length + ' tanesi gösteriliyor. Aramayı daraltın.' }));
+    liste.hidden = false; inp.setAttribute('aria-expanded', 'true');
+    if (sonuc.length) aktifYap(0, false);
+  };
+  inp.addEventListener('input', goster);
+  inp.addEventListener('focus', () => { if (O.aramaAnahtari(inp.value)) goster(); });
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (liste.hidden) goster();
+      if (!sonuc.length) return;
+      const n = sonuc.length, adim = e.key === 'ArrowDown' ? 1 : -1;
+      aktifYap(aktif < 0 ? (adim > 0 ? 0 : n - 1) : (aktif + adim + n) % n, true);
+    } else if (e.key === 'Enter') {
+      if (!liste.hidden && sonuc.length) { e.preventDefault(); sec(sonuc[aktif >= 0 ? aktif : 0]); }
+    } else if (e.key === 'Escape') {
+      if (!liste.hidden) { e.preventDefault(); kapat(); } else if (inp.value) { e.preventDefault(); inp.value = ''; goster(); }
+    }
+  });
+  liste.addEventListener('mousedown', (e) => e.preventDefault());   /* tıklarken kutu odağını kaybetmesin */
+  araAlan.addEventListener('focusout', (e) => { if (!araAlan.contains(e.relatedTarget)) kapat(); });
+  temizle.addEventListener('click', () => { inp.value = ''; goster(); inp.focus(); });
+  /* 2) bölüm seçimi */
+  const bolS = O.el('select', { class: 'secim', id: 'oyBolumSec' },
+    O.el('option', { value: '', text: bolumK ? 'Tüm bölümler' : 'Bölüm seçin…' }),
+    ...F.BOLUMLER.map((b) => O.el('option', { value: b.k, text: b.ad + ' · ' + bolumUnvanlari(b.k).length + ' unvan' })));
+  bolS.value = bolumK || '';
+  secinceAc(bolS, (v) => { if (v !== (bolumK || '')) git(v ? '#/bolum/' + v : '#/'); });
+  /* 3) unvan seçimi: giriş ekranında tüm unvanlar asıl bölümüne göre gruplu; bölüm sayfasında o bölümün unvanları */
+  const yok = IK ? ' — ana form yok' : ' — hazırlanıyor';
+  const unvS = O.el('select', { class: 'secim', id: 'oyUnvanSec' },
+    O.el('option', { value: '', text: bolumK ? F.BOLUM_AD[bolumK] + ' unvanı seçin…' : 'Unvan seçin…' }),
+    ...F.BOLUMLER.filter((b) => !bolumK || b.k === bolumK).map((b) => O.el('optgroup', { label: b.ad },
+      ...bolumUnvanlari(b.k).filter((u) => bolumK || u.bolumler[0] === b.k).map((u) => O.el('option', { value: u.kod, text: u.ad + (ANA.get(u.kod) ? '' : yok) })))));
+  secinceAc(unvS, (v) => { if (!v) return; unvS.value = ''; unvanAc(v); });
+  kap.append(araAlan,
+    O.el('div', { class: 'oy-bul-alan' }, O.el('label', { for: 'oyBolumSec', text: 'Bölüm' }), bolS),
+    O.el('div', { class: 'oy-bul-alan' }, O.el('label', { for: 'oyUnvanSec', text: 'Unvan' }), unvS));
+  if (ARA_ODAKTA) requestAnimationFrame(() => { if (!inp.isConnected) return; inp.focus(); const n = inp.value.length; inp.setSelectionRange(n, n); });
+  return kap;
 }
 /* ---------------------------------------------------- KİŞİYE ÖZEL ORYANTASYON FORMLARI (İK)
    Yeni başlayan için unvanın ana formundan kopyalanır (haftalık veri / işe giriş hareketinde İK Dashboard otomatik açar
@@ -380,13 +716,16 @@ function hazirlanacakUyarisi(kok) {
     O.el('div', { class: 'oy-hazirlanacak-liste' }, ...bek.slice(0, 8).map((k) => O.el('a', { class: 'btn', href: '#/kisi/' + k.id, html: O.ikon('dosya') + '<span>' + O.esc(O.trBaslik(k.ad || '')) + ' · ' + O.esc(k.unvan || unvanAdi(k.kod)) + '</span>' })))));
 }
 function kisiBolumu(kok) {
-  O.akisBaslik(kok, { no: '02', baslik: 'Kişiye özel oryantasyon formları', aciklama: 'Yeni başlayan her personel için sorumlu, tarih ve saatleri belirlenmiş form · kaydedince sorumlulara e-posta gider' });
+  const capa = O.akisBaslik(kok, { no: '02', baslik: 'Kişiye özel oryantasyon formları', aciklama: 'Yeni başlayan her personel için sorumlu, tarih ve saatleri belirlenmiş form · kaydedince sorumlulara e-posta gider' });
+  capa.id = 'oyKisiBolum'; capa.classList.add('oy-capa');   /* kişi formundan dönüşte buraya kaydırılır */
   const iz = O.izgara(kok);
   const arac = O.el('div', { class: 'kart-arac' },
     O.el('button', { class: 'btn', type: 'button', title: 'Çalışanların e-posta adreslerini içeren Excel / CSV dosyasını yükler', html: O.ikon('yukle') + '<span>E-posta listesi' + (EPOSTALAR.length ? ' (' + EPOSTALAR.length + ')' : '') + '</span>', on: { click: epostaListesiSec } }),
     O.el('button', { class: 'btn btn-pirinc', type: 'button', html: O.ikon('dosya') + '<span>Yeni kişi formu</span>', on: { click: yeniKisiFormu } }));
   const liste = kisiListesi();
   const k = O.kart(iz, { baslik: 'Kişi formları', aciklama: liste.length + ' form · ' + liste.filter((x) => x.durum === 'hazirlanacak').length + ' hazırlanacak' + (EPOSTALAR.length ? '' : ' · e-posta listesi henüz yüklenmedi (sorumlulara e-posta için gerekli)'), sinif: 's12', sag: arac });
+  /* boşken tablo başlığı gösterilmez (dar ekranda yatay kayan boş tablo, yazıyı ekran dışına iter) */
+  if (!liste.length) { O.bosDurum(k.govde, { ikon: 'dosya', baslik: 'Henüz kişi formu yok', metin: 'Haftalık veriye satış / servis danışmanı ya da satış / servis müdürü eklendiğinde form kendiliğinden açılır; “Yeni kişi formu” ile her unvan için elle de açabilirsiniz.' }); return; }
   O.tablo(k.govde, {
     sutunlar: [
       { k: 'ad', ad: 'Personel', sinif: 'ad-hucre', bicim: (v) => O.trBaslik(v || '') },
@@ -415,11 +754,19 @@ function yeniKisiFormu() {
   const uygun = F.UNVANLAR.filter((u) => ANA.get(u.kod));
   if (!uygun.length) { alert('Önce bir unvanın ana formunu yükleyin.'); return; }
   const g = (ad, tip = 'text', deger = '') => O.el('input', { class: 'girdi', type: tip, name: ad, value: deger, autocomplete: 'off', maxlength: tip === 'text' ? '80' : null });
-  const unvanS = O.el('select', { class: 'girdi', name: 'unvan' }, ...uygun.map((u) => O.el('option', { value: u.kod, text: u.ad })));
+  /* ana formu hazır unvanlar, asıl bölümlerine göre gruplu ve alfabetik */
+  const unvanS = O.el('select', { class: 'girdi', name: 'unvan' }, ...F.BOLUMLER.map((b) => O.el('optgroup', { label: b.ad },
+    ...uygun.filter((u) => (u.bolumler || [])[0] === b.k).sort((x, y) => O.trKarsilastir(x.ad, y.ad)).map((u) => O.el('option', { value: u.kod, text: u.ad })))).filter((g) => g.children.length));
   const dl = O.el('datalist', { id: 'oyPersonelListe' }, ...PERSONEL.map((p) => O.el('option', { value: p.ad, label: [p.unvan, p.dept].filter(Boolean).join(' · ') })));
   const fAd = g('ad'); fAd.setAttribute('list', 'oyPersonelListe');
   const fDep = g('dept'), fGir = g('iseGiris', 'date', KS.isoTarih(new Date())), fYon = g('yonetici'); fYon.setAttribute('list', 'oyPersonelListe');
-  fAd.addEventListener('change', () => { const p = PERSONEL.find((x) => O.aramaAnahtari(x.ad) === O.aramaAnahtari(fAd.value)); if (p && !fDep.value) fDep.value = p.dept || ''; });
+  /* listeden seçilen kişinin unvanının formu varsa unvan kendiliğinden seçilir (elle değiştirilmediyse) */
+  let unvanElle = false; unvanS.addEventListener('change', () => { unvanElle = true; });
+  fAd.addEventListener('change', () => {
+    const p = PERSONEL.find((x) => O.aramaAnahtari(x.ad) === O.aramaAnahtari(fAd.value)); if (!p) return;
+    if (!fDep.value) fDep.value = p.dept || '';
+    const u = !unvanElle && p.unvan ? uygun.find((x) => O.aramaAnahtari(x.ad) === O.aramaAnahtari(p.unvan)) : null; if (u) unvanS.value = u.kod;
+  });
   const hata = O.el('div', { class: 'oy-hata', hidden: true });
   const olustur = O.el('button', { class: 'btn btn-pirinc', type: 'button', html: O.ikon('dosya') + '<span>Formu oluştur</span>' });
   pencereAc('Yeni kişi formu', [
@@ -518,12 +865,12 @@ function epostaSatirlari(satirlar) {
   });
   return { liste, disari };
 }
-function unvanKartiMudur(u, i) {
+function unvanKartiMudur(u) {
   const ana = ANA.get(u.kod);
   const k = benimKayit(u.kod);
   const kart = O.el('div', { class: 'kart oy-unvan' + (ana ? '' : ' kapali'), 'data-unvan': u.kod });
   const ic = O.el('div', { class: 'kart-govde oy-unvan' });
-  ic.append(O.el('span', { class: 'oy-sira', text: (i + 1) + '. unvan' }), O.el('h3', { text: u.ad }));
+  ic.append(O.el('span', { class: 'oy-sira', text: bolumAdlari(u) }), O.el('h3', { text: u.ad }));
   ic.append(O.el('div', { class: 'oy-alt', text: ana ? F.maddeSayisi(ana.form) + ' madde · ' + (ana.form.bolumler || []).length + ' bölüm' : 'İnsan Kaynakları bu unvanın formunu hazırlıyor' }));
   const durum = O.el('div', { class: 'oy-durum' });
   const kd = k ? kopyaDurumu(k) : null;
@@ -537,15 +884,16 @@ function unvanKartiMudur(u, i) {
   kart.append(ic);
   return kart;
 }
-function unvanKartiIK(u, i) {
+function unvanKartiIK(u) {
   const ana = ANA.get(u.kod);
   const dz = duzenlemeler(u.kod);
   const duzenleyen = dz.filter((d) => kopyaDurumu(d).duzenlendi).length, onaylayan = dz.length - duzenleyen;
   const eski = dz.filter(eskiSurum).length;
   const kart = O.el('div', { class: 'kart oy-unvan', 'data-unvan': u.kod });
   const ic = O.el('div', { class: 'kart-govde oy-unvan' });
-  ic.append(O.el('span', { class: 'oy-sira', text: (i + 1) + '. unvan' }), O.el('h3', { text: u.ad }));
-  ic.append(O.el('div', { class: 'oy-alt', text: ana ? 'Ana form: ' + F.maddeSayisi(ana.form) + ' madde · sürüm ' + ana.surum + ' · ' + gunSaat(ana.guncelleme) : 'Ana form henüz yok' }));
+  ic.append(O.el('span', { class: 'oy-sira', text: bolumAdlari(u) }), O.el('h3', { text: u.ad }));
+  ic.append(O.el('div', { class: 'oy-alt', text: ana ? F.maddeSayisi(ana.form) + ' madde · ' + (ana.form.bolumler || []).length + ' bölüm · sürüm ' + ana.surum : 'Ana form henüz yok' }));
+  if (ana) ic.append(O.el('div', { class: 'oy-alt oy-alt-ikinci', text: 'Güncelleme: ' + gunSaat(ana.guncelleme) }));
   const durum = O.el('div', { class: 'oy-durum' });
   if (!ana) durum.append(O.el('span', { class: 'cip cip-uy', text: 'Müdürler bu formu göremez' }));
   else if (!dz.length) durum.append(O.el('span', { class: 'cip cip-bilgi', text: 'Henüz düzenleme yok' }));
@@ -557,8 +905,9 @@ function unvanKartiIK(u, i) {
   ic.append(durum);
   if (dz.length) ic.append(O.el('div', { class: 'oy-isimler' }, ...dz.slice(0, 6).map((d) => O.el('span', { text: adBasliklari(d.ad) })), dz.length > 6 ? O.el('span', { text: '+' + (dz.length - 6) }) : null));
   const ey = O.el('div', { class: 'oy-eylem' });
-  if (ana) ey.append(O.el('button', { class: 'btn btn-pirinc', type: 'button', html: O.ikon('kisiler') + 'Düzenlemeleri incele', on: { click: () => git('#/inceleme/' + u.kod) } }));
-  ey.append(O.el('button', { class: 'btn', type: 'button', html: O.ikon('dosya') + (ana ? 'Ana formu düzenle' : 'Ana form oluştur'), on: { click: () => (ana ? git('#/ana/' + u.kod) : anaFormOlustur(u.kod)) } }));
+  /* inceleme düğmesi yalnız düzenleme varsa (boş inceleme sayfası açılmasın); yoksa ana form birincil düğmedir */
+  if (ana && dz.length) ey.append(O.el('button', { class: 'btn btn-pirinc', type: 'button', html: O.ikon('kisiler') + 'Düzenlemeleri incele', on: { click: () => git('#/inceleme/' + u.kod) } }));
+  ey.append(O.el('button', { class: ana && dz.length ? 'btn' : 'btn btn-pirinc', type: 'button', html: O.ikon('dosya') + (ana ? 'Ana formu düzenle' : 'Ana form oluştur'), on: { click: () => (ana ? git('#/ana/' + u.kod) : anaFormOlustur(u.kod)) } }));
   ic.append(ey);
   kart.append(ic);
   return kart;
@@ -639,7 +988,9 @@ function duzenleyiciAc(kok, mod, kodVeyaId) {
     meta: [{ ikon: 'dosya', html: 'Ana form sürümü: <b>' + (mod === 'ana' ? (ana ? ana.surum : 'yeni') : ED.tabanSurum) + '</b>' }]
       .concat(mod === 'mudur' && ED.kayit ? [{ ikon: 'saat', html: 'Son kaydınız: <b>' + gunSaat(ED.kayit.guncelleme) + '</b>' }] : [])
   });
-  const geri = O.el('a', { class: 'btn btn-hayalet', href: mod === 'ana' ? (ana ? '#/inceleme/' + kod : '#/') : '#/', html: IK_GERI + (mod === 'ana' && ana ? 'İncelemeye dön' : 'Unvanlara dön') });
+  const geri = mod === 'kisi' ? O.el('a', { class: 'btn btn-hayalet', href: '#/', html: IK_GERI + 'Kişi formlarına dön' })
+    : mod === 'ana' && ana && duzenlemeler(kod).length ? O.el('a', { class: 'btn btn-hayalet', href: '#/inceleme/' + kod, html: IK_GERI + 'İncelemeye dön' })
+    : O.el('a', { class: 'btn btn-hayalet', href: donusAdresi(kod), html: IK_GERI + donusEtiketi(kod) });
   kok.append(O.el('div', null, geri));
   if (mod === 'kisi') kok.append(kisiBilgiKarti());
   /* bu cihazda kaydedilmemiş taslak var mı? (onay penceresi değil, sayfa içi öneri) */
@@ -823,7 +1174,7 @@ function maddeEl(b, m, mi, fark) {
       ED.cop.maddeler.set(m.id, { madde: F.kopya(m), bolumId: b.id, sira: i }); b.maddeler.splice(i, 1); yapisal(); }) } }));
   kap.append(O.el('div', { class: 'oy-madde-ust' }, O.el('span', { class: 'oy-no', text: String(mi + 1) }), planKap, arac));
   const izgara = O.el('div', { class: 'oy-alanlar' });
-  const yerlesim = { kapsam: 's4', sorumlu: '', termin: '', saat: 's1', sure: 's1', aciklama: 's4' };
+  const yerlesim = { kapsam: 's4', sorumlu: '', termin: 's1', saat: 's1', sure: 's1', aciklama: 's3' };   /* 2 satır: kapsam + sorumlu · tarih + saat + süre + açıklama */
   ['kapsam', 'sorumlu', 'termin', 'saat', 'sure', 'aciklama'].forEach((k) => {
     const deg = fm.eski && k in fm.eski;
     const a = O.el(k === 'sorumlu' ? 'div' : 'label', { class: 'oy-alan ' + (yerlesim[k] || '') + (deg ? ' degisti' : ''), 'data-alan': k }, O.el('span', { text: F.ALAN_AD[k] }),
@@ -950,6 +1301,9 @@ function degisti() { if (!ED) return; ED.kirli = true; ED.rev = (ED.rev || 0) + 
 function odakla(sec) { requestAnimationFrame(() => { const e = document.querySelector(sec); if (e) { e.focus(); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }); }
 function boyutla(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
 function otoBoyutla(kap) { requestAnimationFrame(() => kap.querySelectorAll('textarea.oy-girdi').forEach(boyutla)); }
+/* pencere genişliği değişince satır kaydırması değişir: metin kutularının yüksekliği yeniden hesaplanır (kesik metin kalmasın) */
+let boyutZaman = null, sonGenislik = window.innerWidth;
+window.addEventListener('resize', () => { if (window.innerWidth === sonGenislik) return; sonGenislik = window.innerWidth; clearTimeout(boyutZaman); boyutZaman = setTimeout(() => { const ic = $('icerik'); if (ic) otoBoyutla(ic); }, 150); });
 /* Yazarken: yalnız o maddenin / bölümün işaretleri güncellenir (odak kaybolmaz) */
 function maddeIsaret(id) {
   if (!ED) return;
@@ -1250,7 +1604,8 @@ async function kaydet(degisiklikYok) {
       if ((ed.rev || 0) !== rev) { taslakYaz(ed, true); kayitSirasindaDegisti(ed); return; }
       ed.kirli = false; taslakSil(ed);
       O.bildirim('Ana form kaydedildi · sürüm ' + n);
-      if (ED === ed) git('#/inceleme/' + ed.kod);
+      /* müdür düzenlemesi varsa incelemeye, yoksa (boş inceleme sayfası açılmasın) unvanın bölüm sayfasına dönülür */
+      if (ED === ed) git(duzenlemeler(ed.kod).length ? '#/inceleme/' + ed.kod : donusAdresi(ed.kod));
       return;
     }
     const taban = F.formuDuzenle(ed.taban);
@@ -1277,7 +1632,7 @@ async function kaydet(degisiklikYok) {
     ed.kirli = false; taslakSil(ed);
     if (degisiklikYok) ed.calisma = F.kopya(taban);
     O.bildirim(s.toplam ? 'Düzenlemeniz kaydedildi · İnsan Kaynakları görebilir' : 'Kaydedildi: değişiklik önermediniz');
-    if (ED === ed) git('#/');
+    if (ED === ed) git(donusAdresi(ed.kod));
   } catch (e) {
     if (ed.kirli) taslakYaz(ed, true);
     const neden = !yetkiHatasi(e) ? ((e && e.message) || 'bilinmeyen hata')
@@ -1314,7 +1669,7 @@ function incelemeCiz(kok, kod, hid) {
       dosya: 'Oryantasyon Formu - ' + unvanAdi(kod) + ' - ' + ad + (isaretli ? ' (işaretli)' : '') };
   };
   kok.append(O.el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' },
-    O.el('a', { class: 'btn btn-hayalet', href: '#/', html: IK_GERI + 'Unvanlara dön' }),
+    O.el('a', { class: 'btn btn-hayalet', href: donusAdresi(kod), html: IK_GERI + donusEtiketi(kod) }),
     O.el('a', { class: 'btn', href: '#/ana/' + kod, html: O.ikon('dosya') + 'Ana formu düzenle' }),
     sec ? O.el('button', { class: 'btn', type: 'button', html: IK_YAZDIR + 'Yazdır', on: { click: () => window.print() } }) : null,
     sec ? O.el('div', { class: 'oy-indir', role: 'group', 'aria-label': 'Seçili kişinin formunu indir' },
@@ -1402,7 +1757,7 @@ function okumaMadde(m, i, fm, silindi, bolumle) {
   if (planDeg) planKap.append(eskiEl(fm.eski.plan));
   kap.append(O.el('div', { class: 'oy-madde-ust' }, O.el('span', { class: 'oy-no', text: silindi ? '–' : String(i + 1) }), planKap));
   const izgara = O.el('div', { class: 'oy-alanlar' });
-  const yerlesim = { kapsam: 's4', sorumlu: '', termin: '', saat: 's1', sure: 's1', aciklama: 's4' };
+  const yerlesim = { kapsam: 's4', sorumlu: '', termin: 's1', saat: 's1', sure: 's1', aciklama: 's3' };   /* 2 satır: kapsam + sorumlu · tarih + saat + süre + açıklama */
   ['kapsam', 'sorumlu', 'termin', 'saat', 'sure', 'aciklama'].forEach((k) => {
     const deg = !!(fm.eski && k in fm.eski);
     if (!deg && !F.sade(m[k])) return;          /* boş ve değişmemiş alan gösterilmez (okuma sade kalsın) */
@@ -1462,10 +1817,19 @@ function anaFormOlustur(kod) {
     YENI_ANA[kod] = kaynak ? F.kopya(kaynak.form) : { alanlar: [{ id: 'a1', ad: 'Adı Soyadı' }, { id: 'a2', ad: 'Birim / Görev' }, { id: 'a3', ad: 'İşe Giriş Tarihi' }, { id: 'a4', ad: 'İlk Yönetici / Amir' }], bolumler: [{ id: 'b1', ad: 'İK SÜREÇLERİ', maddeler: [bosMadde()] }, { id: 'b2', ad: 'ORYANTASYON SÜREÇLERİ', maddeler: [bosMadde()] }] };
     pencereKapat(); ED = null; git('#/ana/' + kod);
   };
-  const secenekler = O.el('div', { style: 'display:grid;gap:8px' },
-    O.el('button', { class: 'btn', type: 'button', style: 'justify-content:flex-start;height:auto;padding:10px 12px', html: O.ikon('dosya') + '<span><b>Boş form</b><br><small style="color:var(--metin-3)">İK süreçleri ve oryantasyon süreçleri bölümleriyle boş başlar</small></span>', on: { click: () => bas(null) } }),
-    ...kaynaklar.map((u) => O.el('button', { class: 'btn', type: 'button', style: 'justify-content:flex-start;height:auto;padding:10px 12px', on: { click: () => bas(ANA.get(u.kod)) } },
-      O.el('span', { html: O.ikon('kisiler') }), O.el('span', null, O.el('b', { text: u.ad + ' formundan kopyala' }), O.el('br'), O.el('small', { style: 'color:var(--metin-3)', text: F.maddeSayisi(ANA.get(u.kod).form) + ' madde; kopyayı istediğiniz gibi değiştirebilirsiniz' })))));
+  /* 65 unvanda düğme listesi uzar: kopya kaynağı gruplu açılır listeden seçilir; öneri = aynı bölüm ve kademedeki hazır form */
+  const hedef = F.unvanBul(kod) || { bolumler: [], seviye: 0 };
+  const oneri = kaynaklar.find((u) => u.bolumler[0] === hedef.bolumler[0] && u.seviye === hedef.seviye) || kaynaklar.find((u) => u.bolumler[0] === hedef.bolumler[0]) || kaynaklar[0];
+  const kaynakS = O.el('select', { class: 'secim', id: 'oyKopyaKaynak', 'aria-label': 'Kopyalanacak form' },
+    ...F.BOLUMLER.map((b) => O.el('optgroup', { label: b.ad }, ...kaynaklar.filter((u) => u.bolumler[0] === b.k).sort((x, y) => O.trKarsilastir(x.ad, y.ad))
+      .map((u) => O.el('option', { value: u.kod, text: u.ad + ' · ' + F.maddeSayisi(ANA.get(u.kod).form) + ' madde' })))).filter((g) => g.children.length));
+  if (oneri) kaynakS.value = oneri.kod;
+  const secenekler = O.el('div', { style: 'display:grid;gap:12px' },
+    O.el('button', { class: 'btn', type: 'button', style: 'justify-content:flex-start;height:auto;padding:12px 14px', html: O.ikon('dosya') + '<span><b>Boş form</b><br><small style="color:var(--metin-3)">İK süreçleri ve oryantasyon süreçleri bölümleriyle boş başlar</small></span>', on: { click: () => bas(null) } }),
+    kaynaklar.length ? O.el('div', { style: 'display:grid;gap:8px;padding:12px 14px;border:1px solid var(--cizgi-2);border-radius:var(--r-md)' },
+      O.el('div', null, O.el('b', { text: 'Hazır bir formdan kopyala' }), O.el('br'), O.el('small', { style: 'color:var(--metin-3)', text: 'Seçtiğiniz unvanın ana formu kopyalanır; kopyayı istediğiniz gibi değiştirebilirsiniz.' })),
+      kaynakS,
+      O.el('button', { class: 'btn btn-pirinc', type: 'button', style: 'justify-self:start', html: O.ikon('kisiler') + '<span>Kopyala ve başla</span>', on: { click: () => bas(ANA.get(kaynakS.value)) } })) : null);
   pencereAc('Ana form oluştur', [
     O.el('div', { class: 'modal-ust' }, O.el('div', null, O.el('h3', { text: unvanAdi(kod) + ' · ana form oluştur' }), O.el('p', { text: 'Form nasıl başlasın? Kaydedene kadar müdürler görmez.' }))),
     O.el('div', { class: 'modal-govde' }, secenekler),
@@ -1497,18 +1861,41 @@ function aktarimSec() {
     /* Sistemdeki ana formla BİREBİR aynı olan form yeniden yazılmaz (gereksiz yeni sürüm açılmasın; müdürlere
        "İK formu güncelledi" uyarısı boşuna çıkmasın) */
     const ayniMi = (x) => { const a = ANA.get(x.kod); return !!a && JSON.stringify(F.formuDuzenle(a.form)) === JSON.stringify(F.formuDuzenle(x.form)); };
-    const ayni = formlar.filter(ayniMi), yazilacak = formlar.filter((x) => !ayniMi(x));
-    const yeni = yazilacak.filter((x) => !ANA.get(x.kod)).map((x) => unvanAdi(x.kod));
-    const guncel = yazilacak.filter((x) => ANA.get(x.kod)).map((x) => unvanAdi(x.kod));
-    if (!yazilacak.length) { alert('Dosyadaki ' + formlar.length + ' formun hepsi sistemdekiyle aynı; yüklenecek yeni bir şey yok.\n\n' + ayni.map((x) => unvanAdi(x.kod)).join(', ')); return; }
-    if (!confirm((yeni.length ? 'Yeni eklenecek ana form: ' + yeni.join(', ') + '.' : '')
-      + (guncel.length ? (yeni.length ? '\n\n' : '') + 'Değişmiş, YENİ SÜRÜM olarak güncellenecek: ' + guncel.join(', ') + '.' : '')
-      + (ayni.length ? '\n\nSistemdekiyle aynı olduğu için dokunulmayacak: ' + ayni.map((x) => unvanAdi(x.kod)).join(', ') + '.' : '')
+    const ayni = formlar.filter(ayniMi);
+    const yeniX = formlar.filter((x) => !ANA.get(x.kod)), farkliX = formlar.filter((x) => ANA.get(x.kod) && !ayniMi(x));
+    /* uzun listelerde adların bir kısmı + sayı (onay penceresi ekrana sığsın) */
+    const adlar = (xs) => { const a = xs.map((x) => unvanAdi(x.kod)); return a.length <= 10 ? a.join(', ') : a.slice(0, 6).join(', ') + ' ve ' + (a.length - 6) + ' unvan daha'; };
+    const bolumSayim = (xs) => (xs.length > 10 ? ' (' + F.BOLUMLER.map((b) => [b.ad, xs.filter((x) => F.asilBolum(x.kod) === b.k).length]).filter(([, n]) => n).map(([a, n]) => a + ' ' + n).join(' · ') + ')' : '');
+    if (!yeniX.length && !farkliX.length) { alert('Dosyadaki ' + formlar.length + ' formun hepsi sistemdekiyle aynı; yüklenecek yeni bir şey yok.\n\n' + adlar(ayni)); return; }
+    /* Sistemde formu OLAN unvanların üzerine yazmak ayrıca sorulur (İK'nın elle yaptığı düzenlemeler habersiz gitmesin) */
+    let guncelX = [], korunan = [];
+    if (farkliX.length) {
+      const ustune = confirm('Dosyadaki ' + farkliX.length + ' unvanın ana formu sistemdekinden FARKLI: ' + adlar(farkliX) + '.'
+        + '\n\nSistemdeki bu formlar dosyadakiyle DEĞİŞTİRİLSİN mi? (Yeni sürüm açılır; eski sürüm geçmişte kalır, müdürlere “İnsan Kaynakları formu güncelledi” uyarısı çıkar.)'
+        + '\n\nTamam: değiştir · İptal: sistemdeki formlar korunur' + (yeniX.length ? ', yalnız yeni unvanlar yüklenir.' : '.'));
+      if (ustune) guncelX = farkliX; else korunan = farkliX;
+    }
+    const yazilacak = yeniX.concat(guncelX);
+    if (!yazilacak.length) { O.bildirim('Hiçbir form değiştirilmedi · sistemdeki ' + korunan.length + ' form korundu'); return; }
+    if (!confirm((yeniX.length ? 'Yeni eklenecek ana form' + (yeniX.length > 10 ? ': ' + yeniX.length + ' unvan' + bolumSayim(yeniX) + ' — ' : ': ') + adlar(yeniX) + '.' : '')
+      + (guncelX.length ? (yeniX.length ? '\n\n' : '') + 'Değişmiş, YENİ SÜRÜM olarak güncellenecek: ' + adlar(guncelX) + '.' : '')
+      + (korunan.length ? '\n\nSistemdeki hâli korunacak (dosyadaki yüklenmeyecek): ' + adlar(korunan) + '.' : '')
+      + (ayni.length ? '\n\nSistemdekiyle aynı olduğu için dokunulmayacak: ' + adlar(ayni) + '.' : '')
       + '\n\nDevam edilsin mi?')) return;
     /* Her unvan AYRI toplu yazım: ana form + sürüm geçmişi birlikte (ikisi ya da hiçbiri). Tek toplu yazımda çok unvan,
        güvenlik kuralının istek başına belge okuma sınırını (20) aşabilir. Biri başarısız olursa diğerleri yine yüklenir. */
     const tamam = [], hatali = [];
+    /* çok formda ilerleme penceresi (yazımlar sırayla yapılır; pencere kapatılsa da yükleme sürer) */
+    let ilerlemePenceresi = null;
+    const ilerleme = yazilacak.length > 3 ? (() => {
+      const yazi = O.el('p', { text: '0 / ' + yazilacak.length }), cubuk = O.el('i', { style: 'display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--lac-600),var(--pir-500));transition:width .2s' });
+      pencereAc('Ana formlar yükleniyor', [O.el('div', { class: 'modal-ust' }, O.el('div', null, O.el('h3', { text: 'Ana formlar yükleniyor' }), yazi)),
+        O.el('div', { class: 'modal-govde' }, O.el('div', { style: 'height:8px;border-radius:999px;background:var(--n-100);overflow:hidden' }, cubuk))]);
+      ilerlemePenceresi = PENCERE;
+      return (i, ad) => { yazi.textContent = i + ' / ' + yazilacak.length + (ad ? ' · ' + ad : ''); cubuk.style.width = Math.round((i / yazilacak.length) * 100) + '%'; };
+    })() : null;
     for (const x of yazilacak) {
+      if (ilerleme) ilerleme(tamam.length + hatali.length, unvanAdi(x.kod));
       try {
         const ana = ANA.get(x.kod);
         const n = (ana ? Number(ana.surum) || 0 : 0) + 1;
@@ -1525,8 +1912,14 @@ function aktarimSec() {
         hatali.push(unvanAdi(x.kod) + ' (' + (yetkiHatasi(e) ? 'yetki reddedildi: güvenlik kuralı henüz yayınlanmamış olabilir' : ((e && e.message) || 'bilinmeyen hata')) + ')');
       }
     }
-    if (!hatali.length) O.bildirim(tamam.length + ' ana form yüklendi' + (ayni.length ? ' · ' + ayni.length + ' form zaten günceldi' : ''));
-    else alert((tamam.length ? 'Yüklenen: ' + tamam.join(', ') + '\n\n' : '') + 'Yüklenemeyen: ' + hatali.join('; ') + '\n\nYüklenemeyenler için dosyayı yeniden seçebilirsiniz; yüklenmiş ya da değişmemiş olanlara dokunulmaz.');
+    /* yalnız ilerleme penceresi kapatılır (kullanıcı onu kapatıp başka bir pencere açtıysa o pencereye dokunulmaz) */
+    if (ilerleme) { ilerleme(yazilacak.length, ''); setTimeout(() => { if (PENCERE && PENCERE === ilerlemePenceresi) pencereKapat(); }, 350); }
+    if (!hatali.length) O.bildirim(tamam.length + ' ana form yüklendi' + (ayni.length ? ' · ' + ayni.length + ' form zaten günceldi' : '') + (korunan.length ? ' · ' + korunan.length + ' form korundu' : ''));
+    else {
+      /* uzun hata listesi kısaltılır (pencere ekrana sığsın) */
+      const hataMetni = hatali.length <= 8 ? hatali.join('; ') : hatali.slice(0, 6).join('; ') + '; … ve ' + (hatali.length - 6) + ' form daha';
+      alert((tamam.length ? 'Yüklenen: ' + tamam.length + ' form' + (tamam.length <= 10 ? ' (' + tamam.join(', ') + ')' : '') + '\n\n' : '') + 'Yüklenemeyen: ' + hatali.length + ' form — ' + hataMetni + '\n\nYüklenemeyenler için dosyayı yeniden seçebilirsiniz; yüklenmiş ya da değişmemiş olanlara dokunulmaz.');
+    }
   });
   document.body.append(inp);
   inp.click();
@@ -1555,6 +1948,9 @@ function guncellendi() {
   clearTimeout(cizZaman);
   cizZaman = setTimeout(() => {
     if (ED && ED.kirli) { surumBildir(); return; }
+    /* açık bir açılır liste (bölüm / unvan seçimi vb.) yeniden çizimle kapanıp seçim kaybolmasın: odak çıkınca çizilir */
+    const ae = document.activeElement;
+    if (ae && ae.tagName === 'SELECT' && $('icerik').contains(ae)) { ae.addEventListener('blur', guncellendi, { once: true }); return; }
     /* temiz düzenleyici her zaman güncel veriden yeniden kurulur (bayat ana form ya da eski kayıt üzerinden çalışılmasın) */
     ED = null;
     ciz(); acilisGizle();

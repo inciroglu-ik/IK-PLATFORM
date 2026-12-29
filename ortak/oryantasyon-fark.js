@@ -12,17 +12,99 @@
    (sarı = degisen, yeşil = eklenen, üstü çizili = silinen, "Yeri değişti" = sira, bölüm işaretleri = bolum*).
    ============================================================================= */
 
-/** İlk etap: 2026'da en çok alım yapılan 5 unvan (İK Dashboard › İşe Alım › En çok alınan 5 unvan)
-    + satış müdürü ve servis müdürü (13.11.2026) */
+/** Unvan kataloğu (29.12.2026): şirketteki tüm unvanlar (stajyer, V.İ. ve yönetim kurulu başkanı hariç).
+    İlk 7 kayıt ilk etaptan gelir (2026'da en çok alım yapılan 5 unvan + satış ve servis müdürü, 13.11.2026);
+    kodları ve adları DEĞİŞMEZ — Firestore'daki ana formlar ve kişiye özel formlar bu kodlarla bağlıdır.
+    bolumler: unvanın göründüğü bölümler (ilk sıradaki = asıl bölüm; birden çok bölümde çalışan unvan iki bölümde de görünür)
+    seviye:   5 üst yönetim · 4 müdür / yönetici · 3 şef / formen · 2 uzman / danışman · 1 operasyon / teknik ekip
+    ara:      arama kutusunda bu unvanı bulduran ek sözcükler (eş anlamlılar, sektördeki karşılıklar) */
 export const UNVANLAR = [
-  { kod: 'otomotiv-mekanikcisi', ad: 'Otomotiv Mekanikçisi' },
-  { kod: 'satis-danismani', ad: 'Satış Danışmanı' },
-  { kod: 'oto-yikama-elemani', ad: 'Oto Yıkama Elemanı' },
-  { kod: 'servis-danismani', ad: 'Servis Danışmanı' },
-  { kod: 'resepsiyonist', ad: 'Resepsiyonist' },
-  { kod: 'satis-muduru', ad: 'Satış Müdürü' },
-  { kod: 'servis-muduru', ad: 'Servis Müdürü' }
+  { kod: 'otomotiv-mekanikcisi', ad: 'Otomotiv Mekanikçisi', bolumler: ['servis'], seviye: 1, ara: ['mekanik', 'usta', 'teknisyen', 'tamirci'] },
+  { kod: 'satis-danismani', ad: 'Satış Danışmanı', bolumler: ['satis'], seviye: 2, ara: ['satış', 'showroom', 'danışman', 'satış temsilcisi'] },
+  { kod: 'oto-yikama-elemani', ad: 'Oto Yıkama Elemanı', bolumler: ['servis', 'satis'], seviye: 1, ara: ['yıkama', 'temizlik', 'detay', 'car care'] },
+  { kod: 'servis-danismani', ad: 'Servis Danışmanı', bolumler: ['servis'], seviye: 2, ara: ['servis', 'danışman', 'iş emri', 'servis temsilcisi'] },
+  { kod: 'resepsiyonist', ad: 'Resepsiyonist', bolumler: ['satis', 'servis'], seviye: 2, ara: ['karşılama', 'ön büro', 'santral', 'danışma'] },
+  { kod: 'satis-muduru', ad: 'Satış Müdürü', bolumler: ['satis'], seviye: 4, ara: ['satış müdürü', 'showroom müdürü', 'satış yöneticisi'] },
+  { kod: 'servis-muduru', ad: 'Servis Müdürü', bolumler: ['servis'], seviye: 4, ara: ['servis müdürü', 'satış sonrası', 'servis yöneticisi'] },
+  { kod: 'arac-alim-uzmani', ad: 'Araç Alım Uzmanı', bolumler: ['satis'], seviye: 2, ara: ['2. el', 'ikinci el', 'araç alım', 'takas', 'ihale'] },
+  { kod: 'arac-alim-yoneticisi', ad: 'Araç Alım Yöneticisi', bolumler: ['satis'], seviye: 4, ara: ['2. el', 'ikinci el', 'araç alım', 'takas', '2. el müdürü'] },
+  { kod: 'arac-hazirlama-uzmani', ad: 'Araç Hazırlama Uzmanı', bolumler: ['satis'], seviye: 1, ara: ['2. el', 'hazırlık', 'detaylı temizlik', 'teşhir'] },
+  { kod: 'filo-satis-yoneticisi', ad: 'Filo Satış Yöneticisi', bolumler: ['satis'], seviye: 4, ara: ['filo', 'kurumsal satış', 'key account', 'kiralama'] },
+  { kod: 'ikram-gorevlisi', ad: 'İkram Görevlisi', bolumler: ['satis', 'servis'], seviye: 1, ara: ['ikram', 'çay ocağı', 'misafir', 'bekleme salonu'] },
+  { kod: 'kidemli-satis-danismani', ad: 'Kıdemli Satış Danışmanı', bolumler: ['satis'], seviye: 2, ara: ['satış danışmanı', 'kıdemli', 'senior'] },
+  { kod: 'kredi-gorevlisi', ad: 'Kredi Görevlisi', bolumler: ['satis'], seviye: 2, ara: ['kredi', 'finansman', 'kredi tahsis', 'banka', 'sigorta'] },
+  { kod: 'lojistik-uzmani', ad: 'Lojistik Uzmanı', bolumler: ['satis'], seviye: 2, ara: ['lojistik', 'satış destek', 'evrak', 'devir', 'stok', 'noter'] },
+  { kod: 'satis-sefi', ad: 'Satış Şefi', bolumler: ['satis'], seviye: 3, ara: ['satış şefi', 'showroom şefi', 'satış ekibi'] },
+  { kod: 'showroom-elemani', ad: 'Showroom Elemanı', bolumler: ['satis', 'servis'], seviye: 1, ara: ['showroom', 'teşhir', 'temizlik'] },
+  { kod: 'otomotiv-elektrik-teknisyeni', ad: 'Otomotiv Elektrik Teknisyeni', bolumler: ['servis'], seviye: 1, ara: ['elektrik', 'elektronik', 'oto elektrik', 'teknisyen'] },
+  { kod: 'otomotiv-kaporta-teknisyeni', ad: 'Otomotiv Kaporta Teknisyeni', bolumler: ['servis'], seviye: 1, ara: ['kaporta', 'hasar', 'kaportacı', 'teknisyen'] },
+  { kod: 'otomotiv-boya-teknisyeni', ad: 'Otomotiv Boya Teknisyeni', bolumler: ['servis'], seviye: 1, ara: ['boya', 'boyacı', 'hasar', 'teknisyen'] },
+  { kod: 'on-duzen-balans-ayarcisi', ad: 'Ön Düzen ve Balans Ayarcısı', bolumler: ['servis'], seviye: 1, ara: ['rot', 'balans', 'lastik', 'ön düzen'] },
+  { kod: 'lpg-bakim-teknisyeni', ad: 'LPG Bakım Teknisyeni', bolumler: ['servis'], seviye: 1, ara: ['lpg', 'otogaz', 'teknisyen'] },
+  { kod: 'otomotiv-mekanik-formeni', ad: 'Otomotiv Mekanik Formeni', bolumler: ['servis'], seviye: 3, ara: ['formen', 'ustabaşı', 'mekanik', 'atölye'] },
+  { kod: 'otomotiv-boya-formeni', ad: 'Otomotiv Boya Formeni', bolumler: ['servis'], seviye: 3, ara: ['formen', 'boya', 'hasar', 'ustabaşı'] },
+  { kod: 'atolye-sefi', ad: 'Atölye Şefi', bolumler: ['servis'], seviye: 3, ara: ['atölye', 'şef', 'formen', 'ustabaşı'] },
+  { kod: 'atolye-takip-uzmani', ad: 'Atölye Takip Uzmanı', bolumler: ['servis'], seviye: 2, ara: ['atölye takip', 'iş takibi', 'planlama'] },
+  { kod: 'garanti-uzmani', ad: 'Garanti Uzmanı', bolumler: ['servis'], seviye: 2, ara: ['garanti', 'kleym', 'claim', 'geri çağırma'] },
+  { kod: 'garanti-uzman-yardimcisi', ad: 'Garanti Uzman Yardımcısı', bolumler: ['servis'], seviye: 2, ara: ['garanti', 'kleym', 'claim'] },
+  { kod: 'hasar-servis-danismani', ad: 'Hasar Servis Danışmanı', bolumler: ['servis'], seviye: 2, ara: ['hasar', 'sigorta', 'kasko', 'eksper'] },
+  { kod: 'hasar-servis-muduru', ad: 'Hasar Servis Müdürü', bolumler: ['servis'], seviye: 4, ara: ['hasar', 'kaporta boya', 'sigorta', 'müdür'] },
+  { kod: 'kidemli-servis-danismani', ad: 'Kıdemli Servis Danışmanı', bolumler: ['servis'], seviye: 2, ara: ['servis danışmanı', 'kıdemli', 'senior'] },
+  { kod: 'musteri-iletisim-merkezi-yetkilisi', ad: 'Müşteri İletişim Merkezi Yetkilisi', bolumler: ['servis'], seviye: 2, ara: ['çağrı merkezi', 'iletişim merkezi', 'randevu', 'telefon'] },
+  { kod: 'musteri-iliskileri-sorumlusu', ad: 'Müşteri İlişkileri Sorumlusu', bolumler: ['servis', 'satis'], seviye: 2, ara: ['mis', 'müşteri memnuniyeti', 'csi', 'şikâyet', 'anket'] },
+  { kod: 'randevu-planlama-sorumlusu', ad: 'Randevu Planlama Sorumlusu', bolumler: ['servis'], seviye: 2, ara: ['randevu', 'planlama', 'kapasite'] },
+  { kod: 'servis-resepsiyonist', ad: 'Servis Resepsiyonist', bolumler: ['servis'], seviye: 2, ara: ['resepsiyon', 'karşılama', 'servis karşılama'] },
+  { kod: 'servis-teknik-danisman', ad: 'Servis Teknik Danışman', bolumler: ['servis'], seviye: 2, ara: ['teknik danışman', 'teknik uzman', 'teşhis'] },
+  { kod: 'servis-yoneticisi', ad: 'Servis Yöneticisi', bolumler: ['servis'], seviye: 4, ara: ['servis yöneticisi', 'servis müdürü', 'satış sonrası'] },
+  { kod: 'yedek-parca-danismani', ad: 'Yedek Parça Danışmanı', bolumler: ['servis'], seviye: 2, ara: ['yedek parça', 'parça', 'depo', 'tezgâh'] },
+  { kod: 'yedek-parca-yoneticisi', ad: 'Yedek Parça Yöneticisi', bolumler: ['servis'], seviye: 4, ara: ['yedek parça', 'parça müdürü', 'depo', 'stok'] },
+  { kod: 'expertiz-uzmani', ad: 'Expertiz Uzmanı', bolumler: ['servis', 'satis'], seviye: 2, ara: ['ekspertiz', 'eksper', '2. el', 'd-expert'] },
+  { kod: 'teslimat-sorumlusu', ad: 'Teslimat Sorumlusu', bolumler: ['servis', 'satis'], seviye: 2, ara: ['teslimat', 'araç teslim', 'pdi'] },
+  { kod: 'direktor', ad: 'Direktör', bolumler: ['idari'], seviye: 5, ara: ['direktör', 'icra kurulu', 'üst yönetim', 'servis direktörü', 'satış direktörü'] },
+  { kod: 'marka-direktoru', ad: 'Marka Direktörü', bolumler: ['idari'], seviye: 5, ara: ['marka direktörü', 'marka müdürü', 'icra kurulu', 'bayi'] },
+  { kod: 'mali-isler-gmy', ad: 'Mali İşler Genel Müdür Yardımcısı', bolumler: ['idari'], seviye: 5, ara: ['mali işler', 'gmy', 'cfo', 'finans', 'muhasebe'] },
+  { kod: 'dijital-donusum-gmy', ad: 'Dijital Dönüşüm & Pazarlama & Strateji Genel Müdür Yardımcısı', bolumler: ['idari'], seviye: 5, ara: ['dijital dönüşüm', 'strateji', 'pazarlama', 'gmy', 'dijital'] },
+  { kod: 'finans-yoneticisi', ad: 'Finans Yöneticisi', bolumler: ['idari'], seviye: 4, ara: ['finans', 'nakit', 'banka', 'hazine'] },
+  { kod: 'finans-uzmani', ad: 'Finans Uzmanı', bolumler: ['idari'], seviye: 2, ara: ['finans', 'banka', 'nakit', 'ödeme'] },
+  { kod: 'muhasebe-yoneticisi', ad: 'Muhasebe Yöneticisi', bolumler: ['idari'], seviye: 4, ara: ['muhasebe', 'vergi', 'mali tablo', 'beyanname'] },
+  { kod: 'marka-muhasebe-sorumlusu', ad: 'Marka Muhasebe Sorumlusu', bolumler: ['idari'], seviye: 2, ara: ['muhasebe', 'marka muhasebe', 'mutabakat'] },
+  { kod: 'marka-muhasebe-uzman-yardimcisi', ad: 'Marka Muhasebe Uzman Yardımcısı', bolumler: ['idari'], seviye: 2, ara: ['muhasebe', 'marka muhasebe'] },
+  { kod: 'vezne', ad: 'Vezne', bolumler: ['idari'], seviye: 2, ara: ['vezne', 'kasa', 'tahsilat', 'veznedar'] },
+  { kod: 'ic-denetim-uzmani', ad: 'İç Denetim Uzmanı', bolumler: ['idari'], seviye: 2, ara: ['iç denetim', 'denetim', 'kontrol'] },
+  { kod: 'is-gelistirme-uzmani', ad: 'İş Geliştirme Uzmanı', bolumler: ['idari'], seviye: 2, ara: ['iş geliştirme', 'verimlilik', 'süreç', 'proje'] },
+  { kod: 'pazarlama-muduru', ad: 'Pazarlama Müdürü', bolumler: ['idari'], seviye: 4, ara: ['pazarlama', 'reklam', 'marka iletişimi', 'sosyal medya'] },
+  { kod: 'pazarlama-uzmani', ad: 'Pazarlama Uzmanı', bolumler: ['idari'], seviye: 2, ara: ['pazarlama', 'dijital', 'sosyal medya', 'reklam'] },
+  { kod: 'pazarlama-uzman-yardimcisi', ad: 'Pazarlama Uzman Yardımcısı', bolumler: ['idari'], seviye: 2, ara: ['pazarlama', 'sosyal medya', 'içerik'] },
+  { kod: 'bilgi-islem-yoneticisi', ad: 'Bilgi İşlem Yöneticisi', bolumler: ['idari'], seviye: 4, ara: ['bilgi işlem', 'it', 'bt', 'sistem', 'ağ'] },
+  { kod: 'bilgi-islem-yardimcisi', ad: 'Bilgi İşlem Yardımcısı', bolumler: ['idari'], seviye: 2, ara: ['bilgi işlem', 'it', 'destek', 'teknik destek'] },
+  { kod: 'bordro-ozluk-uzmani', ad: 'Bordro ve Özlük İşleri Uzmanı', bolumler: ['idari'], seviye: 2, ara: ['bordro', 'özlük', 'puantaj', 'sgk', 'maaş'] },
+  { kod: 'ik-uzman-yardimcisi', ad: 'İnsan Kaynakları Uzman Yardımcısı', bolumler: ['idari'], seviye: 2, ara: ['insan kaynakları', 'ik', 'işe alım', 'özlük'] },
+  { kod: 'plaka-tescil-sorumlusu', ad: 'Plaka Tescil Sorumlusu', bolumler: ['idari'], seviye: 2, ara: ['tescil', 'plaka', 'ruhsat', 'trafik'] },
+  { kod: 'satin-alma-yoneticisi', ad: 'Satın Alma Yöneticisi', bolumler: ['idari'], seviye: 4, ara: ['satın alma', 'idari işler', 'tedarik'] },
+  { kod: 'bina-elektrik-bakim-teknisyeni', ad: 'Bina-Elektrik Bakım Teknisyeni', bolumler: ['idari'], seviye: 1, ara: ['elektrik', 'bakım', 'bina', 'teknik'] },
+  { kod: 'plaza-bakim-teknisyeni', ad: 'Plaza Bakım Teknisyeni', bolumler: ['idari'], seviye: 1, ara: ['bakım', 'plaza', 'tamir', 'teknik'] },
+  { kod: 'bahcivan', ad: 'Bahçıvan', bolumler: ['idari'], seviye: 1, ara: ['bahçe', 'peyzaj', 'bahçıvan'] }
 ];
+
+/** Panonun ilk ekranındaki üç büyük bölüm */
+export const BOLUMLER = [
+  { k: 'satis', ad: 'Satış', aciklama: 'Showroom, 2. el, filo, kredi, lojistik ve teslimat' },
+  { k: 'servis', ad: 'Servis', aciklama: 'Atölye, hasar, garanti, yedek parça ve müşteri ilişkileri' },
+  { k: 'idari', ad: 'İdari', aciklama: 'Üst yönetim, mali işler, insan kaynakları, bilgi işlem, pazarlama ve satın alma' }
+];
+export const BOLUM_AD = Object.fromEntries(BOLUMLER.map((b) => [b.k, b.ad]));
+/** Bölüm sayfasındaki gruplar (yukarıdan aşağı) */
+export const SEVIYELER = [
+  { s: 5, ad: 'Üst yönetim', kisa: 'üst yönetim', aciklama: 'Genel müdür yardımcıları ve direktörler' },
+  { s: 4, ad: 'Müdür ve yöneticiler', kisa: 'müdür / yönetici', aciklama: 'Birim müdürleri ve yöneticiler' },
+  { s: 3, ad: 'Şef ve formenler', kisa: 'şef / formen', aciklama: 'Ekip yöneten şef ve formenler' },
+  { s: 2, ad: 'Uzman ve danışmanlar', kisa: 'uzman / danışman', aciklama: 'Uzman, danışman, sorumlu ve yardımcılar' },
+  { s: 1, ad: 'Operasyon ve teknik ekip', kisa: 'operasyon / teknik', aciklama: 'Atölye, plaza ve saha çalışanları' }
+];
+/** Bir unvanın kaydı (yoksa null) */
+export const unvanBul = (kod) => UNVANLAR.find((u) => u.kod === kod) || null;
+/** Unvanın asıl bölümü (dönüş adresi için) */
+export const asilBolum = (kod) => { const u = unvanBul(kod); return (u && u.bolumler && u.bolumler[0]) || 'satis'; };
 
 /** Madde alanları (Excel formundaki sütunlar) — sıra = ekrandaki sıra */
 export const ALANLAR = [
