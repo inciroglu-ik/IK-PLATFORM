@@ -545,8 +545,8 @@ service cloud.firestore {
         allow delete: if ik();
       }
     }
-    // Aktif personel listesi (oryantasyon sorumlusu seçici): yalnız ad, unvan, departman. Tüm yönetim rolleri okur,
-    // İK yazar (İK sayfayı açınca haftalık İK pano verisinden yeniden kurulur).
+    // Aktif personel listesi (oryantasyon sorumlusu seçici + müdürün ekibi): yalnız ad, unvan, departman, bölüm. Tüm yönetim
+    // rolleri okur, İK yazar (İK sayfayı açınca haftalık İK pano verisinden yeniden kurulur).
     // "epostalar": çalışan e-posta listesi (sorumlu bildirimi) — yalnız İK okur ve yazar.
     match /oryantasyonAyar/{d} {
       allow read: if (yonetim() && d == 'personel') || (ik() && d == 'epostalar');
@@ -682,14 +682,25 @@ service cloud.firestore {
     function oryRolGecerli(r) {
       return r is string && r in oryRolKodu() && hesap().roller.hasAny([oryRolKodu()[r]]) && !hesap().roller.hasAny(['ik']);
     }
-    // Hangi rol hangi unvanın formunu düzenleyebilir (oryantasyon.html ROL_UNVAN ile birebir, 13.11.2026):
-    // satış müdürü → satış danışmanı + satış müdürü; servis müdürü → servis danışmanı + servis müdürü;
-    // direktör, idari müdür, departman müdürü → hepsi
+    // Hangi rol hangi unvanın formuna kopya (uygunluk / düzenleme) kaydedebilir (30.12.2026, ekip bazlı görünürlük):
+    // satış / servis müdürü ekranda yalnız KENDİ BİRİMİNDE çalışan unvanları görür (oryantasyon.html ekipKur); kuralın
+    // üst sınırı rolün bölümündeki unvanlardır — satış müdürü → Satış bölümü (17), servis müdürü → Servis bölümü (31).
+    // Listeler ortak/oryantasyon-fark.js bolumKodlari('satis' | 'servis') ile BİREBİR aynı olmalıdır (test denetler).
+    // Direktör, idari müdür, departman müdürü → hepsi.
     function oryUnvanIzinli(kod) {
       let r = hesap().roller;
       return r.hasAny(['direktor', 'idari_mudur', 'mudur'])
-        || (r.hasAny(['satis_mudur']) && kod in ['satis-danismani', 'satis-muduru'])
-        || (r.hasAny(['servis_mudur']) && kod in ['servis-danismani', 'servis-muduru']);
+        || (r.hasAny(['satis_mudur']) && kod in ['satis-danismani', 'oto-yikama-elemani', 'resepsiyonist', 'satis-muduru',
+              'arac-alim-uzmani', 'arac-alim-yoneticisi', 'arac-hazirlama-uzmani', 'filo-satis-yoneticisi', 'ikram-gorevlisi',
+              'kidemli-satis-danismani', 'kredi-gorevlisi', 'lojistik-uzmani', 'satis-sefi', 'showroom-elemani',
+              'musteri-iliskileri-sorumlusu', 'expertiz-uzmani', 'teslimat-sorumlusu'])
+        || (r.hasAny(['servis_mudur']) && kod in ['otomotiv-mekanikcisi', 'oto-yikama-elemani', 'servis-danismani', 'resepsiyonist',
+              'servis-muduru', 'ikram-gorevlisi', 'showroom-elemani', 'otomotiv-elektrik-teknisyeni', 'otomotiv-kaporta-teknisyeni',
+              'otomotiv-boya-teknisyeni', 'on-duzen-balans-ayarcisi', 'lpg-bakim-teknisyeni', 'otomotiv-mekanik-formeni',
+              'otomotiv-boya-formeni', 'atolye-sefi', 'atolye-takip-uzmani', 'garanti-uzmani', 'garanti-uzman-yardimcisi',
+              'hasar-servis-danismani', 'hasar-servis-muduru', 'kidemli-servis-danismani', 'musteri-iletisim-merkezi-yetkilisi',
+              'musteri-iliskileri-sorumlusu', 'randevu-planlama-sorumlusu', 'servis-resepsiyonist', 'servis-teknik-danisman',
+              'servis-yoneticisi', 'yedek-parca-danismani', 'yedek-parca-yoneticisi', 'expertiz-uzmani', 'teslimat-sorumlusu']);
     }
     function oryOzetAlanlari() {
       return ['degisen', 'eklenen', 'silinen', 'sira', 'bolumDegisen', 'bolumEklenen', 'bolumSilinen', 'bolumMaddeSilinen',

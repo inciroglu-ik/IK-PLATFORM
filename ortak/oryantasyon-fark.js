@@ -105,6 +105,15 @@ export const SEVIYELER = [
 export const unvanBul = (kod) => UNVANLAR.find((u) => u.kod === kod) || null;
 /** Unvanın asıl bölümü (dönüş adresi için) */
 export const asilBolum = (kod) => { const u = unvanBul(kod); return (u && u.bolumler && u.bolumler[0]) || 'satis'; };
+/* Ad karşılaştırması: Türkçe harf, büyük / küçük harf ve noktalama duyarsız ("OTOMOTİV MEKANİKÇİSİ" = "Otomotiv Mekanikçisi") */
+const adKatla = (s) => String(s == null ? '' : s).toLocaleLowerCase('tr').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim();
+const AD_KOD = new Map(UNVANLAR.map((u) => [adKatla(u.ad), u.kod]));
+/** Personel listesindeki (Kolay İK) unvan metni → katalogdaki unvan kodu; katalogda yoksa null (ör. stajyer) */
+export const unvanKodu = (metin) => AD_KOD.get(adKatla(metin)) || null;
+/** Personel listesindeki bölüm metni ("Satış" / "Servis" / "İdari") → bölüm anahtarı; tanınmazsa '' */
+export const bolumKodu = (metin) => { const k = adKatla(metin); return BOLUMLER.some((b) => b.k === k) ? k : ''; };
+/** Bir bölümde görünen unvan kodları. Güvenlik kuralındaki oryUnvanIzinli listeleri bununla BİREBİR aynı olmalıdır (test denetler). */
+export const bolumKodlari = (k) => UNVANLAR.filter((u) => u.bolumler.includes(k)).map((u) => u.kod);
 
 /** Madde alanları (Excel formundaki sütunlar) — sıra = ekrandaki sıra */
 export const ALANLAR = [

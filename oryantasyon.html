@@ -94,6 +94,26 @@ a.btn { text-decoration: none; }
 .oy-kutu-ac .ikon { width: 15px; height: 15px; transition: transform var(--sure-kisa); }
 .oy-kutu:hover .oy-kutu-ac .ikon { transform: translateX(3px); }
 .oy-seviye-bos { font-size: 13px; color: var(--metin-3); }
+/* Müdür ekranı (30.12.2026): değerlendirme ilerlemesi (kaç form incelendi) */
+.oy-ilerleme { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: center; background: var(--yuzey-kart);
+  border-radius: 18px; padding: 18px 24px; box-shadow: var(--gol-3); position: relative; overflow: hidden; }
+.oy-ilerleme::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, var(--lac-600), var(--pir-500)); }
+.oy-ilerleme-sayi { display: flex; align-items: baseline; gap: 6px; padding-right: 22px; border-right: 1px solid var(--cizgi-1); flex-wrap: wrap; max-width: 170px; }
+.oy-ilerleme-sayi b { font-family: var(--font-serif); font-size: 44px; line-height: 1; font-weight: 600; color: var(--metin-marka); font-variant-numeric: tabular-nums; }
+.oy-ilerleme-sayi span { font-size: 18px; font-weight: 600; color: var(--metin-2); font-variant-numeric: tabular-nums; }
+.oy-ilerleme-sayi small { flex-basis: 100%; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--metin-3); }
+.oy-ilerleme-govde { display: grid; gap: 10px; min-width: 0; }
+.oy-ilerleme-baslik { font-size: 15px; font-weight: 600; color: var(--metin-1); }
+.oy-ilerleme .oy-kutu-cubuk { height: 8px; }
+.oy-ilerleme-cipler { display: flex; gap: 6px; flex-wrap: wrap; }
+.oy-ilerleme-cipler .cip { height: 24px; padding: 0 10px; font-weight: 500; }
+.oy-ilerleme-cipler .cip b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.oy-ilerleme.tamam .oy-ilerleme-baslik { color: var(--ok-700); }
+@media (max-width: 640px) {
+  .oy-ilerleme { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 18px; }
+  .oy-ilerleme-sayi { border-right: 0; padding-right: 0; max-width: none; }
+  .oy-ilerleme-sayi b { font-size: 36px; }
+}
 @media (max-width: 1100px) { .oy-bul { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .oy-bul-alan.ara-alan { grid-column: 1 / -1; } }
 @media (max-width: 980px) {
   .oy-kutular { grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -341,7 +361,7 @@ acilisMetni('Formlar yükleniyor…');
 const ANA = new Map();          /* kod → ana form belgesi */
 const DUZ = new Map();          /* belge kimliği → müdür düzenlemesi (İK: hepsi · müdür: yalnız kendisininki) */
 let ED = null;                  /* açık düzenleyici: { mod:'mudur'|'ana', kod, calisma, taban, tabanSurum, kayit, kirli, cop, taslak } */
-let ILK_ANA = false, ILK_DUZ = false, ILK_KISI = false;
+let ILK_ANA = false, ILK_DUZ = false, ILK_KISI = false, ILK_PERSONEL = false;
 const KISI = new Map();         /* kişiye özel oryantasyon formları (yalnız İK) — oryantasyonKisiler/{id} */
 let EPOSTALAR = [];             /* çalışan e-posta listesi (yalnız İK) — oryantasyonAyar/epostalar */
 let BASARISIZ = new Set();      /* gönderilemeyen / iptal edilen e-posta kayıtlarının kimlikleri (yalnız İK) — epostaKuyrugu */
@@ -357,17 +377,59 @@ function satirDegerleri(form) {
   return r;
 }
 const unvanAdi = (kod) => (F.UNVANLAR.find((u) => u.kod === kod) || {}).ad || (ANA.get(kod) || {}).unvan || kod;
-/* Rol bazlı görünürlük (13.11.2026): satış müdürü → satış danışmanı + satış müdürü formları; servis müdürü → servis
-   danışmanı + servis müdürü; direktör ve İK → hepsi; idari müdür / departman müdürü → hepsi (değiştirilmedi).
-   Birden çok rolü olan kişi rollerinin birleşimini görür. Güvenlik kuralı (oryUnvanIzinli) kopya kaydını aynı eşlemeyle sınırlar. */
+/* Görünürlük (30.12.2026 — EKİP BAZLI): satış / servis müdürü yalnız KENDİ BİRİMİNDE çalışan unvanların formlarını görür.
+   Birim = aktif personel listesinde (oryantasyonAyar/personel) müdürün kendi kaydının departmanı (+ hesap kapsamındaki satış /
+   servis markası bir departman adıyla birebir aynıysa o departman) × rolün bölümü (satış müdürü → Satış, servis müdürü → Servis).
+   Ekip = o departman ve bölümdeki aktif personelin unvanları (ör. CITROEN · Satış: satış danışmanı, kredi görevlisi, lojistik,
+   resepsiyonist…). Kişi adları müdüre GÖSTERİLMEZ; yalnız unvan ve kişi sayısı. Müdürün kaydı bulunamazsa (ad farklı / liste
+   henüz kurulmadı) eski eşleme geçerlidir: satış müdürü → satış danışmanı + satış müdürü; servis müdürü → servis danışmanı +
+   servis müdürü. Direktör, İK, idari müdür, departman müdürü → hepsi. Birden çok rolü olan kişi rollerinin birleşimini görür.
+   Güvenlik kuralı (oryUnvanIzinli) kopya kaydını rolün bölümündeki unvanlarla sınırlar (F.bolumKodlari ile birebir). */
+const ROL_BOLUM = { satis_mudur: 'satis', servis_mudur: 'servis' };
 const ROL_UNVAN = { satis_mudur: ['satis-danismani', 'satis-muduru'], servis_mudur: ['servis-danismani', 'servis-muduru'] };
 const HEPSINI_GOREN = ['ik', 'direktor', 'idari_mudur', 'mudur'];
-const GORUNUR = HESAP.roller.some((r) => HEPSINI_GOREN.includes(r)) ? null : new Set(HESAP.roller.flatMap((r) => ROL_UNVAN[r] || []));
+/* Tüm formları gören (İK, direktör, idari / departman müdürü): giriş ekranı üç bölüm kutusu + arama; bölüm sayfası #/bolum/{satis|servis|idari}.
+   Yalnız ekibinin unvanlarını gören (satış / servis müdürü): giriş ekranı doğrudan kendi unvan kartları (kademeye göre gruplu). */
+const TAM = HESAP.roller.some((r) => HEPSINI_GOREN.includes(r));
+let EKIP = null;                /* { birimler: [{ dept, bolum, kisi }], sayi: Map(kod → ekipteki kişi sayısı, müdürün kendisi hariç), ek: [kod] } — yalnız ekibi bulunan müdür */
+let GORUNUR = TAM ? null : new Set(HESAP.roller.flatMap((r) => ROL_UNVAN[r] || []));
+/* Hesap kapsamındaki marka adı → personel listesindeki departman adı (katlanmış) — ik.html marka listesindeki takma adlar */
+const KAPSAM_DEPT = { 'o j': 'jaecoo', 'omoda jaecoo': 'jaecoo', 'omoda': 'jaecoo' };
+/** Müdürün ekibi (aktif personel listesinden). Ekipte rolün bölümüne ait unvan yoksa null (eski eşleme kalır).
+    Kişinin bölümü listede yoksa (liste İK tarafından henüz yenilenmedi) unvanın ASIL bölümü esas alınır — ortak unvanlar
+    (resepsiyonist, ikram görevlisi, oto yıkama…) böylece başka bölümün müdürüne düşmez. İki rolü olan müdürde ekibi
+    bulunamayan rol için o rolün eski eşlemesi eklenir. */
+function ekipKur(personel) {
+  const roller = HESAP.roller.filter((r) => ROL_BOLUM[r]);
+  if (TAM || !roller.length || !Array.isArray(personel) || !personel.length) return null;
+  const ben = KS.adAnahtari(HESAP.ad || ''), kapsam = HESAP.kapsam || {};
+  const deptVar = new Set(personel.map((p) => KS.adAnahtari(p && p.dept)).filter(Boolean));
+  const sayi = new Map(), birimler = [], ek = [];
+  roller.forEach((r) => {
+    const b = ROL_BOLUM[r], izinli = new Set(F.bolumKodlari(b));
+    const bolumde = (p) => (p.bolum ? F.bolumKodu(p.bolum) === b : (() => { const kod = F.unvanKodu(p.unvan); return !!kod && F.asilBolum(kod) === b; })());
+    const depts = new Set(personel.filter((p) => p && p.ad && ben && KS.adAnahtari(p.ad) === ben && bolumde(p)).map((p) => KS.adAnahtari(p.dept)).filter(Boolean));
+    String((r === 'satis_mudur' ? kapsam.satisMarka : kapsam.servisMarka) || '').split(/[,;\/]/).map(KS.adAnahtari)
+      .map((d) => KAPSAM_DEPT[d] || d).forEach((d) => { if (d && deptVar.has(d)) depts.add(d); });
+    let rolde = 0;
+    depts.forEach((d) => {
+      let n = 0, ad = '';
+      personel.forEach((p) => {
+        if (!p || KS.adAnahtari(p.dept) !== d || !bolumde(p)) return;
+        const kod = F.unvanKodu(p.unvan); if (!kod || !izinli.has(kod)) return;
+        const kendisi = !!ben && KS.adAnahtari(p.ad) === ben;
+        sayi.set(kod, (sayi.get(kod) || 0) + (kendisi ? 0 : 1)); n++; ad = ad || String(p.dept || '').trim();
+      });
+      if (n && !birimler.some((x) => x.dept === ad && x.bolum === b)) birimler.push({ dept: ad, bolum: b, kisi: n });
+      rolde += n;
+    });
+    if (!rolde) ek.push(...(ROL_UNVAN[r] || []));
+  });
+  return sayi.size ? { birimler, sayi, ek } : null;
+}
 const gorebilir = (kod) => !GORUNUR || GORUNUR.has(kod);
 const gorunurUnvanlar = () => F.UNVANLAR.filter((u) => gorebilir(u.kod));
-/* Tüm formları gören (İK, direktör, idari / departman müdürü): giriş ekranı üç bölüm kutusu + arama; bölüm sayfası #/bolum/{satis|servis|idari}.
-   Yalnız kendi unvanlarını gören (satış / servis müdürü): giriş ekranı doğrudan kendi unvan kartları (2 kart — kutu ve arama gereksiz). */
-const TAM = !GORUNUR;
+const birimMetni = () => (EKIP ? EKIP.birimler.map((b) => b.dept + ' · ' + (F.BOLUM_AD[b.bolum] || '')).join(', ') : '');
 const bolumUnvanlari = (k) => F.UNVANLAR.filter((u) => (u.bolumler || []).includes(k)).sort((a, b) => O.trKarsilastir(a.ad, b.ad));
 const bolumAdlari = (u) => (u.bolumler || []).map((b) => F.BOLUM_AD[b] || b).join(' · ');
 let SON_BOLUM = '';             /* en son açılan bölüm sayfası (dönüş adresi bu bölüme döner) */
@@ -420,7 +482,10 @@ window.addEventListener('hashchange', () => {
   BEKLEYEN_VURGU = '';
   if (!ayniSayfa) ARA_SORGU = '';
   KARTA_GIDILDI = false;
-  ED = null; SON_HASH = location.hash; ciz();
+  ED = null; SON_HASH = location.hash;
+  /* müdürün ekibi henüz kurulmadıysa çizilmez (ekip dışı sanılan "#/form/…" adresi listeye atılmasın); liste gelince çizilir */
+  if (!(ILK_PERSONEL || TAM)) return;
+  ciz();
   if (KARTA_GIDILDI || ayniSayfa) return;
   const kisiCapa = once.sayfa === 'kisi' && r.sayfa === 'liste' ? document.getElementById('oyKisiBolum') : null;
   if (kisiCapa) kisiCapa.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
@@ -464,22 +529,57 @@ function ciz() {
 }
 
 /* ---------------------------------------------------- 1) GİRİŞ / LİSTE */
-const NOT_MUDUR = ['Kaydetmediğiniz değişiklikler saklanmaz.', 'Hiçbir değişiklik gerekmiyorsa formu açıp “Değişiklik önerim yok” diyebilirsiniz; İnsan Kaynakları formu incelediğinizi görür.'];
+const NOT_MUDUR = ['Form uygunsa açıp “Uygundur” düğmesine basın; değişiklik gerekiyorsa düzenleyip “Kaydet”e basın. İnsan Kaynakları ikisini de görür.', 'Kaydetmediğiniz değişiklikler saklanmaz.'];
 const ortakUnvanSayisi = () => F.UNVANLAR.filter((u) => (u.bolumler || []).length > 1).length;
 const ozetHazir = (liste) => '<b>' + liste.filter((u) => ANA.get(u.kod)).length + '</b> / ' + liste.length + ' unvanın ' + (IK ? 'ana formu' : 'formu') + ' hazır';
 function listeCiz(kok) {
   ED = null;
   if (TAM) { girisCiz(kok); return; }
-  /* yalnız kendi unvanlarını gören müdür: doğrudan kartlar */
-  const liste = gorunurUnvanlar();
+  /* yalnız ekibinin unvanlarını gören müdür: birim + inceleme ilerlemesi + kademeye göre gruplu kartlar (kişi adı yok);
+     grup içinde unvan adına göre (e-postadaki liste de aynı sırada) */
+  const liste = gorunurUnvanlar().sort((a, b) => O.trKarsilastir(a.ad, b.ad));
   O.kaput(kok, {
-    ustEtiket: 'İnsan Kaynakları · Oryantasyon', baslik: 'Oryantasyon Formları',
-    ozetHtml: 'İnsan Kaynakları’nın hazırladığı oryantasyon formlarını inceleyin; gerekli gördüğünüz yerleri <b>düzenleyin, ekleyin ya da çıkarın</b> ve kaydedin. Düzenlemenizi yalnız siz ve İnsan Kaynakları görür.',
-    meta: [{ ikon: 'kisiler', html: 'Sizinle ilgili <b>' + liste.length + ' unvan</b>' }, { ikon: 'dosya', html: ozetHazir(liste) }]
+    bindirme: true, ustEtiket: 'İnsan Kaynakları · Oryantasyon', baslik: EKIP ? 'Ekibinizin oryantasyon formları' : 'Oryantasyon Formları',
+    ozetHtml: (EKIP ? 'Biriminizde çalışan unvanlar için İnsan Kaynakları’nın hazırladığı oryantasyon formlarını inceleyin. '
+      : 'İnsan Kaynakları’nın hazırladığı oryantasyon formlarını inceleyin. ')
+      + 'Form uygunsa <b>Uygundur</b> deyin; değişiklik gerekiyorsa <b>düzenleyin, ekleyin ya da çıkarın</b> ve kaydedin. Değerlendirmenizi yalnız siz ve İnsan Kaynakları görür.',
+    meta: [EKIP ? { ikon: 'kisiler', html: 'Biriminiz: <b>' + O.esc(birimMetni()) + '</b>' } : { ikon: 'kisiler', html: 'Sizinle ilgili <b>' + liste.length + ' unvan</b>' },
+      { ikon: 'dosya', html: ozetHazir(liste) }]
   });
-  O.akisBaslik(kok, { no: '01', baslik: 'Unvanlar', aciklama: 'Formu açıp düzenleyin; değişiklikler kaydedene kadar saklanmaz' });
-  kok.append(kartIzgarasi(liste));
-  O.notlar(kok, NOT_MUDUR);
+  kok.append(ilerlemeSeridi(liste));
+  if (liste.length <= 3) {
+    O.akisBaslik(kok, { no: '01', baslik: 'Unvanlar', aciklama: 'Formu açın; uygunsa “Uygundur” deyin ya da düzenleyip kaydedin' });
+    kok.append(kartIzgarasi(liste));
+  } else {
+    let no = 0;
+    F.SEVIYELER.forEach((s) => {
+      const g = liste.filter((u) => u.seviye === s.s);
+      if (!g.length) return;
+      O.akisBaslik(kok, { no: String(++no).padStart(2, '0'), baslik: s.ad, aciklama: g.length + ' unvan' });
+      kok.append(kartIzgarasi(g));
+    });
+  }
+  O.notlar(kok, (EKIP ? ['Liste, İnsan Kaynakları’ndaki güncel personel listesine göre biriminizde çalışan unvanlardan oluşur. Eksik ya da fazla gördüğünüz bir unvan olursa İnsan Kaynakları’na bildirin.']
+    : ['Biriminiz personel listesinde bulunamadığı için şimdilik genel formlar gösteriliyor. Ekibinizdeki unvanları görmeniz için İnsan Kaynakları’na bildirin.']).concat(NOT_MUDUR));
+}
+/** Müdürün kendi değerlendirmesi: hazır formların kaçını inceledi (Uygundur ya da düzenleme; eski sürüm üzerinden olan sayılmaz) */
+function incelemeDurumu(liste) {
+  const hazir = liste.filter((u) => ANA.get(u.kod));
+  const bitti = hazir.filter((u) => { const k = benimKayit(u.kod); return k && !eskiSurum(k); });
+  const uygun = bitti.filter((u) => !kopyaDurumu(benimKayit(u.kod)).duzenlendi).length;
+  return { hazir: hazir.length, bitti: bitti.length, uygun, duzenlenen: bitti.length - uygun, bekleyen: hazir.length - bitti.length };
+}
+function ilerlemeSeridi(liste) {
+  const d = incelemeDurumu(liste), oran = d.hazir ? Math.round((d.bitti / d.hazir) * 100) : 0, tamam = d.hazir > 0 && !d.bekleyen;
+  return O.el('section', { class: 'oy-ilerleme bindir' + (tamam ? ' tamam' : ''), 'aria-label': 'Değerlendirmeniz' },
+    O.el('div', { class: 'oy-ilerleme-sayi' }, O.el('b', { text: String(d.bitti) }), O.el('span', { text: '/ ' + d.hazir }), O.el('small', { text: 'form incelendi' })),
+    O.el('div', { class: 'oy-ilerleme-govde' },
+      O.el('div', { class: 'oy-ilerleme-baslik', text: tamam ? 'Teşekkürler — tüm formları incelediniz' : d.hazir ? 'Değerlendirmeniz' : 'Formlar hazırlanıyor' }),
+      O.el('div', { class: 'oy-kutu-cubuk', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(d.hazir), 'aria-valuenow': String(d.bitti) }, O.el('i', { style: 'width:' + oran + '%' })),
+      O.el('div', { class: 'oy-ilerleme-cipler' },
+        O.el('span', { class: 'cip cip-ok', html: '<b>' + d.uygun + '</b> uygun buldunuz' }),
+        O.el('span', { class: 'cip cip-pirinc', html: '<b>' + d.duzenlenen + '</b> düzenlediniz' }),
+        O.el('span', { class: 'cip ' + (d.bekleyen ? 'cip-uy' : 'cip-bilgi'), html: '<b>' + d.bekleyen + '</b> bekliyor' }))));
 }
 /* Tüm formları gören: arama şeridi + üç bölüm kutusu (İK: altında kişiye özel formlar) */
 function girisCiz(kok) {
@@ -500,10 +600,10 @@ function girisCiz(kok) {
     + ortakUnvanSayisi() + ' unvan (ör. Resepsiyonist, Oto Yıkama Elemanı) iki bölümde de sayılır; formu tektir.';
   O.notlar(kok, IK
     ? [katalog,
-       'Kim hangi formu görür: satış müdürleri satış danışmanı ve satış müdürü formlarını, servis müdürleri servis danışmanı ve servis müdürü formlarını görür; direktörler, idari müdür ve departman müdürleri tüm formları görür.',
+       'Kim hangi formu görür: satış ve servis müdürleri yalnız kendi birimlerinde (departman + bölüm) çalışan unvanların formlarını görür — birim, bu sayfayı açtığınızda haftalık personel listesinden güncellenir; direktörler, idari müdür ve departman müdürleri tüm formları görür. Kişiye özel formları yalnız İnsan Kaynakları görür.',
        'Müdürler birbirinin düzenlemesini göremez; düzenlemeleri yalnız İnsan Kaynakları görür.',
        'Ana formu değiştirdiğinizde müdürlerin daha önce kaydettiği düzenlemeler değişmez; karşılaştırma her müdürün başladığı ana form sürümüne göre yapılır.',
-       '“Değişiklik önerim yok” diyen müdürler de listede görünür.']
+       'Formu “Uygundur” diyerek değişiklik önermeden onaylayan müdürler de listede görünür.']
     : [katalog].concat(NOT_MUDUR));
 }
 /* Bölüm sayfası: unvanlar kademeye göre gruplu (üst yönetim → operasyon) */
@@ -870,15 +970,19 @@ function unvanKartiMudur(u) {
   const k = benimKayit(u.kod);
   const kart = O.el('div', { class: 'kart oy-unvan' + (ana ? '' : ' kapali'), 'data-unvan': u.kod });
   const ic = O.el('div', { class: 'kart-govde oy-unvan' });
-  ic.append(O.el('span', { class: 'oy-sira', text: bolumAdlari(u) }), O.el('h3', { text: u.ad }));
+  /* ekipteki kişi sayısı müdürün kendisi hariçtir; unvanda yalnız kendisi varsa "Sizin unvanınız" (e-postadaki tabloyla aynı) */
+  const ekipte = EKIP && EKIP.sayi.has(u.kod) ? EKIP.sayi.get(u.kod) : null;
+  ic.append(O.el('span', { class: 'oy-sira', text: ekipte == null ? bolumAdlari(u) : ekipte ? 'Ekibinizde ' + ekipte + ' kişi' : 'Sizin unvanınız' }), O.el('h3', { text: u.ad }));
   ic.append(O.el('div', { class: 'oy-alt', text: ana ? F.maddeSayisi(ana.form) + ' madde · ' + (ana.form.bolumler || []).length + ' bölüm' : 'İnsan Kaynakları bu unvanın formunu hazırlıyor' }));
   const durum = O.el('div', { class: 'oy-durum' });
   const kd = k ? kopyaDurumu(k) : null;
+  /* ana form sonradan güncellendiyse önceki değerlendirme sayılmaz (üstteki sayaçta da "bekliyor") */
   if (!ana) durum.append(O.el('span', { class: 'cip cip-bilgi', text: 'Form hazırlanıyor' }));
   else if (!k) durum.append(O.el('span', { class: 'cip cip-uy', text: 'Henüz incelemediniz' }));
-  else if (!kd.duzenlendi) durum.append(O.el('span', { class: 'cip cip-ok', text: 'Değişiklik önermediniz · ' + gunSaat(k.guncelleme) }));
+  else if (eskiSurum(k)) durum.append(O.el('span', { class: 'cip cip-uy', text: 'İnsan Kaynakları formu güncelledi — yeniden inceleyin' }),
+    O.el('small', { class: 'oy-alt', text: 'Önceki değerlendirmeniz: ' + (kd.duzenlendi ? 'düzenlediniz' : 'uygun buldunuz') + ' · ' + gunSaat(k.guncelleme) }));
+  else if (!kd.duzenlendi) durum.append(O.el('span', { class: 'cip cip-ok', text: 'Uygun buldunuz · ' + gunSaat(k.guncelleme) }));
   else durum.append(O.el('span', { class: 'cip cip-pirinc', text: 'Düzenlediniz · ' + F.ozetMetni(kd.sayac) }), O.el('small', { class: 'oy-alt', text: 'Son kayıt ' + gunSaat(k.guncelleme) }));
-  if (k && eskiSurum(k)) durum.append(O.el('span', { class: 'cip cip-uy', text: 'İnsan Kaynakları formu güncelledi — yeniden inceleyin' }));
   ic.append(durum);
   if (ana) ic.append(O.el('div', { class: 'oy-eylem' }, O.el('button', { class: 'btn btn-pirinc', type: 'button', html: O.ikon('dosya') + (k ? 'Düzenlememi aç' : 'Formu aç'), on: { click: () => git('#/form/' + u.kod) } })));
   kart.append(ic);
@@ -899,7 +1003,7 @@ function unvanKartiIK(u) {
   else if (!dz.length) durum.append(O.el('span', { class: 'cip cip-bilgi', text: 'Henüz düzenleme yok' }));
   else {
     if (duzenleyen) durum.append(O.el('span', { class: 'cip cip-pirinc', text: duzenleyen + ' kişi düzenledi' }));
-    if (onaylayan) durum.append(O.el('span', { class: 'cip cip-ok', text: onaylayan + ' kişi değişiklik önermedi' }));
+    if (onaylayan) durum.append(O.el('span', { class: 'cip cip-ok', text: onaylayan + ' kişi uygun buldu' }));
     if (eski) durum.append(O.el('span', { class: 'cip cip-uy', text: 'Bunlardan ' + eski + ' kişi eski sürüm üzerinden' }));
   }
   ic.append(durum);
@@ -1349,7 +1453,7 @@ function cubukCiz() {
   const durumMetni = ED.kirli ? 'Kaydedilmemiş değişiklik var' + (TASLAK_VAR ? ' · bu cihazda taslak olarak tutuluyor' : '') : (ED.kayit ? 'Tüm değişiklikler kaydedildi' : 'Henüz kaydetmediniz');
   c.append(O.el('div', { class: 'oy-ozet' }, O.el('span', { text: (ED.mod === 'ana' ? 'Kayıtlı ana forma göre: ' : 'Ana forma göre değişiklikleriniz: ') + F.ozetMetni(s) }),
     O.el('small', { class: ED.kirli ? 'oy-kirli' : '', text: durumMetni })));
-  if (ED.mod === 'mudur' && !s.toplam) c.append(O.el('button', { class: 'btn', type: 'button', html: O.ikon('onay') + 'Değişiklik önerim yok', title: 'Formu olduğu gibi uygun bulduğunuzu İnsan Kaynakları’na bildirir', on: { click: () => kaydet(true) } }));
+  if (ED.mod === 'mudur' && !s.toplam) c.append(O.el('button', { class: 'btn btn-lacivert', type: 'button', id: 'oyUygun', html: O.ikon('onay') + 'Uygundur', title: 'Formu olduğu gibi uygun bulduğunuzu (değişiklik önermediğinizi) İnsan Kaynakları’na bildirir', on: { click: () => kaydet(true) } }));
   if (s.toplam) c.append(O.el('button', { class: 'btn btn-hayalet', type: 'button', text: ED.mod === 'ana' ? 'Değişiklikleri geri al' : 'Ana forma döndür', on: { click: anaFormaDon } }));
   c.append(O.el('div', { class: 'oy-indir', role: 'group', 'aria-label': 'Formu indir' },
     O.el('button', { class: 'btn', type: 'button', 'data-indir': 'xlsx', title: 'Formu Excel (.xlsx) olarak indir', html: IK_INDIR + 'Excel', on: { click: (e) => ciktiAl('xlsx', duzenleyiciCiktisi, e.currentTarget) } }),
@@ -1613,7 +1717,7 @@ async function kaydet(degisiklikYok) {
     if (degisiklikYok) {
       if (!confirm('Formu olduğu gibi uygun bulduğunuz İnsan Kaynakları’na bildirilecek. Devam edilsin mi?')) return;
     } else if (!F.farkHesapla(taban, calisma).sayac.toplam) {
-      if (!confirm('Formda değişiklik yapmadınız. “Değişiklik önerim yok” olarak kaydedilsin mi?')) return;
+      if (!confirm('Formda değişiklik yapmadınız. Form “Uygundur” olarak kaydedilsin mi?')) return;
       degisiklikYok = true;
     }
     if (degisiklikYok) calisma = F.kopya(taban);
@@ -1631,7 +1735,7 @@ async function kaydet(degisiklikYok) {
     if ((ed.rev || 0) !== rev) { taslakYaz(ed, true); kayitSirasindaDegisti(ed); return; }
     ed.kirli = false; taslakSil(ed);
     if (degisiklikYok) ed.calisma = F.kopya(taban);
-    O.bildirim(s.toplam ? 'Düzenlemeniz kaydedildi · İnsan Kaynakları görebilir' : 'Kaydedildi: değişiklik önermediniz');
+    O.bildirim(s.toplam ? 'Düzenlemeniz kaydedildi · İnsan Kaynakları görebilir' : 'Kaydedildi: formu uygun buldunuz');
     if (ED === ed) git(donusAdresi(ed.kod));
   } catch (e) {
     if (ed.kirli) taslakYaz(ed, true);
@@ -1665,7 +1769,7 @@ function incelemeCiz(kok, kod, hid) {
     const kd = sec._kd, isaretli = CIKTI_ISARETLI && kd.duzenlendi;
     const ad = adBasliklari(sec.ad);
     return { unvan: unvanAdi(kod), form: kd.form, fark: isaretli ? kd.fark : null,
-      meta: ad + ' · ' + (sec.rol || '') + ' · son kayıt ' + gunSaat(sec.guncelleme) + ' · ana formun ' + (Number(sec.tabanSurum) || 0) + '. sürümü üzerinden' + (kd.duzenlendi ? '' : ' · değişiklik önermedi'),
+      meta: ad + ' · ' + (sec.rol || '') + ' · son kayıt ' + gunSaat(sec.guncelleme) + ' · ana formun ' + (Number(sec.tabanSurum) || 0) + '. sürümü üzerinden' + (kd.duzenlendi ? '' : ' · uygun buldu (değişiklik önermedi)'),
       dosya: 'Oryantasyon Formu - ' + unvanAdi(kod) + ' - ' + ad + (isaretli ? ' (işaretli)' : '') };
   };
   kok.append(O.el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' },
@@ -1685,7 +1789,7 @@ function incelemeCiz(kok, kod, hid) {
   dz.forEach((d) => {
     const b = O.el('button', { class: 'oy-mudur' + (d === sec ? ' secili' : ''), type: 'button', 'data-hid': d.hid, on: { click: () => git('#/inceleme/' + kod + '/' + d.hid) } },
       O.el('b', { text: adBasliklari(d.ad) }), O.el('small', { text: (d.rol || '') + ' · ' + gunSaat(d.guncelleme) }),
-      O.el('span', { class: 'cip ' + (d._kd.duzenlendi ? 'cip-pirinc' : 'cip-ok'), text: d._kd.duzenlendi ? F.ozetMetni(d._kd.sayac) : 'Değişiklik önermedi' }),
+      O.el('span', { class: 'cip ' + (d._kd.duzenlendi ? 'cip-pirinc' : 'cip-ok'), text: d._kd.duzenlendi ? F.ozetMetni(d._kd.sayac) : 'Uygun buldu' }),
       eskiSurum(d) ? O.el('span', { class: 'cip cip-uy', text: 'Ana formun ' + (Number(d.tabanSurum) || 0) + '. sürümü üzerinden' }) : null);
     ml.append(b);
   });
@@ -1941,7 +2045,7 @@ function hataEkrani(e) {
 let cizZaman = null;
 function guncellendi() {
   /* İK: kişi formları da gelmeden ilk çizim yapılmaz (e-postadaki "#/kisi/…" bağlantısı doğrudan açılabilsin) */
-  if (!(ILK_ANA && ILK_DUZ && (ILK_KISI || !IK))) return;
+  if (!(ILK_ANA && ILK_DUZ && (ILK_KISI || !IK) && (ILK_PERSONEL || TAM))) return;
   /* Kaydedilmemiş değişiklik içeren düzenleyici canlı güncellemeyle baştan çizilmez (yazılanlar kaybolmasın);
      ana form bu sırada güncellenirse bir kez bildirilir. */
   if (ED && ED.kirli) { surumBildir(); return; }
@@ -1984,7 +2088,7 @@ async function personelYukle() {
       if (!k || !k.ad) return;
       const ad = O.trBaslik(String(k.ad).trim()), a = O.aramaAnahtari(ad);
       if (!a || gor.has(a)) return; gor.add(a);
-      liste.push({ ad: F.temiz(ad, 80), unvan: F.temiz(O.trBaslik(k.unvan || ''), 80), dept: F.temiz(k.dept || '', 60) });
+      liste.push({ ad: F.temiz(ad, 80), unvan: F.temiz(O.trBaslik(k.unvan || ''), 80), dept: F.temiz(k.dept || '', 60), bolum: F.temiz(k.bolum || '', 30) });
     }));
     liste.sort((x, y) => O.trKarsilastir(x.ad, y.ad));
     if (liste.length && JSON.stringify(liste) !== JSON.stringify(PERSONEL)) {
@@ -1993,8 +2097,13 @@ async function personelYukle() {
     }
   } catch (e) { console.warn('Personel listesi güncellenemedi', e); }
 }
-/* liste gelince ekran tazelenir (sorumlu sayıları ve seçici aktif personele göre hesaplanır) */
-personelYukle().finally(() => guncellendi());
+/* liste gelince ekran tazelenir (sorumlu sayıları ve seçici aktif personele göre hesaplanır); satış / servis müdürünün
+   ekibi de bu listeden kurulur — müdür ekranı ekip belli olmadan çizilmez (e-postadaki "#/form/…" bağlantısı doğrudan açılabilsin) */
+personelYukle().finally(() => {
+  try { if (!TAM) { EKIP = ekipKur(PERSONEL); if (EKIP) GORUNUR = new Set([...EKIP.sayi.keys(), ...EKIP.ek]); } }
+  catch (e) { console.warn('Ekip kurulamadı', e); EKIP = null; }
+  finally { ILK_PERSONEL = true; guncellendi(); }
+});
 onSnapshot(collection(db, 'oryantasyonFormlari'), (snap) => {
   ANA.clear(); snap.docs.forEach((d) => ANA.set(d.id, Object.assign({ kod: d.id }, d.data())));
   ILK_ANA = true; guncellendi();
